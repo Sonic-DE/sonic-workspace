@@ -1719,6 +1719,10 @@ void ShellCorona::handleContainmentAdded(Plasma::Containment *c)
         if (view) {
             view->disconnect(this);
             delete view;
+            if (!m_screenReorderInProgress) {
+                // screen() needs the panel view that was just deleted
+                Q_EMIT availableScreenRectChanged(c->lastScreen());
+            }
         }
         const QString snapshotPath = containmentPreviewPath(c);
         if (!snapshotPath.isEmpty()) {
