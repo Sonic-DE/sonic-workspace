@@ -315,6 +315,24 @@ void ImageProxyModelTest::testImageProxyModelDirWatch()
     QCOMPARE(m_model->m_packageModel->count(), 0);
     QVERIFY(m_model->m_dirWatch.contains(standardPath));
     QVERIFY(!m_model->m_dirWatch.contains(standardPath + QStringLiteral("dummy")));
+
+    // Create a package whose only image arrives after KDirWatch has reported all other files
+    const QString latePackagePath = standardPath + QStringLiteral("late");
+    const QString dummyPackagePath = m_dummyPackagePath.toLocalFile();
+    QVERIFY(QDir().mkpath(latePackagePath + QStringLiteral("/contents/images")));
+    QVERIFY(QFile::copy(dummyPackagePath + QStringLiteral("/metadata.json"), latePackagePath + QStringLiteral("/metadata.json")));
+    QVERIFY(!m_countSpy->wait(2000));
+    QCOMPARE(m_model->count(), 0);
+
+    const QString imageName = QStringLiteral("/contents/images/1280x1024.jpg");
+    QVERIFY(QFile::copy(dummyPackagePath + imageName, latePackagePath + imageName));
+    QVERIFY(m_countSpy->wait());
+    QCOMPARE(m_countSpy->size(), 1);
+    m_countSpy->clear();
+
+    QCOMPARE(m_model->m_imageModel->count(), 0);
+    QCOMPARE(m_model->m_packageModel->count(), 1);
+    QVERIFY(m_model->indexOf(QUrl::fromLocalFile(latePackagePath)) >= 0);
 }
 
 QTEST_MAIN(ImageProxyModelTest)
