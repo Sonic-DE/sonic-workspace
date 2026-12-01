@@ -255,16 +255,22 @@ static KPackage::Package writeTestTheme(const QTemporaryDir &dir, const QByteArr
     QDir(dir.path()).mkpath(u"contents/layouts"_s);
     if (!layoutDefaults.isEmpty()) {
         QFile layout(dir.filePath(u"contents/layouts/defaults"_s));
-        layout.open(QIODevice::WriteOnly);
+        if (!layout.open(QIODevice::WriteOnly)) {
+            qFatal("cannot write %s", qPrintable(layout.fileName()));
+        }
         layout.write(layoutDefaults);
         layout.close();
     }
     QFile metadata(dir.filePath(u"metadata.json"_s));
-    metadata.open(QIODevice::WriteOnly);
+    if (!metadata.open(QIODevice::WriteOnly)) {
+        qFatal("cannot write %s", qPrintable(metadata.fileName()));
+    }
     metadata.write(R"({"KPackageStructure": "Plasma/LookAndFeel", "KPlugin": {"Id": "org.kde.test.transparency", "Name": "Test"}})");
     metadata.close();
     QFile file(dir.filePath(u"contents/defaults"_s));
-    file.open(QIODevice::WriteOnly);
+    if (!file.open(QIODevice::WriteOnly)) {
+        qFatal("cannot write %s", qPrintable(file.fileName()));
+    }
     file.write(defaults);
     file.close();
 
