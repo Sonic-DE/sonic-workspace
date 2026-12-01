@@ -1,9 +1,7 @@
 # SPDX-FileCopyrightText: 2023 Alexander Lohnau <alexander.lohnau@gmx.de>
 # SPDX-License-Identifier: BSD-2-Clause
-if(KF6Baloo_FOUND)
- add_subdirectory(baloo)
-endif()
 add_subdirectory(bookmarks)
+add_subdirectory(filesearch)
 if (QALCULATE_FOUND)
     add_subdirectory(calculator)
 endif()

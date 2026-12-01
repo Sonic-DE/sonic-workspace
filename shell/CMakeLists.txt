@@ -50,6 +50,7 @@ set (plasma_shell_SRCS
     panelconfigview.cpp
     panelshadows.cpp
     shellcorona.cpp
+    retiredrunners.cpp
     osd.cpp
     strutmanager.cpp
     debug.cpp
