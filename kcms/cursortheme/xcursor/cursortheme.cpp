@@ -97,10 +97,15 @@ bool CursorTheme::haveXfixes()
     bool result = false;
 
 #ifdef HAVE_XFIXES
+    // Without an X connection (another Qt platform, such as offscreen) there is no display to ask.
+    Display *display = QX11Info::display();
+    if (!display) {
+        return false;
+    }
     int event_base, error_base;
-    if (XFixesQueryExtension(QX11Info::display(), &event_base, &error_base)) {
+    if (XFixesQueryExtension(display, &event_base, &error_base)) {
         int major, minor;
-        XFixesQueryVersion(QX11Info::display(), &major, &minor);
+        XFixesQueryVersion(display, &major, &minor);
         result = (major >= 2);
     }
 #endif
