@@ -142,7 +142,7 @@ QVariant RunnerMatchesModel::data(const QModelIndex &index, int role) const
 
         // Only try to get a KService for matches from the services and systemsettings runner. Assuming
         // that any other runner returns something we want to turn into a KService is
-        // unsafe, e.g. files from the Baloo runner might match a storageId just by
+        // unsafe, e.g. files from the file search runner might match a storageId just by
         // accident, creating a dangerous false positive.
         if (match.runner()->id() != QLatin1String("krunner_services") && match.runner()->id() != QLatin1String("krunner_systemsettings")) {
             return actionList;

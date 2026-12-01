@@ -4,6 +4,7 @@ Sonic Workspace is the heart of the SonicDE desktop: it provides the desktop she
 
 ## Unreleased
 
+- The launcher finds files and folders in your home folder by name again, without a background indexer. It searches once you pause typing for a second, uses the system's plocate database when there is a fresh one, and leaves hidden folders out. Application launchers you set up to show file results keep showing them.
 - New Transparency page in System Settings → Colors & Themes: one place to choose how see-through panels, pop-ups, tooltips, desktop widgets, menus and titlebars are, with per-application titlebar exceptions. Settings that the selected theme doesn't use are greyed out with a note saying why, and opacity values can be typed in directly.
 - Upgrading SonicDE no longer adds its desktop shell's keyboard shortcuts to KDE Plasma's shortcut settings.
 - If you used the plain "Silver" global theme, which has been removed, you're quietly moved to Silver Light - Bottom Panel (or Silver Dark - Bottom Panel with a dark colour scheme) when you log in, along with its splash screen and window switcher.

@@ -68,6 +68,8 @@ find_package(Plasma ${PROJECT_DEP_VERSION} REQUIRED)
 find_package(PlasmaQuick ${PROJECT_DEP_VERSION} REQUIRED)
 find_package(PlasmaActivities ${PROJECT_DEP_VERSION} REQUIRED)
 find_package(PlasmaActivitiesStats ${PROJECT_DEP_VERSION} REQUIRED)
+find_package(SonicLogging ${KF6_MIN_VERSION} CONFIG REQUIRED)
+find_package(SonicIpc ${KF6_MIN_VERSION} CONFIG REQUIRED) # sonic_ipc_install_service()
 find_package(KSysGuard ${PROJECT_DEP_VERSION} CONFIG)
 set_package_properties(KSysGuard PROPERTIES
     DESCRIPTION "Components to monitor the system"
@@ -106,11 +108,6 @@ set_package_properties(KF6QuickCharts PROPERTIES
 
 find_package(KF6UserFeedback)
 
-find_package(KF6Baloo)
-set_package_properties(KF6Baloo PROPERTIES DESCRIPTION "File Searching"
-                       TYPE RECOMMENDED
-                       PURPOSE "Needed for the File Search runner."
-                      )
 
 pkg_check_modules(QALCULATE libqalculate>2.0 IMPORTED_TARGET)
 set_package_properties(QALCULATE PROPERTIES
