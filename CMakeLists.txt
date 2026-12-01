@@ -108,11 +108,6 @@ set_package_properties(KF6QuickCharts PROPERTIES
 
 find_package(KF6UserFeedback)
 
-find_package(KF6Baloo)
-set_package_properties(KF6Baloo PROPERTIES DESCRIPTION "File Searching"
-                       TYPE RECOMMENDED
-                       PURPOSE "Needed for the File Search runner."
-                      )
 
 pkg_check_modules(QALCULATE libqalculate>2.0 IMPORTED_TARGET)
 set_package_properties(QALCULATE PROPERTIES

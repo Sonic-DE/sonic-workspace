@@ -8,6 +8,7 @@
 */
 
 #include "shellcorona.h"
+#include "retiredrunners.h"
 
 #include "config-ktexteditor.h" // HAVE_KTEXTEDITOR
 #include <config-plasma.h>
@@ -814,6 +815,11 @@ void ShellCorona::load()
 
     // Make sure all containments have screen numbers starting from 0 and are sequential
     sanitizeScreenLayout(configFileName);
+
+    // Here rather than in kconf_update, which can run before the layout is imported from KDE.
+    if (const KSharedConfig::Ptr layout = KSharedConfig::openConfig(configFileName); RetiredRunners::rename(*layout)) {
+        layout->sync();
+    }
 
     loadLayout(configFileName);
 
