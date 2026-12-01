@@ -412,10 +412,6 @@
 					</doc:summary>
 				</doc:doc>
 			</arg>
-			<doc:doc>
-				<doc:seealso>
-					<doc:ref type="description" to="fingerprint-names">Fingerprint names</doc:ref>. </doc:seealso>
-			</doc:doc>
 		</signal>
 
 		<!-- ************************************************************ -->
@@ -436,11 +432,6 @@
 					</doc:summary>
 				</doc:doc>
 			</arg>
-
-			<doc:doc>
-				<doc:seealso>
-					<doc:ref type="description" to="verify-statuses">Verify Statuses</doc:ref> and <doc:ref type="method" to="Device.VerifyStop">Device.VerifyStop</doc:ref>. </doc:seealso>
-			</doc:doc>
 		</signal>
 
 		<!-- ************************************************************ -->
@@ -503,11 +494,6 @@
 					</doc:summary>
 				</doc:doc>
 			</arg>
-
-			<doc:doc>
-				<doc:seealso>
-					<doc:ref type="description" to="enroll-statuses">Enrollment Statuses</doc:ref> and <doc:ref type="method" to="Device.EnrollStop">Device.EnrollStop</doc:ref>. </doc:seealso>
-			</doc:doc>
 		</signal>
 
 		<!-- ************************************************************ -->
@@ -522,55 +508,8 @@
 			</doc:doc>
 		</property>
 
-		<!-- ************************************************************ -->
-
-		<property name="num-enroll-stages" type="i" access="read">
-			<doc:doc>
-				<doc:description>
-					<doc:para>
-						The number of enrollment stages for the device. This is only available when the device has been claimed, otherwise it will be undefined (-1).
-					</doc:para>
-					<doc:seealso>
-						<doc:ref type="method" to="Device.Claim">Device.Claim</doc:ref> and <doc:ref type="method" to="Device.EnrollStart">Device.EnrollStart</doc:ref>. </doc:seealso>
-				</doc:description>
-			</doc:doc>
-		</property>
-
-		<!-- ************************************************************ -->
-
-		<property name="scan-type" type="s" access="read">
-			<doc:doc>
-				<doc:description>
-					<doc:para>
-						The scan type of the device, either "press" if you place your finger on the device, or "swipe" if you have to swipe your finger.
-					</doc:para>
-				</doc:description>
-			</doc:doc>
-		</property>
-
-		<!-- ************************************************************ -->
-
-		<property name="finger-present" type="b" access="read">
-			<doc:doc>
-				<doc:description>
-					<doc:para>
-						Whether the finger is on sensor.
-					</doc:para>
-				</doc:description>
-			</doc:doc>
-		</property>
-
-		<!-- ************************************************************ -->
-
-		<property name="finger-needed" type="b" access="read">
-			<doc:doc>
-				<doc:description>
-					<doc:para>
-						Whether the sensor is waiting for the finger.
-					</doc:para>
-				</doc:description>
-			</doc:doc>
-		</property>
+		<!-- fprintd's num-enroll-stages, scan-type, finger-present and finger-needed properties aren't
+		     valid Qt D-Bus member names; fprintdevice.cpp reads them through org.freedesktop.DBus.Properties. -->
 
 	</interface>
 </node>

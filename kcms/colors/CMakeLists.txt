@@ -49,7 +49,6 @@ qt_generate_dbus_interface(
     org.sonicde.sonicshell.accentColor.xml
     OPTIONS -M
 )
-message(WARNING "${plasma-accentcolor-service_DBUS_SRCS}")
 target_sources(plasma-apply-colorscheme PRIVATE ${plasma-accentcolor-service_DBUS_SRCS})
 target_sources(plasma-apply-colorscheme PRIVATE 
     plasma-apply-colorscheme.cpp
