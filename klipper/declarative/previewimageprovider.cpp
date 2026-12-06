@@ -36,7 +36,7 @@ AsyncPreviewImageResponse::AsyncPreviewImageResponse(const QString &path, const 
 
     const QUrl url = QUrl::fromUserInput(path);
     const KFileItem fileItem(url);
-    if (!url.isValid() || fileItem.isSlow()) { // no remote files
+    if (!url.isValid() || fileItem.isOnRemoteStorage()) { // no remote files
         saveIcon(fileItem);
         return;
     }
