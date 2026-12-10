@@ -24,7 +24,8 @@ StrutManager::StrutManager(ShellCorona *plasmashellCorona)
     qDBusRegisterMetaType<QList<QRect>>();
 
     QDBusConnection dbus = QDBusConnection::sessionBus();
-    dbus.registerObject(u"/StrutManager"_s, this, QDBusConnection::ExportAllSlots);
+    new PlasmaStrutManagerAdaptor(this);
+    dbus.registerObject(u"/StrutManager"_s, this, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAdaptors);
     m_serviceWatcher->setConnection(dbus);
 
     connect(m_serviceWatcher, &QDBusServiceWatcher::serviceUnregistered, [this](const QString &service) {
@@ -99,6 +100,27 @@ bool StrutManager::addWatchedService(const QString &service)
         m_serviceWatcher->addWatchedService(service);
     }
     return true;
+}
+
+PlasmaStrutManagerAdaptor::PlasmaStrutManagerAdaptor(StrutManager *strutManager)
+    : QDBusAbstractAdaptor(strutManager)
+    , m_strutManager(strutManager)
+{
+}
+
+QRect PlasmaStrutManagerAdaptor::availableScreenRect(const QString &screenName) const
+{
+    return m_strutManager->availableScreenRect(screenName);
+}
+
+void PlasmaStrutManagerAdaptor::setAvailableScreenRect(const QString &service, const QString &screenName, const QRect &rect)
+{
+    m_strutManager->setAvailableScreenRect(service, screenName, rect);
+}
+
+void PlasmaStrutManagerAdaptor::setAvailableScreenRegion(const QString &service, const QString &screenName, const QList<QRect> &rects)
+{
+    m_strutManager->setAvailableScreenRegion(service, screenName, rects);
 }
 
 #include "moc_strutmanager.cpp"

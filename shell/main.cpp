@@ -222,6 +222,12 @@ int main(int argc, char *argv[])
     KDBusService service(KDBusService::Unique | KDBusService::StartupOption(replace ? KDBusService::Replace : 0));
 
     corona.init();
+
+    // Third-party programs call the shell by its Plasma name. Queue for it: a running Plasma shell keeps it.
+    QDBusConnection::sessionBus().interface()->registerService(QStringLiteral("org.kde.plasmashell"),
+                                                               QDBusConnectionInterface::QueueService,
+                                                               QDBusConnectionInterface::AllowReplacement);
+
     auto themeRepairCoordinator = new ThemeComponentRepairCoordinator(&app);
     themeRepairCoordinator->start();
     SoftwareRendererNotifier::notifyIfRelevant();
