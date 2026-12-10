@@ -56,6 +56,7 @@
 #include "kconfigpropertymap.h"
 #include "osd.h"
 #include "panelview.h"
+#include "plasmashelladaptor.h"
 #include "screenpool.h"
 #include "shellcontainmentconfig.h"
 #include "sonicshelladaptor.h"
@@ -150,9 +151,11 @@ void ShellCorona::init()
     m_lnfDefaultsConfig = KConfigGroup(&m_lnfDefaultsConfig, QStringLiteral("org.sonicde.desktop"));
 
     new SonicShellAdaptor(this);
+    new PlasmaShellAdaptor(this);
 
     QDBusConnection dbus = QDBusConnection::sessionBus();
     dbus.registerObject(QStringLiteral("/SonicShell"), this);
+    dbus.registerObject(QStringLiteral("/PlasmaShell"), this);
 
     // Look for theme config in plasmarc, if it isn't configured, take the theme from the
     // LookAndFeel package, if either is set, change the default theme
