@@ -29,7 +29,21 @@ Osd::Osd(const KSharedConfig::Ptr &config, ShellCorona *corona)
     , m_corona(corona)
     , m_osdConfigGroup(config, u"OSD"_s)
 {
-    QDBusConnection::sessionBus().registerObject(u"/org/sonicde/osdService"_s, this, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals);
+    QDBusConnection dbus = QDBusConnection::sessionBus();
+    dbus.registerObject(u"/org/sonicde/osdService"_s, this, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals);
+
+    // The Plasma name, for third-party programs. Qt sends signals only under the class's own interface name.
+    dbus.registerObject(u"/org/kde/osdService"_s, u"org.kde.osdService"_s, this, QDBusConnection::ExportAllSlots);
+    connect(this, &Osd::osdProgress, this, [](const QString &icon, int percent, int maximumPercent, const QString &additionalText) {
+        auto message = QDBusMessage::createSignal(u"/org/kde/osdService"_s, u"org.kde.osdService"_s, u"osdProgress"_s);
+        message << icon << percent << maximumPercent << additionalText;
+        QDBusConnection::sessionBus().send(message);
+    });
+    connect(this, &Osd::osdText, this, [](const QString &icon, const QString &text) {
+        auto message = QDBusMessage::createSignal(u"/org/kde/osdService"_s, u"org.kde.osdService"_s, u"osdText"_s);
+        message << icon << text;
+        QDBusConnection::sessionBus().send(message);
+    });
 }
 
 Osd::~Osd() = default;

@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <QDBusAbstractAdaptor>
 #include <QHash>
 #include <QObject>
 
@@ -38,4 +39,22 @@ private:
 
     QHash<const QString, QHash<int, QRect>> m_availableScreenRects;
     QHash<const QString, QHash<int, QRegion>> m_availableScreenRegions;
+};
+
+// The same calls under the Plasma interface name, for third-party docks.
+class PlasmaStrutManagerAdaptor : public QDBusAbstractAdaptor {
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.kde.PlasmaShell.StrutManager")
+
+public:
+    explicit PlasmaStrutManagerAdaptor(StrutManager *strutManager);
+
+public Q_SLOTS:
+    QRect availableScreenRect(const QString &screenName) const;
+
+    void setAvailableScreenRect(const QString &service, const QString &screenName, const QRect &rect);
+    void setAvailableScreenRegion(const QString &service, const QString &screenName, const QList<QRect> &rects);
+
+private:
+    StrutManager *const m_strutManager;
 };

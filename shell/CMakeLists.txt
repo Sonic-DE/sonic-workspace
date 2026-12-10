@@ -25,6 +25,14 @@ set(scripting_SRC
 set(sonicshell_dbusXML dbus/org.sonicde.SonicShell.xml)
 qt_add_dbus_adaptor(scripting_SRC ${sonicshell_dbusXML} shellcorona.h ShellCorona sonicshelladaptor)
 
+# Third-party programs call the shell by its Plasma name. Not installed: that file belongs to Plasma.
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${sonicshell_dbusXML})
+file(READ ${sonicshell_dbusXML} plasmashell_dbusContent)
+string(REPLACE "org.sonicde.SonicShell" "org.kde.PlasmaShell" plasmashell_dbusContent "${plasmashell_dbusContent}")
+set(plasmashell_dbusXML ${CMAKE_CURRENT_BINARY_DIR}/org.kde.PlasmaShell.xml)
+file(CONFIGURE OUTPUT ${plasmashell_dbusXML} CONTENT "${plasmashell_dbusContent}" @ONLY)
+qt_add_dbus_adaptor(scripting_SRC ${plasmashell_dbusXML} shellcorona.h ShellCorona plasmashelladaptor)
+
 ecm_qt_declare_logging_category(sonicshell HEADER debug.h
                                                IDENTIFIER PLASMASHELL
                                                 CATEGORY_NAME org.sonicde.sonicshell
