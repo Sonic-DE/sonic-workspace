@@ -172,22 +172,24 @@ public:
         KSharedConfig::Ptr config = KSharedConfig::openConfig(u"kdeglobals"_s);
         KConfigGroup grp(config, u"General"_s);
 
-        grp.writeEntry("XftSubPixel", KXftConfig::toStr(m_subPixel));
+        grp.writeEntry("XftSubPixel", KXftConfig::toStr(m_subPixel), KConfig::Notify);
 
         if (aaState == KXftConfig::AntiAliasing::NotSet) {
-            grp.revertToDefault("XftAntialias");
+            grp.revertToDefault("XftAntialias", KConfig::Notify);
         } else {
-            grp.writeEntry("XftAntialias", aaState == KXftConfig::AntiAliasing::Enabled);
+            grp.writeEntry("XftAntialias", aaState == KXftConfig::AntiAliasing::Enabled, KConfig::Notify);
         }
 
         QString hs(KXftConfig::toStr(m_hinting));
         if (hs != grp.readEntry("XftHintStyle")) {
             if (KXftConfig::Hint::NotSet == m_hinting) {
-                grp.revertToDefault("XftHintStyle");
+                grp.revertToDefault("XftHintStyle", KConfig::Notify);
             } else {
-                grp.writeEntry("XftHintStyle", hs);
+                grp.writeEntry("XftHintStyle", hs, KConfig::Notify);
             }
         }
+        // FontsSettings keeps this file open and may have saved it already
+        config->sync();
 
         xft.apply();
 
