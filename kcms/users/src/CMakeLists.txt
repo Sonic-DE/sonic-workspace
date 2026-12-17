@@ -71,5 +71,7 @@ target_link_libraries(kcm_users PRIVATE
     KF6::Wallet
     PW::KWorkspace
     Qt::DBus
+    Sonic::Ipc
+    Sonic::Logging
     crypt
 )

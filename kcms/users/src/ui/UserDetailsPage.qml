@@ -35,9 +35,9 @@ KCM.SimpleKCM {
 
     Connections {
         target: user
-        function onPasswordSuccessfullyChanged() {
+        function onPasswordSuccessfullyChanged(keyringSettled) {
             // Prompt to change the wallet password of the current user
-            if (usersDetailPage.user.isCurrentUser && usersDetailPage.user.usesDefaultWallet()) {
+            if (!keyringSettled && usersDetailPage.user.isCurrentUser && usersDetailPage.user.usesDefaultWallet()) {
                 changeWalletPassword.open()
             }
         }

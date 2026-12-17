@@ -134,10 +134,14 @@ Q_SIGNALS:
     void faceValidChanged();
     void administratorChanged();
     void applyError(const QString &errorMessage);
-    void passwordSuccessfullyChanged();
+    // keyringSettled: the keyring has the new password too, or one of its own
+    void passwordSuccessfullyChanged(bool keyringSettled);
     void lastFileDialogLocationChanged();
 
 private:
+    // False when the keyring may still have the old login password
+    static bool updateKeyring(const QString &password);
+
     qulonglong mUid = 0;
     int mOriginalUid = 0;
     QString mName;

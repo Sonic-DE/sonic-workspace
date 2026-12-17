@@ -5,6 +5,7 @@ Sonic Workspace is the heart of the SonicDE desktop: it provides the desktop she
 ## Unreleased
 
 - New Transparency page in System Settings → Colors & Themes: one place to choose how see-through panels, pop-ups, tooltips, desktop widgets, menus and titlebars are, with per-application titlebar exceptions. Settings that the selected theme doesn't use are greyed out with a note saying why, and opacity values can be typed in directly.
+- Changing your login password in System Settings now changes your keyring's password too when the two were the same, so you aren't asked for the keyring's password afterwards. A keyring with a password of its own is left alone.
 - Upgrading SonicDE no longer adds its desktop shell's keyboard shortcuts to KDE Plasma's shortcut settings.
 - If you used the plain "Silver" global theme, which has been removed, you're quietly moved to Silver Light - Bottom Panel (or Silver Dark - Bottom Panel with a dark colour scheme) when you log in, along with its splash screen and window switcher.
 - Global themes can now bring their own transparency settings, Silver titlebar button icons and application menu style in the titlebar. Switching to a theme without them removes the earlier theme's values but keeps the ones you set yourself.

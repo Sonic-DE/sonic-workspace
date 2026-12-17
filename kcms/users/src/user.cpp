@@ -13,9 +13,12 @@
 #include <KLocalizedString>
 #include <KSharedConfig>
 #include <KWallet>
+#include <KeyringIpc.h>
 #include <QDir>
 #include <QImage>
 #include <QImageWriter>
+#include <Sonic/Ipc/Client>
+#include <Sonic/Logging/Log>
 #include <config-workspace.h>
 #include <kdisplaymanager.h>
 #include <sys/types.h>
@@ -26,6 +29,8 @@
 #endif
 
 using namespace Qt::StringLiterals;
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.kcm.users")
 
 static const QString CONFIGNAME = QStringLiteral("kcmusers");
 
@@ -302,8 +307,25 @@ void User::setPassword(const QString &password)
 
     // Not an error or invalid message
     if (message.isValid()) {
-        Q_EMIT passwordSuccessfullyChanged();
+        Q_EMIT passwordSuccessfullyChanged(mIsCurrentUser && updateKeyring(password));
     }
+}
+
+bool User::updateKeyring(const QString &password)
+{
+    QString error;
+    const auto reply = Sonic::Ipc::Client::request(Sonic::KeyringIpc::socketPath(),
+                                                   Sonic::KeyringIpc::LoginPasswordChanged,
+                                                   password.toUtf8(),
+                                                   Sonic::KeyringIpc::ProtocolVersion,
+                                                   5000,
+                                                   &error,
+                                                   Sonic::KeyringIpc::MaxPayload);
+    if (!reply) {
+        sonicWarning() << "Couldn't tell the keyring about the new login password:" << error;
+        return false;
+    }
+    return reply->type == Sonic::KeyringIpc::KeyringChanged || reply->type == Sonic::KeyringIpc::KeyringHasOwnPassword;
 }
 
 QDBusObjectPath User::path() const
