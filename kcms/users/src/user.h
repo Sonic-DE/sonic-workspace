@@ -141,6 +141,7 @@ Q_SIGNALS:
 private:
     // False when the keyring may still have the old login password
     static bool updateKeyring(const QString &password);
+    static void cancelAuthentication();
 
     qulonglong mUid = 0;
     int mOriginalUid = 0;

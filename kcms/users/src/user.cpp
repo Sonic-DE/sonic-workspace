@@ -14,11 +14,13 @@
 #include <KSharedConfig>
 #include <KWallet>
 #include <KeyringIpc.h>
+#include <QDBusError>
 #include <QDir>
 #include <QImage>
 #include <QImageWriter>
 #include <Sonic/Ipc/Client>
 #include <Sonic/Logging/Log>
+#include <SonicPolkitAgent/PolkitAgentIpc.h>
 #include <config-workspace.h>
 #include <kdisplaymanager.h>
 #include <sys/types.h>
@@ -305,9 +307,32 @@ void User::setPassword(const QString &password)
     auto message = m_dbusIface->SetPassword(saltPassword(password), QString());
     message.waitForFinished();
 
+    // We stop waiting here, so the prompt must not still be able to change the password.
+    if (message.isError() && message.error().type() == QDBusError::NoReply) {
+        cancelAuthentication();
+        return;
+    }
+
     // Not an error or invalid message
     if (message.isValid()) {
         Q_EMIT passwordSuccessfullyChanged(mIsCurrentUser && updateKeyring(password));
+    }
+}
+
+void User::cancelAuthentication()
+{
+    QString error;
+    const auto reply = Sonic::Ipc::Client::request(Sonic::PolkitAgentIpc::socketPath(),
+                                                   Sonic::PolkitAgentIpc::CancelAuthentication,
+                                                   {},
+                                                   Sonic::PolkitAgentIpc::ProtocolVersion,
+                                                   5000,
+                                                   &error,
+                                                   Sonic::PolkitAgentIpc::MaxPayload);
+    if (!reply) {
+        sonicWarning() << "Couldn't cancel the authentication prompt:" << error;
+    } else if (reply->type != Sonic::PolkitAgentIpc::Cancelled) {
+        sonicInfo() << "No authentication prompt was open for the password change";
     }
 }
 

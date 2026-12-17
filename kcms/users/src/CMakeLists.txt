@@ -61,6 +61,12 @@ ecm_qt_declare_logging_category(kcm_users
 )
 ecm_qt_install_logging_categories(EXPORT KCMUSERS DESTINATION ${KDE_INSTALL_LOGGINGCATEGORIESDIR})
 
+find_path(SONIC_POLKIT_AGENT_INCLUDE_DIR SonicPolkitAgent/PolkitAgentIpc.h)
+if(NOT SONIC_POLKIT_AGENT_INCLUDE_DIR)
+    message(FATAL_ERROR "SonicPolkitAgent/PolkitAgentIpc.h from sonic-polkit-agent was not found")
+endif()
+target_include_directories(kcm_users PRIVATE ${SONIC_POLKIT_AGENT_INCLUDE_DIR})
+
 target_link_libraries(kcm_users PRIVATE
     Qt::Quick
     Qt::QuickWidgets
