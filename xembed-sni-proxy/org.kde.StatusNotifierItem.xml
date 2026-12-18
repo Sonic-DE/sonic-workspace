@@ -17,6 +17,10 @@
       <annotation name="org.qtproject.QtDBus.QtTypeName" value="KDbusImageVector" />
     </property>
 
+    <property name="ToolTip" type="(sa(iiay)ss)" access="read">
+      <annotation name="org.qtproject.QtDBus.QtTypeName" value="KDbusToolTipStruct" />
+    </property>
+
     <!-- interaction: the systemtray wants the application to do something -->
     <method name="ContextMenu">
       <!-- we're passing the coordinates of the icon, so the app knows where to put the popup window -->

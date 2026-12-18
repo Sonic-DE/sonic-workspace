@@ -32,6 +32,7 @@ class SNIProxy : public QObject
     Q_PROPERTY(int WindowId READ WindowId)
     Q_PROPERTY(bool ItemIsMenu READ ItemIsMenu)
     Q_PROPERTY(KDbusImageVector IconPixmap READ IconPixmap)
+    Q_PROPERTY(KDbusToolTipStruct ToolTip READ ToolTip)
 
 public:
     explicit SNIProxy(xcb_window_t wid, QObject *parent = nullptr);
@@ -76,6 +77,11 @@ public:
      * @return a serialization of the icon data
      */
     KDbusImageVector IconPixmap() const;
+
+    /**
+     * @return the window name as the hover text
+     */
+    KDbusToolTipStruct ToolTip() const;
 
 public Q_SLOTS:
     // interaction

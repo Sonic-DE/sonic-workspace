@@ -508,6 +508,13 @@ KDbusImageVector SNIProxy::IconPixmap() const
     return KDbusImageVector() << dbusImage;
 }
 
+KDbusToolTipStruct SNIProxy::ToolTip() const
+{
+    KDbusToolTipStruct toolTip;
+    toolTip.title = Title();
+    return toolTip;
+}
+
 bool SNIProxy::ItemIsMenu() const
 {
     return false;
@@ -520,7 +527,11 @@ QString SNIProxy::Status() const
 
 QString SNIProxy::Title() const
 {
-    KWindowInfo window(m_windowId, NET::WMName);
+    KWindowInfo window(m_windowId, NET::WMName, NET::WM2WindowClass);
+    // Java names every tray window "JavaEmbeddedFrame"; its window class names the application.
+    if (window.name() == QLatin1String("JavaEmbeddedFrame") && !window.windowClassClass().isEmpty()) {
+        return QString::fromLocal8Bit(window.windowClassClass());
+    }
     return window.name();
 }
 
