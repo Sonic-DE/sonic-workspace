@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=XSession
-Exec=${CMAKE_INSTALL_FULL_BINDIR}/startplasma-x11
+Exec=${KDE_INSTALL_FULL_LIBEXECDIR}/plasma-dbus-run-session-if-needed ${CMAKE_INSTALL_FULL_BINDIR}/startplasma-x11
 TryExec=${CMAKE_INSTALL_FULL_BINDIR}/startplasma-x11
 DesktopNames=SonicDE;KDE;
 Name=SonicDE
