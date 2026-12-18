@@ -6,6 +6,8 @@
 
 #include "fprintdevice.h"
 
+#include <Sonic/Logging/Log>
+
 using namespace Qt::StringLiterals;
 
 FprintDevice::FprintDevice(QDBusObjectPath path, QObject *parent)
@@ -77,7 +79,7 @@ int FprintDevice::numOfEnrollStages()
 {
     QDBusReply<QDBusVariant> reply = m_properiesInterface->Get(u"net.reactivated.Fprint.Device"_s, u"num-enroll-stages"_s);
     if (!reply.isValid()) {
-        qDebug() << "error fetching num-enroll-stages:" << reply.error();
+        sonicDebug() << "error fetching num-enroll-stages:" << reply.error();
         return 0;
     }
     return reply.value().variant().toInt();
@@ -87,7 +89,7 @@ FprintDevice::ScanType FprintDevice::scanType()
 {
     QDBusReply<QDBusVariant> reply = m_properiesInterface->Get(u"net.reactivated.Fprint.Device"_s, u"scan-type"_s);
     if (!reply.isValid()) {
-        qDebug() << "error fetching scan-type:" << reply.error();
+        sonicDebug() << "error fetching scan-type:" << reply.error();
         return FprintDevice::Press;
     }
 
@@ -101,7 +103,7 @@ FprintDevice::ScanType FprintDevice::scanType()
         return FprintDevice::Swipe;
     }
 
-    qWarning() << "Unknown fprint scan-type:" << type;
+    sonicWarning() << "Unknown fprint scan-type:" << type;
 
     return FprintDevice::Press;
 }
@@ -110,7 +112,7 @@ bool FprintDevice::fingerPresent()
 {
     QDBusReply<QDBusVariant> reply = m_properiesInterface->Get(u"net.reactivated.Fprint.Device"_s, u"finger-present"_s);
     if (!reply.isValid()) {
-        qDebug() << "error fetching finger-present:" << reply.error();
+        sonicDebug() << "error fetching finger-present:" << reply.error();
         return "";
     }
     return reply.value().variant().toBool();
@@ -120,7 +122,7 @@ bool FprintDevice::fingerNeeded()
 {
     QDBusReply<QDBusVariant> reply = m_properiesInterface->Get(u"net.reactivated.Fprint.Device"_s, u"finger-needed"_s);
     if (!reply.isValid()) {
-        qDebug() << "error fetching finger-needed:" << reply.error();
+        sonicDebug() << "error fetching finger-needed:" << reply.error();
         return "";
     }
     return reply.value().variant().toBool();

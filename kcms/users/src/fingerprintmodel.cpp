@@ -6,6 +6,8 @@
 
 #include "fingerprintmodel.h"
 
+#include <Sonic/Logging/Log>
+
 FingerprintModel::FingerprintModel(QObject *parent)
     : QObject(parent)
     , m_managerDbusInterface(new NetReactivatedFprintManagerInterface(QStringLiteral("net.reactivated.Fprint"),
@@ -17,7 +19,7 @@ FingerprintModel::FingerprintModel(QObject *parent)
     reply.waitForFinished();
 
     if (reply.isError()) {
-        qDebug() << reply.error().message();
+        sonicDebug() << reply.error().message();
         setCurrentError(reply.error().message());
         return;
     }
@@ -131,7 +133,7 @@ bool FingerprintModel::claimDevice()
 
     QDBusError error = m_device->claim(m_username);
     if (error.isValid() && error.name() != u"net.reactivated.Fprint.Error.AlreadyInUse") {
-        qDebug() << "error claiming:" << error.message();
+        sonicDebug() << "error claiming:" << error.message();
         setCurrentError(error.message());
         return false;
     }
@@ -157,7 +159,7 @@ void FingerprintModel::startEnrolling(const QString &finger)
 
     QDBusError error = m_device->startEnrolling(finger);
     if (error.isValid()) {
-        qDebug() << "error start enrolling:" << error.message();
+        sonicDebug() << "error start enrolling:" << error.message();
         setCurrentError(error.message());
         m_device->release();
         setDialogState(DialogState::FingerprintList);
@@ -179,7 +181,7 @@ void FingerprintModel::stopEnrolling()
 
         QDBusError error = m_device->stopEnrolling();
         if (error.isValid()) {
-            qDebug() << "error stop enrolling:" << error.message();
+            sonicDebug() << "error stop enrolling:" << error.message();
             setCurrentError(error.message());
             return;
         }
@@ -196,14 +198,14 @@ void FingerprintModel::deleteFingerprint(const QString &finger)
 
     QDBusError error = m_device->deleteEnrolledFinger(finger);
     if (error.isValid()) {
-        qDebug() << "error deleting fingerprint:" << error.message();
+        sonicDebug() << "error deleting fingerprint:" << error.message();
         setCurrentError(error.message());
     }
 
     // release from user
     error = m_device->release();
     if (error.isValid()) {
-        qDebug() << "error releasing:" << error.message();
+        sonicDebug() << "error releasing:" << error.message();
         setCurrentError(error.message());
     }
 
@@ -218,7 +220,7 @@ QStringList FingerprintModel::enrolledFingerprintsRaw()
         if (reply.isError()) {
             // ignore net.reactivated.Fprint.Error.NoEnrolledPrints, as it shows up when there are no fingerprints
             if (reply.error().name() != u"net.reactivated.Fprint.Error.NoEnrolledPrints") {
-                qDebug() << "error listing enrolled fingers:" << reply.error().message();
+                sonicDebug() << "error listing enrolled fingers:" << reply.error().message();
                 setCurrentError(reply.error().message());
             }
             return {};
@@ -291,7 +293,7 @@ void FingerprintModel::handleEnrollStagePassed()
     setEnrollStage(m_enrollStage + 1);
     setEnrollFeedback({});
     Q_EMIT scanSuccess();
-    qDebug() << "fingerprint enroll stage pass:" << enrollProgress();
+    sonicDebug() << "fingerprint enroll stage pass:" << enrollProgress();
 }
 
 void FingerprintModel::handleEnrollRetryStage(const QString &feedback)
@@ -306,7 +308,7 @@ void FingerprintModel::handleEnrollRetryStage(const QString &feedback)
     } else if (feedback == u"enroll-remove-and-retry") {
         setEnrollFeedback(i18n("Remove your finger from the reader, and try again."));
     }
-    qDebug() << "fingerprint enroll stage fail:" << feedback;
+    sonicDebug() << "fingerprint enroll stage fail:" << feedback;
 }
 
 void FingerprintModel::handleEnrollFailed(const QString &error)

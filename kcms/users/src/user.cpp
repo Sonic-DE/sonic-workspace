@@ -7,7 +7,6 @@
 */
 
 #include "user.h"
-#include "kcmusers_debug.h"
 #include "user_interface.h"
 #include <KConfigGroup>
 #include <KLocalizedString>
@@ -483,7 +482,7 @@ void UserApplyJob::start()
         setAccount.waitForFinished();
         if (setAccount.isError()) {
             setError(setAccount.error());
-            qCWarning(KCMUSERS) << setAccount.error().name() << setAccount.error().message();
+            sonicWarning() << setAccount.error().name() << setAccount.error().message();
             emitResult();
             return;
         }
@@ -504,7 +503,7 @@ void UserApplyJob::start()
         resp.waitForFinished();
         if (resp.isError()) {
             setError(resp.error());
-            qCWarning(KCMUSERS) << resp.error().name() << resp.error().message();
+            sonicWarning() << resp.error().name() << resp.error().message();
             emitResult();
             return;
         }
@@ -519,7 +518,7 @@ void UserApplyJob::start()
         QTemporaryFile file;
         if (!file.open()) {
             setErrorText(i18n("Failed to resize image: opening temp file failed"));
-            qCWarning(KCMUSERS) << "Failed to resize image: opening temp file failed";
+            sonicWarning() << "Failed to resize image: opening temp file failed";
             KJob::setError(static_cast<int>(Error::UserFacing));
             emitResult();
             return;
@@ -527,7 +526,7 @@ void UserApplyJob::start()
 
         if (!scaled.save(&file, "png")) {
             setErrorText(i18n("Failed to resize image: writing to temp file failed"));
-            qCWarning(KCMUSERS) << "Failed to resize image: writing to temp file failed";
+            sonicWarning() << "Failed to resize image: writing to temp file failed";
             KJob::setError(static_cast<int>(Error::UserFacing));
             emitResult();
             return;
@@ -540,7 +539,7 @@ void UserApplyJob::start()
         resp.waitForFinished();
         if (resp.isError()) {
             setError(resp.error());
-            qCWarning(KCMUSERS) << resp.error().name() << resp.error().message();
+            sonicWarning() << resp.error().name() << resp.error().message();
             emitResult();
             return;
         }

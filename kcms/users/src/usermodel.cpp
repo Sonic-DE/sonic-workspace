@@ -12,7 +12,7 @@
 #include <algorithm>
 
 #include "accounts_interface.h"
-#include "kcmusers_debug.h"
+#include <Sonic/Logging/Log>
 
 UserModel::UserModel(QObject *parent)
     : QAbstractListModel(parent)
@@ -48,7 +48,7 @@ UserModel::UserModel(QObject *parent)
     reply.waitForFinished();
 
     if (reply.isError()) {
-        qCWarning(KCMUSERS) << reply.error().message();
+        sonicWarning() << reply.error().message();
         return;
     }
 

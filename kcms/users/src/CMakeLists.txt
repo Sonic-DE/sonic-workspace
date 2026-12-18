@@ -52,15 +52,6 @@ target_sources(kcm_users PRIVATE
     ${kcm_users_DBUS_SRCS}
 )
 
-ecm_qt_declare_logging_category(kcm_users
-    HEADER kcmusers_debug.h
-    IDENTIFIER KCMUSERS
-    CATEGORY_NAME org.kde.kcm_users
-    EXPORT KCMUSERS
-    DESCRIPTION "System Settings - Users"
-)
-ecm_qt_install_logging_categories(EXPORT KCMUSERS DESTINATION ${KDE_INSTALL_LOGGINGCATEGORIESDIR})
-
 find_path(SONIC_POLKIT_AGENT_INCLUDE_DIR SonicPolkitAgent/PolkitAgentIpc.h)
 if(NOT SONIC_POLKIT_AGENT_INCLUDE_DIR)
     message(FATAL_ERROR "SonicPolkitAgent/PolkitAgentIpc.h from sonic-polkit-agent was not found")
