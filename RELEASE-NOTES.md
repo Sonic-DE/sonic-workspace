@@ -4,6 +4,7 @@ Sonic Workspace is the heart of the SonicDE desktop: it provides the desktop she
 
 ## Unreleased
 
+- The keyboard layout indicator on the lock screen shows the layout you're really typing with, follows layout switches made with keyboard shortcuts, and clicking it switches the layout again.
 - New Transparency page in System Settings → Colors & Themes: one place to choose how see-through panels, pop-ups, tooltips, desktop widgets, menus and titlebars are, with per-application titlebar exceptions. Settings that the selected theme doesn't use are greyed out with a note saying why, and opacity values can be typed in directly.
 - Changing your login password in System Settings now changes your keyring's password too when the two were the same, so you aren't asked for the keyring's password afterwards. A keyring with a password of its own is left alone. If the administrator prompt isn't answered in time, it closes and your password stays as it was.
 - Upgrading SonicDE no longer adds its desktop shell's keyboard shortcuts to KDE Plasma's shortcut settings.

@@ -6,96 +6,117 @@
 */
 
 #include "keyboardlayout.h"
-#include "keyboard_layout_interface.h"
 
-#include <QDBusInterface>
-#include <QDBusServiceWatcher>
+#include <QDataStream>
+#include <QIODevice>
 
-template<>
-inline void KeyboardLayout::requestDBusData<KeyboardLayout::Layout>()
-{
-    if (mIface)
-        requestDBusData(mIface->getLayout(), mLayout, &KeyboardLayout::layoutChanged);
-}
+#include <SonicKeyboardLayout/KeyboardLayoutIpc.h>
 
-template<>
-inline void KeyboardLayout::requestDBusData<KeyboardLayout::LayoutsList>()
-{
-    if (mIface)
-        requestDBusData(mIface->getLayoutsList(), mLayoutsList, &KeyboardLayout::layoutsListChanged);
-}
+#include <Sonic/Ipc/Client>
+#include <Sonic/Ipc/Connection>
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.keyboardlayout")
 
 KeyboardLayout::KeyboardLayout(QObject *parent)
     : QObject(parent)
-    , mIface(nullptr)
 {
-    LayoutNames::registerMetaType();
-
-    auto watcher = new QDBusServiceWatcher(QStringLiteral("org.kde.keyboard"), QDBusConnection::sessionBus(), QDBusServiceWatcher::WatchForRegistration, this);
-    connect(watcher, &QDBusServiceWatcher::serviceRegistered, this, &KeyboardLayout::initialize);
-
-    // attempt to connect in case service already exists
-    initialize();
+    const QString path = keyboardIpcSocketPath();
+    if (path.isEmpty()) {
+        sonicWarning() << "No safe location for the keyboard daemon's socket; layout switching is unavailable";
+        return;
+    }
+    mClient = new Sonic::Ipc::Client(protocolVersion, maxFramePayload, this);
+    // Follows the keyboard daemon across restarts; the login screen has none and just waits
+    mClient->setReconnectInterval(2000);
+    connect(mClient, &Sonic::Ipc::Client::connected, this, &KeyboardLayout::onConnected);
+    connect(mClient, &Sonic::Ipc::Client::versionRejected, this, [this](quint16 serverVersion) {
+        sonicWarning() << "The keyboard daemon speaks protocol" << serverVersion << "; layout switching is unavailable";
+        mLayoutsList.clear();
+        Q_EMIT layoutsListChanged();
+    });
+    mClient->connectToServer(path);
 }
 
 KeyboardLayout::~KeyboardLayout() = default;
 
-void KeyboardLayout::initialize()
-{
-    if (mIface) {
-        delete std::exchange(mIface, nullptr);
-    }
-
-    mIface = new OrgKdeKeyboardLayoutsInterface(QStringLiteral("org.kde.keyboard"), QStringLiteral("/Layouts"), QDBusConnection::sessionBus(), this);
-    if (!mIface->isValid()) {
-        delete std::exchange(mIface, nullptr);
-        return;
-    }
-
-    connect(mIface, &OrgKdeKeyboardLayoutsInterface::layoutChanged, this, [this](uint index) {
-        mLayout = index;
-        Q_EMIT layoutChanged();
-    });
-
-    connect(mIface, &OrgKdeKeyboardLayoutsInterface::layoutListChanged, this, [this]() {
-        requestDBusData<LayoutsList>();
-        requestDBusData<Layout>();
-    });
-
-    Q_EMIT mIface->OrgKdeKeyboardLayoutsInterface::layoutListChanged();
-}
-
 void KeyboardLayout::switchToNextLayout()
 {
-    if (mIface)
-        mIface->switchToNextLayout();
+    send(SWITCH_NEXT);
 }
 
 void KeyboardLayout::switchToPreviousLayout()
 {
-    if (mIface)
-        mIface->switchToPreviousLayout();
+    send(SWITCH_PREVIOUS);
 }
 
 void KeyboardLayout::setLayout(uint index)
 {
-    if (mIface)
-        mIface->setLayout(index);
+    QByteArray payload;
+    {
+        QDataStream s(&payload, QIODevice::WriteOnly);
+        s << quint32(index);
+    }
+    send(SET_LAYOUT, payload);
 }
 
-template<class T>
-void KeyboardLayout::requestDBusData(QDBusPendingReply<T> pendingReply, T &out, void (KeyboardLayout::*notify)())
+void KeyboardLayout::send(qint32 message, const QByteArray &payload)
 {
-    connect(new QDBusPendingCallWatcher(pendingReply, this), &QDBusPendingCallWatcher::finished, this, [this, &out, notify](QDBusPendingCallWatcher *watcher) {
-        QDBusPendingReply<T> reply = *watcher;
-        if (reply.isError()) {
-            qCWarning(KEYBOARD_LAYOUT) << reply.error().message();
-        }
-        out = reply.value();
-        Q_EMIT(this->*notify)();
+    if (mConnection) {
+        mConnection->send(message, payload);
+    }
+}
 
-        watcher->deleteLater();
+void KeyboardLayout::onConnected(Sonic::Ipc::Connection *connection)
+{
+    mConnection = connection;
+    connect(connection, &Sonic::Ipc::Connection::frameReceived, this, &KeyboardLayout::handleFrame);
+    connect(connection, &Sonic::Ipc::Connection::disconnected, this, [this, connection] {
+        if (mConnection == connection) {
+            mConnection = nullptr;
+        }
     });
+    send(HELLO);
+}
+
+void KeyboardLayout::handleFrame(quint32 type, const QByteArray &payload)
+{
+    QDataStream in(payload);
+
+    switch (Msg(type)) {
+    case HELLO_REPLY: {
+        bool accepted = false;
+        in >> accepted;
+        if (!accepted) {
+            sonicWarning() << "The keyboard daemon refused the connection";
+        }
+        break;
+    }
+    case LAYOUTS_REPLY:
+    case LAYOUTS_CHANGED: {
+        QVector<LayoutEntry> entries;
+        in >> entries;
+        mLayoutsList.clear();
+        for (const LayoutEntry &entry : std::as_const(entries)) {
+            mLayoutsList.append(LayoutNames{entry.shortName, entry.displayName, entry.longName});
+        }
+        Q_EMIT layoutsListChanged();
+        break;
+    }
+    case LAYOUT_REPLY:
+    case LAYOUT_CHANGED: {
+        quint32 index = 0;
+        in >> index;
+        if (mLayout != index) {
+            mLayout = index;
+            Q_EMIT layoutChanged();
+        }
+        break;
+    }
+    default:
+        sonicWarning() << "Unknown message" << type << "from the keyboard daemon";
+        break;
+    }
 }
 
 #include "moc_keyboardlayout.cpp"

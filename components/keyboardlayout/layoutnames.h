@@ -1,9 +1,8 @@
 #pragma once
 
 #include <QMetaType>
+#include <QString>
 #include <qqmlregistration.h>
-
-class QDBusArgument;
 
 class LayoutNames
 {
@@ -15,12 +14,7 @@ class LayoutNames
     Q_PROPERTY(QString longName MEMBER longName)
 
 public:
-    static void registerMetaType();
-
     QString shortName;
     QString displayName;
     QString longName;
 };
-
-QDBusArgument &operator<<(QDBusArgument &argument, const LayoutNames &layoutNames);
-const QDBusArgument &operator>>(const QDBusArgument &argument, LayoutNames &layoutNames);

@@ -6,14 +6,18 @@
 
 #pragma once
 
-#include <QDBusReply>
+#include <QList>
+#include <QObject>
 #include <qqmlregistration.h>
 
-#include "debug.h"
+#include "layoutnames.h"
 
-class OrgKdeKeyboardLayoutsInterface;
-class LayoutNames;
+namespace Sonic::Ipc {
+class Client;
+class Connection;
+}
 
+// The current keyboard layout and the configured layouts, from the keyboard daemon over Sonic IPC
 class KeyboardLayout : public QObject
 {
     Q_OBJECT
@@ -35,9 +39,6 @@ protected:
     Q_INVOKABLE void switchToNextLayout();
     Q_INVOKABLE void switchToPreviousLayout();
 
-private Q_SLOTS:
-    void initialize();
-
 private:
     void setLayout(uint index);
     const QList<LayoutNames> &getLayoutsList() const
@@ -45,17 +46,12 @@ private:
         return mLayoutsList;
     }
 
-    enum DBusData {
-        Layout,
-        LayoutsList,
-    };
-
-    template<class T>
-    void requestDBusData(QDBusPendingReply<T> pendingReply, T &out, void (KeyboardLayout::*notify)());
-    template<DBusData>
-    void requestDBusData();
+    void onConnected(Sonic::Ipc::Connection *connection);
+    void handleFrame(quint32 type, const QByteArray &payload);
+    void send(qint32 message, const QByteArray &payload = {});
 
     uint mLayout = 0;
     QList<LayoutNames> mLayoutsList;
-    OrgKdeKeyboardLayoutsInterface *mIface;
+    Sonic::Ipc::Client *mClient = nullptr;
+    Sonic::Ipc::Connection *mConnection = nullptr;
 };
