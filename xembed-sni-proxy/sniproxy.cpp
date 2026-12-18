@@ -67,24 +67,30 @@ void xembed_message_send(xcb_window_t towin, long message, long d1, long d2, lon
     xcb_send_event(qGuiApp->nativeInterface<QNativeInterface::QX11Application>()->connection(), false, towin, XCB_EVENT_MASK_NO_EVENT, (char *)&ev);
 }
 
-static bool checkWindowOrDescendantWantButtonEvents(xcb_window_t window)
+// The window itself or the first descendant that selected button presses, or XCB_WINDOW_NONE.
+static xcb_window_t findButtonEventWindow(xcb_window_t window)
 {
     auto connection = qGuiApp->nativeInterface<QNativeInterface::QX11Application>()->connection();
     auto waCookie = xcb_get_window_attributes(connection, window);
     UniqueCPointer<xcb_get_window_attributes_reply_t> windowAttributes(xcb_get_window_attributes_reply(connection, waCookie, nullptr));
     if (windowAttributes && windowAttributes->all_event_masks & XCB_EVENT_MASK_BUTTON_PRESS) {
-        return true;
+        return window;
     }
     if (windowAttributes && windowAttributes->do_not_propagate_mask & XCB_EVENT_MASK_BUTTON_PRESS) {
-        return false;
+        return XCB_WINDOW_NONE;
     }
     auto treeCookie = xcb_query_tree(connection, window);
     UniqueCPointer<xcb_query_tree_reply_t> tree(xcb_query_tree_reply(connection, treeCookie, nullptr));
     if (!tree) {
-        return false;
+        return XCB_WINDOW_NONE;
     }
     std::span<xcb_window_t> children(xcb_query_tree_children(tree.get()), xcb_query_tree_children_length(tree.get()));
-    return std::ranges::any_of(children, &checkWindowOrDescendantWantButtonEvents);
+    for (xcb_window_t child : children) {
+        if (const xcb_window_t found = findButtonEventWindow(child); found != XCB_WINDOW_NONE) {
+            return found;
+        }
+    }
+    return XCB_WINDOW_NONE;
 }
 
 SNIProxy::SNIProxy(xcb_window_t wid, QObject *parent)
@@ -193,7 +199,7 @@ SNIProxy::SNIProxy(xcb_window_t wid, QObject *parent)
     // if the client does supports that we send directly, otherwise we'll use xtest
     auto waCookie = xcb_get_window_attributes(c, wid);
     UniqueCPointer<xcb_get_window_attributes_reply_t> windowAttributes(xcb_get_window_attributes_reply(c, waCookie, nullptr));
-    if (!checkWindowOrDescendantWantButtonEvents(wid)) {
+    if (findButtonEventWindow(wid) == XCB_WINDOW_NONE) {
         m_injectMode = XTest;
     }
 
@@ -592,24 +598,38 @@ void SNIProxy::sendClick(uint8_t mouseButton, int x, int y)
 
     setActiveForInput(true);
 
+    // Sent events don't propagate down, so address the window that listens (Java listens on a grandchild).
+    xcb_window_t target = m_windowId;
+    QPoint targetPoint = clickPoint;
+    if (m_injectMode == Direct) {
+        if (const xcb_window_t found = findButtonEventWindow(m_windowId); found != XCB_WINDOW_NONE && found != m_windowId) {
+            auto translateCookie = xcb_translate_coordinates(c, m_windowId, found, clickPoint.x(), clickPoint.y());
+            UniqueCPointer<xcb_translate_coordinates_reply_t> translated(xcb_translate_coordinates_reply(c, translateCookie, nullptr));
+            if (translated) {
+                target = found;
+                targetPoint = QPoint(translated->dst_x, translated->dst_y);
+            }
+        }
+    }
+
     // mouse down
     if (m_injectMode == Direct) {
         auto *event = new xcb_button_press_event_t;
         memset(event, 0x00, sizeof(xcb_button_press_event_t));
         event->response_type = XCB_BUTTON_PRESS;
-        event->event = m_windowId;
+        event->event = target;
         event->time = XCB_CURRENT_TIME;
         event->same_screen = 1;
         event->root = DefaultRootWindow(m_x11Interface->display());
         event->root_x = x;
         event->root_y = y;
-        event->event_x = static_cast<int16_t>(clickPoint.x());
-        event->event_y = static_cast<int16_t>(clickPoint.y());
+        event->event_x = static_cast<int16_t>(targetPoint.x());
+        event->event_y = static_cast<int16_t>(targetPoint.y());
         event->child = 0;
         event->state = 0;
         event->detail = mouseButton;
 
-        xcb_send_event(c, false, m_windowId, XCB_EVENT_MASK_BUTTON_PRESS, (char *)event);
+        xcb_send_event(c, false, target, XCB_EVENT_MASK_BUTTON_PRESS, (char *)event);
         delete event;
     } else {
         sendXTestPressed(m_x11Interface->display(), mouseButton);
@@ -620,19 +640,19 @@ void SNIProxy::sendClick(uint8_t mouseButton, int x, int y)
         auto *event = new xcb_button_release_event_t;
         memset(event, 0x00, sizeof(xcb_button_release_event_t));
         event->response_type = XCB_BUTTON_RELEASE;
-        event->event = m_windowId;
+        event->event = target;
         event->time = XCB_CURRENT_TIME;
         event->same_screen = 1;
         event->root = DefaultRootWindow(m_x11Interface->display());
         event->root_x = x;
         event->root_y = y;
-        event->event_x = static_cast<int16_t>(clickPoint.x());
-        event->event_y = static_cast<int16_t>(clickPoint.y());
+        event->event_x = static_cast<int16_t>(targetPoint.x());
+        event->event_y = static_cast<int16_t>(targetPoint.y());
         event->child = 0;
         event->state = 0;
         event->detail = mouseButton;
 
-        xcb_send_event(c, false, m_windowId, XCB_EVENT_MASK_BUTTON_RELEASE, (char *)event);
+        xcb_send_event(c, false, target, XCB_EVENT_MASK_BUTTON_RELEASE, (char *)event);
         delete event;
     } else {
         sendXTestReleased(m_x11Interface->display(), mouseButton);
