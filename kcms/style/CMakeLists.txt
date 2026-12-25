@@ -30,13 +30,6 @@ kcmutils_generate_module_data(kcm_style
 )
 ki18n_wrap_ui(kcm_style stylepreview.ui)
 kconfig_add_kcfg_files(kcm_style stylesettings.kcfgc GENERATE_MOC)
-ecm_qt_declare_logging_category(kcm_style
-    HEADER kcm_style_debug.h
-    IDENTIFIER KCM_STYLE_DEBUG
-    CATEGORY_NAME org.kde.plasma.kcm_style
-    DESCRIPTION "kcm style"
-    EXPORT PLASMAWORKSPACE
-)
 
 target_compile_definitions(kcm_style PUBLIC CMAKE_INSTALL_FULL_LIBEXECDIR="${CMAKE_INSTALL_FULL_LIBEXECDIR}")
 target_link_libraries(kcm_style PRIVATE
@@ -50,6 +43,7 @@ target_link_libraries(kcm_style PRIVATE
     KF6::XmlGui
     KF6::ColorScheme
     krdb
+    Sonic::Logging
 )
 
 install(FILES stylesettings.kcfg DESTINATION ${KDE_INSTALL_KCFGDIR})

@@ -8,6 +8,7 @@
 #include <QDir>
 #include <QStandardPaths>
 #include <QUrl>
+#include <Sonic/Logging/Log>
 
 #include <KLocalizedString>
 #include <KTar>
@@ -53,7 +54,7 @@ void GtkPage::installGtkThemeFromFile(const QUrl &fileUrl)
     QDir::home().mkpath(themesInstallDirectoryPath);
     KTar themeArchive(fileUrl.path());
     if (!themeArchive.open(QIODevice::ReadOnly)) {
-        qWarning() << "Failed to open archive file:" << themeArchive.errorString();
+        sonicWarning() << "Failed to open archive file:" << themeArchive.errorString();
     }
 
     auto showError = [this, fileUrl]() {

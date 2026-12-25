@@ -42,6 +42,10 @@
 
 #include <fixx11h.h>
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.klookandfeel")
+
 using namespace Qt::StringLiterals;
 
 namespace
@@ -639,7 +643,7 @@ void KLookAndFeelManager::save(const KPackage::Package &package, Contents applyM
         QFile packageFile(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QLatin1String("/kdedefaults/package"));
 
         if (!packageFile.open(QIODevice::WriteOnly)) {
-            qWarning() << "Failed to open package file:" << packageFile.errorString();
+            sonicWarning() << "Failed to open package file:" << packageFile.errorString();
             return;
         }
         packageFile.write(packageId.toUtf8());

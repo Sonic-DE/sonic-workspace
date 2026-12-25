@@ -19,6 +19,7 @@ target_link_libraries(plasma-localegen-helper
     Qt::DBus
     PolkitQt6-1::Core
     KF6::I18n
+    Sonic::Logging
 )
 ecm_install_configured_files(INPUT org.kde.localegenhelper.service.in DESTINATION ${KDE_INSTALL_DBUSSYSTEMSERVICEDIR} @ONLY)
 install(TARGETS plasma-localegen-helper ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})

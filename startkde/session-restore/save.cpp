@@ -22,12 +22,16 @@ SPDX-License-Identifier: LGPL-2.1-or-later
 #include <KConfigGroup>
 #include <KSharedConfig>
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.fallback-session-save")
 
 using namespace Qt::StringLiterals;
 
 int main(int argc, char *argv[])
 {
+    Sonic::Logging::install();
     QCoreApplication::setAttribute(Qt::AA_DisableSessionManager);
     QGuiApplication::setDesktopFileName(u"plasma-fallback-session-save"_s);
     QGuiApplication a(argc, argv);
@@ -50,7 +54,7 @@ int main(int argc, char *argv[])
         QString appId = tasksModel.data(index, TaskManager::AbstractTasksModel::AppId).toString();
 
         if (seenAppIds.contains(appId)) {
-            qCDebug(FALLBACK_SESSION_RESTORE) << "Skipping duplicate" << appId;
+            sonicDebug() << "Skipping duplicate" << appId;
             continue;
         }
 
@@ -60,12 +64,12 @@ int main(int argc, char *argv[])
             return generalGroup.readEntry("excludeApps").split(QRegularExpression(u"[,:]"_s), Qt::SkipEmptyParts);
         }();
         if (excludeApps.contains(appId)) {
-            qCDebug(FALLBACK_SESSION_RESTORE) << "Excluding" << appId;
+            sonicDebug() << "Excluding" << appId;
             continue;
         }
 
         auto group = config->group(QString::number(i));
-        qCDebug(FALLBACK_SESSION_RESTORE) << "Saving" << group.name() << appId;
+        sonicDebug() << "Saving" << group.name() << appId;
         group.writeEntry("appId", appId);
         seenAppIds.insert(appId);
     }

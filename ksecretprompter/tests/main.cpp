@@ -11,6 +11,10 @@
 #include <QApplication>
 #include <QCommandLineParser>
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.ksecretprompter.tests")
+
 using namespace Qt::StringLiterals;
 
 int main(int argc, char **argv)

@@ -9,7 +9,9 @@
 
 #include <KModifierKeyInfo>
 
-#include "keyboardindicator_debug.h"
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.keyboardindicator")
 
 namespace
 {
@@ -49,7 +51,7 @@ void KeyState::setKey(Qt::Key newKey)
     if (m_keyInfo) {
         if (!m_keyInfo->knowsKey(newKey)) [[unlikely]] {
             // Ignore unknown keys
-            qCDebug(KEYBOARDINDICATOR_DEBUG) << "Unknown key" << newKey;
+            sonicDebug() << "Unknown key" << newKey;
             m_keyInfo->disconnect(this);
             m_keyInfo.reset();
             onKeyRemoved(m_key);
@@ -58,7 +60,7 @@ void KeyState::setKey(Qt::Key newKey)
     } else {
         m_keyInfo = keyInfo();
         if (!m_keyInfo->knowsKey(newKey)) [[unlikely]] {
-            qCDebug(KEYBOARDINDICATOR_DEBUG) << "Unknown key" << newKey;
+            sonicDebug() << "Unknown key" << newKey;
             m_keyInfo.reset();
             onKeyRemoved(m_key);
             return;
@@ -167,7 +169,7 @@ void MouseButtonState::setButton(Qt::MouseButton newButton)
 
     if (m_button <= Qt::NoButton || m_button > Qt::MaxMouseButton) {
         if (m_keyInfo) {
-            qCWarning(KEYBOARDINDICATOR_DEBUG) << "Unknown mouse button" << newButton;
+            sonicWarning() << "Unknown mouse button" << newButton;
             m_keyInfo->disconnect(this);
             m_keyInfo.reset();
             m_pressed = false;

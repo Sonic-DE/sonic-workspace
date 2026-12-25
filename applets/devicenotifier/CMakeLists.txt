@@ -25,6 +25,7 @@ plasma_add_applet(org.kde.plasma.devicenotifier
         actions/unmountaction.cpp
         actions/openwithfilemanageraction.cpp
         actions/checkaction.cpp
+        sonic_logging_component.cpp
         RESOURCES
         main.xml
         GENERATE_APPLET_CLASS
@@ -44,14 +45,7 @@ target_link_libraries(org.kde.plasma.devicenotifier
         KF6::JobWidgets # KNotificationJobUiDelegate
         KSysGuard::ProcessCore
         KF6::Notifications
-)
-
-ecm_qt_declare_logging_category(org.kde.plasma.devicenotifier
-        HEADER "devicenotifier_debug.h"
-        IDENTIFIER "APPLETS::DEVICENOTIFIER"
-        CATEGORY_NAME org.kde.applets.devicenotifier
-        DEFAULT_SEVERITY Warning
-        DESCRIPTION "Device Notifier applet" EXPORT "APPLETS::DEVICENOTIFIER"
+        Sonic::Logging
 )
 
 install(FILES devicenotifications.notifyrc DESTINATION ${KDE_INSTALL_KNOTIFYRCDIR})

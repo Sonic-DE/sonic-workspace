@@ -8,6 +8,8 @@
 #include <QSignalSpy>
 #include <QTest>
 
+#include <Sonic/Logging/Log>
+
 #include "abstracttasksmodel.h" // For enums
 #include "taskfilterproxymodel.h"
 #include "tasksmodel.h"
@@ -239,11 +241,11 @@ void TasksModelTest::test_moveBug444816()
     }
     QVERIFY(firstWindowRow >= 0);
 
-    qDebug() << "********* BEGIN Before *********";
+    sonicDebug() << "********* BEGIN Before *********";
     for (int i = 0; i < model.rowCount(); ++i) {
-        qDebug() << i << model.index(i, 0).data(Qt::DisplayRole).toString();
+        sonicDebug() << i << model.index(i, 0).data(Qt::DisplayRole).toString();
     }
-    qDebug() << "********* End Before *********";
+    sonicDebug() << "********* End Before *********";
 
     QVERIFY(model.move(launcherRow, firstWindowRow));
     QCoreApplication::processEvents();
@@ -262,11 +264,11 @@ void TasksModelTest::test_moveBug444816()
         }
     }
 
-    qDebug() << "********* BEGIN After *********";
+    sonicDebug() << "********* BEGIN After *********";
     for (int i = 0; i < model.rowCount(); ++i) {
-        qDebug() << i << model.index(i, 0).data(Qt::DisplayRole).toString();
+        sonicDebug() << i << model.index(i, 0).data(Qt::DisplayRole).toString();
     }
-    qDebug() << "********* END After *********";
+    sonicDebug() << "********* END After *********";
 
     QCOMPARE(firstWindowRow + 1, launcherRow);
 }

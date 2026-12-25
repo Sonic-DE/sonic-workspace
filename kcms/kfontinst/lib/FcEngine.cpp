@@ -17,6 +17,7 @@
 #include <QPainter>
 #include <QScreen>
 #include <QTextStream>
+#include <Sonic/Logging/Log>
 #include <X11/Xft/Xft.h>
 #include <X11/Xlib.h>
 #include <X11/extensions/Xrender.h>
@@ -1239,7 +1240,7 @@ XftFont *CFcEngine::queryFont()
     static const int constQuerySize = 8;
 
 #ifdef KFI_FC_DEBUG
-    qDebug();
+    sonicDebug();
 #endif
 
     XftFont *f = getFont(constQuerySize);
@@ -1262,7 +1263,7 @@ XftFont *CFcEngine::queryFont()
         }
     }
 #ifdef KFI_FC_DEBUG
-    qDebug() << "ret" << (int)f;
+    sonicDebug() << "ret" << (int)f;
 #endif
     return f;
 }
@@ -1272,7 +1273,7 @@ XftFont *CFcEngine::getFont(int size)
     XftFont *f = nullptr;
 
 #ifdef KFI_FC_DEBUG
-    qDebug() << m_name << ' ' << m_style << ' ' << size;
+    sonicDebug() << m_name << ' ' << m_style << ' ' << size;
 #endif
 
     // Without an X11 display (e.g. kioworker running the thumbnailer offscreen,
@@ -1342,7 +1343,7 @@ XftFont *CFcEngine::getFont(int size)
     }
 
 #ifdef KFI_FC_DEBUG
-    qDebug() << "ret: " << (int)f;
+    sonicDebug() << "ret: " << (int)f;
 #endif
 
     return f;
@@ -1392,7 +1393,7 @@ bool CFcEngine::isCorrect(XftFont *f, bool checkFamily)
             s << "NOT Installed...   ";
     } else
         s << "No font!!!  ";
-    qDebug() << "isCorrect? " << xxx;
+    sonicDebug() << "isCorrect? " << xxx;
 #endif
 
     return f ? m_installed ? FcResultMatch == FcPatternGetInteger(f->pattern, FC_WEIGHT, 0, &iv) && equalWeight(iv, weight)
@@ -1413,7 +1414,7 @@ void CFcEngine::getSizes()
     }
 
 #ifdef KFI_FC_DEBUG
-    qDebug();
+    sonicDebug();
 #endif
     XftFont *f = queryFont();
     int alphaSize(m_sizes.size() > m_alphaSizeIndex && m_alphaSizeIndex >= 0 ? m_sizes[m_alphaSizeIndex] : constDefaultAlphaSize);
@@ -1476,7 +1477,7 @@ void CFcEngine::getSizes()
                 if (set) {
                     int size(0);
 #ifdef KFI_FC_DEBUG
-                    qDebug() << "got fixed sizes: " << set->nfont;
+                    sonicDebug() << "got fixed sizes: " << set->nfont;
 #endif
                     m_sizes.reserve(set->nfont);
                     for (int i = 0; i < set->nfont; i++) {
@@ -1484,7 +1485,7 @@ void CFcEngine::getSizes()
                             m_sizes.push_back((int)px);
 
 #ifdef KFI_FC_DEBUG
-                            qDebug() << "got fixed: " << px;
+                            sonicDebug() << "got fixed: " << px;
 #endif
                             if (px <= alphaSize) {
                                 m_alphaSizeIndex = size;
@@ -1506,7 +1507,7 @@ void CFcEngine::getSizes()
                     m_sizes.reserve(numSizes);
 
 #ifdef KFI_FC_DEBUG
-                    qDebug() << "numSizes fixed: " << numSizes;
+                    sonicDebug() << "numSizes fixed: " << numSizes;
 #endif
                     for (size = 0; size < numSizes; size++) {
 #if (FREETYPE_MAJOR * 10000 + FREETYPE_MINOR * 100 + FREETYPE_PATCH) >= 20105
@@ -1515,7 +1516,7 @@ void CFcEngine::getSizes()
                     double px = face->available_sizes[size].width;
 #endif
 #ifdef KFI_FC_DEBUG
-                        qDebug() << "px: " << px;
+                        sonicDebug() << "px: " << px;
 #endif
                         m_sizes.push_back((int)px);
 
@@ -1545,7 +1546,7 @@ void CFcEngine::getSizes()
     }
 
 #ifdef KFI_FC_DEBUG
-    qDebug() << "end";
+    sonicDebug() << "end";
 #endif
 }
 

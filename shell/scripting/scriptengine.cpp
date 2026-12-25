@@ -5,8 +5,8 @@
 */
 
 #include "scriptengine.h"
-#include "debug.h"
 #include "scriptengine_v1.h"
+#include <Sonic/Logging/Log>
 
 #include <QDir>
 #include <QDirIterator>
@@ -17,7 +17,6 @@
 #include <QStandardPaths>
 
 #include <KLocalizedContext>
-#include <QDebug>
 #include <klocalizedstring.h>
 #include <kshell.h>
 
@@ -260,7 +259,7 @@ void ScriptEngine::exception(const QJSValue &value)
 QStringList ScriptEngine::pendingUpdateScripts(Plasma::Corona *corona)
 {
     if (!corona->kPackage().isValid()) {
-        qCWarning(PLASMASHELL) << "Warning: corona package invalid";
+        sonicWarning() << "Warning: corona package invalid";
         return {};
     }
 

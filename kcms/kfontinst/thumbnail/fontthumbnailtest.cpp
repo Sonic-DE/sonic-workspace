@@ -15,8 +15,12 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include <Sonic/Logging/Log>
+
 #include <fontconfig/fontconfig.h>
 #include <memory>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.fontthumbnail.tests")
 
 namespace {
 QProcessEnvironment previewEnvironment()
@@ -55,7 +59,7 @@ bool render(KIO::ThumbnailCreator *creator, const QString &path, const QSize &si
     const auto result = creator->create(KIO::ThumbnailRequest(QUrl::fromLocalFile(path), size, QStringLiteral("font/ttf"), 1.0, 0));
     const auto image = result.image();
     if (!result.isValid() || image.isNull()) {
-        qWarning() << "Font preview failed for" << size;
+        sonicWarning() << "Font preview failed for" << size;
         return false;
     }
     bool ink = false, transparent = false;
@@ -81,7 +85,7 @@ int runCase(int argc, char **argv, const QString &mode)
         QApplication app(argc, argv);
         const auto factory = KPluginFactory::instantiatePlugin<KIO::ThumbnailCreator>(KPluginMetaData(QStringLiteral(FONT_THUMBNAIL_PLUGIN)));
         if (!factory) {
-            qWarning() << factory.errorString;
+            sonicWarning() << factory.errorString;
             return 1;
         }
         creator.reset(factory.plugin);
@@ -104,7 +108,7 @@ int runCase(int argc, char **argv, const QString &mode)
                     creator.reset();
                     const auto next = KPluginFactory::instantiatePlugin<KIO::ThumbnailCreator>(KPluginMetaData(QStringLiteral(FONT_THUMBNAIL_PLUGIN)));
                     if (!next) {
-                        qWarning() << next.errorString;
+                        sonicWarning() << next.errorString;
                         return 1;
                     }
                     creator.reset(next.plugin);

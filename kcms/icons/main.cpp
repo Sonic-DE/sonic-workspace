@@ -48,6 +48,12 @@
 
 #include "config.h" // for CMAKE_INSTALL_FULL_LIBEXECDIR
 
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.kcm.icons")
+SONIC_LOGGING_AUTO_INSTALL()
+
 K_PLUGIN_FACTORY_WITH_JSON(IconsFactory, "kcm_icons.json", registerPlugin<IconModule>(); registerPlugin<IconsData>();)
 
 IconModule::IconModule(QObject *parent, const KPluginMetaData &data)
@@ -190,7 +196,7 @@ QStringList IconModule::findThemeDirs(const QString &archiveName)
 
     KTar archive(archiveName);
     if (!archive.open(QIODevice::ReadOnly)) {
-        qWarning() << "Failed to open archive file:" << archive.errorString();
+        sonicWarning() << "Failed to open archive file:" << archive.errorString();
     }
     const KArchiveDirectory *themeDir = archive.directory();
 
@@ -228,7 +234,7 @@ bool IconModule::installThemes(const QStringList &themes, const QString &archive
 
     KTar archive(archiveName);
     if (!archive.open(QIODevice::ReadOnly)) {
-        qWarning() << "Failed to open archive file:" << archive.errorString();
+        sonicWarning() << "Failed to open archive file:" << archive.errorString();
     }
     qApp->processEvents(QEventLoop::ExcludeUserInputEvents);
 

@@ -16,7 +16,10 @@
 
 #include <canberra.h>
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.startup-sound")
 
 using namespace Qt::StringLiterals;
 
@@ -32,7 +35,7 @@ void canberraFinishCallback(ca_context *c, uint32_t id, int error_code, void *us
         qApp,
         [c, error_code] {
             if (error_code != CA_SUCCESS) {
-                qCWarning(PLASMA_STARTUP_SOUND) << "Failed to cancel canberra context for audio notification:" << ca_strerror(error_code);
+                sonicWarning() << "Failed to cancel canberra context for audio notification:" << ca_strerror(error_code);
             }
             ca_context_destroy(c);
             qApp->quit();
@@ -46,6 +49,7 @@ void canberraFinishCallback(ca_context *c, uint32_t id, int error_code, void *us
 
 int main(int argc, char *argv[])
 {
+    Sonic::Logging::install();
     QCoreApplication a(argc, argv);
     a.setApplicationName(u"plasmastartupsound"_s);
 
@@ -61,7 +65,7 @@ int main(int argc, char *argv[])
 
     const QString soundName = notifyConfig.readEntry(u"Sound"_s);
     if (soundName.isEmpty()) {
-        qCWarning(PLASMA_STARTUP_SOUND) << "Audio notification requested, but no sound file provided in notifyrc file, aborting audio notification";
+        sonicWarning() << "Audio notification requested, but no sound file provided in notifyrc file, aborting audio notification";
         return EXIT_SUCCESS;
     }
 
@@ -69,7 +73,7 @@ int main(int argc, char *argv[])
     const KConfigGroup group = config->group(u"Sounds"_s);
     const auto soundTheme = group.readEntry("Theme", u"ocean"_s);
     if (!group.readEntry("Enable", true)) {
-        qCDebug(PLASMA_STARTUP_SOUND) << "Notification sounds are globally disabled";
+        sonicDebug() << "Notification sounds are globally disabled";
         return EXIT_SUCCESS;
     }
 
@@ -90,7 +94,7 @@ int main(int argc, char *argv[])
     ca_context *context = nullptr;
     // context dangles a bit. Gets cleaned up in the finish callback!
     if (int ret = ca_context_create(&context); ret != CA_SUCCESS) {
-        qCWarning(PLASMA_STARTUP_SOUND) << "Failed to initialize canberra context for startup sound:" << ca_strerror(ret);
+        sonicWarning() << "Failed to initialize canberra context for startup sound:" << ca_strerror(ret);
         return EXIT_FAILURE;
     }
 
@@ -104,7 +108,7 @@ int main(int argc, char *argv[])
                                           "plasmashell",
                                           nullptr);
         ret != CA_SUCCESS) {
-        qCWarning(PLASMA_STARTUP_SOUND) << "Failed to set application properties on canberra context for startup sound:" << ca_strerror(ret);
+        sonicWarning() << "Failed to set application properties on canberra context for startup sound:" << ca_strerror(ret);
     }
 
     ca_proplist *props = nullptr;
@@ -127,7 +131,7 @@ int main(int argc, char *argv[])
     ca_proplist_sets(props, CA_PROP_CANBERRA_CACHE_CONTROL, "never");
 
     if (int ret = ca_context_play_full(context, 0 /* id */, props, canberraFinishCallback, nullptr); ret != CA_SUCCESS) {
-        qCWarning(PLASMA_STARTUP_SOUND) << "Failed to play startup sound with canberra:" << ca_strerror(ret);
+        sonicWarning() << "Failed to play startup sound with canberra:" << ca_strerror(ret);
         return EXIT_FAILURE;
     }
 

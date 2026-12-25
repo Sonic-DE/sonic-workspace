@@ -14,7 +14,7 @@
 
 #include "startup.h"
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
 #include <unistd.h>
 
@@ -81,7 +81,7 @@ public:
     }
     void start() override
     {
-        qCDebug(PLASMA_SESSION) << "Phase 0";
+        sonicDebug() << "Phase 0";
         addSubjob(new AutoStartAppsJob(m_autostart, 0));
         addSubjob(new KCMInitJob());
         addSubjob(new SleepJob());
@@ -98,7 +98,7 @@ public:
     }
     void start() override
     {
-        qCDebug(PLASMA_SESSION) << "Phase 1";
+        sonicDebug() << "Phase 1";
         addSubjob(new AutoStartAppsJob(m_autostart, 1));
     }
 };
@@ -114,7 +114,7 @@ public:
 
     void start() override
     {
-        qCDebug(PLASMA_SESSION) << "Phase 2";
+        sonicDebug() << "Phase 2";
         addSubjob(new AutoStartAppsJob(m_autostart, 2));
     }
 };
@@ -190,7 +190,7 @@ Startup::Startup(QObject *parent)
 
 void Startup::finishStartup()
 {
-    qCDebug(PLASMA_SESSION) << "Finished";
+    sonicDebug() << "Finished";
 
     QProcess::startDetached(QStringLiteral(CMAKE_INSTALL_FULL_LIBEXECDIR "/plasma-startup-sound"));
     new SessionTrack(m_processes);
@@ -258,7 +258,7 @@ AutoStartAppsJob::AutoStartAppsJob(const AutoStart &autostart, int phase)
 
 void AutoStartAppsJob::start()
 {
-    qCDebug(PLASMA_SESSION);
+    sonicDebug();
 
     QTimer::singleShot(0, this, [this]() {
         do {
@@ -297,13 +297,13 @@ void StartServiceJob::start()
     m_process->setProcessEnvironment(env);
 
     if (!m_serviceId.isEmpty() && QDBusConnection::sessionBus().interface()->isServiceRegistered(m_serviceId)) {
-        qCDebug(PLASMA_SESSION) << m_process << "already running";
+        sonicDebug() << m_process << "already running";
         emitResult();
         return;
     }
-    qCDebug(PLASMA_SESSION) << "Starting " << m_process->program() << m_process->arguments();
+    sonicDebug() << "Starting " << m_process->program() << m_process->arguments();
     if (!Startup::self()->startDetached(m_process)) {
-        qCWarning(PLASMA_SESSION) << "error starting process" << m_process->program() << m_process->arguments();
+        sonicWarning() << "error starting process" << m_process->program() << m_process->arguments();
         emitResult();
     }
 
@@ -324,14 +324,14 @@ StartProcessJob::StartProcessJob(const QString &process, const QStringList &args
     m_process->setProcessEnvironment(env);
 
     connect(m_process, &QProcess::finished, [this](int exitCode) {
-        qCInfo(PLASMA_SESSION) << "process job " << m_process->program() << "finished with exit code " << exitCode;
+        sonicInfo() << "process job " << m_process->program() << "finished with exit code " << exitCode;
         emitResult();
     });
 }
 
 void StartProcessJob::start()
 {
-    qCDebug(PLASMA_SESSION) << "Starting " << m_process->program() << m_process->arguments();
+    sonicDebug() << "Starting " << m_process->program() << m_process->arguments();
 
     m_process->start();
 }

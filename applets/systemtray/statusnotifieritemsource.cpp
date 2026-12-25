@@ -8,7 +8,7 @@
 #include "statusnotifieritemsource.h"
 #include "systemtraytypes.h"
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
 #include <KIconColors>
 #include <KIconEngine>
@@ -22,7 +22,6 @@
 #include <QDBusPendingCall>
 #include <QDBusPendingReply>
 #include <QDBusReply>
-#include <QDebug>
 #include <QFile>
 #include <QFileInfo>
 #include <QIcon>
@@ -80,7 +79,7 @@ StatusNotifierItemSource::StatusNotifierItemSource(const QString &notifierItemId
 
     int slash = notifierItemId.indexOf(u'/');
     if (slash == -1) {
-        qCWarning(SYSTEM_TRAY) << "Invalid notifierItemId:" << notifierItemId;
+        sonicWarning() << "Invalid notifierItemId:" << notifierItemId;
         m_valid = false;
         return;
     }
@@ -422,7 +421,7 @@ void StatusNotifierItemSource::refreshCallback(QDBusPendingCallWatcher *call)
                     // This is a hack to make it possible to disable DBusMenu in an
                     // application. The string "/NO_DBUSMENU" must be the same as in
                     // KStatusNotifierItem::setContextMenu().
-                    qCWarning(SYSTEM_TRAY) << "DBusMenu disabled for this application";
+                    sonicWarning() << "DBusMenu disabled for this application";
                 } else {
                     m_menuImporter = std::make_unique<PlasmaDBusMenuImporter>(m_statusNotifierItemInterface->service(), menuObjectPath, iconLoader(), this);
                     connect(m_menuImporter.get(), &PlasmaDBusMenuImporter::menuUpdated, this, [this](QMenu *menu) {
@@ -583,7 +582,7 @@ void StatusNotifierItemSource::contextMenu(int x, int y)
     if (m_menuImporter) {
         m_menuImporter->updateMenu();
     } else {
-        qCWarning(SYSTEM_TRAY) << "Could not find DBusMenu interface, falling back to calling ContextMenu()";
+        sonicWarning() << "Could not find DBusMenu interface, falling back to calling ContextMenu()";
         if (m_statusNotifierItemInterface && m_statusNotifierItemInterface->isValid()) {
             m_statusNotifierItemInterface->call(QDBus::NoBlock, QStringLiteral("ContextMenu"), x, y);
         }

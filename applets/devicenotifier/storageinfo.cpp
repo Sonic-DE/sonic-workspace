@@ -6,7 +6,7 @@
 
 #include "storageinfo.h"
 
-#include "devicenotifier_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <Solid/Block>
 #include <Solid/Camera>
@@ -42,7 +42,7 @@ StorageInfo::StorageInfo(const QString &udi, QObject *parent)
     , m_isRemote(false)
     , m_hasRemovableParent(false)
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Storage Info " << udi << " : begin initializing";
+    sonicDebug() << "Storage Info " << udi << " : begin initializing";
 
     for (auto type : m_types) {
         m_predicateDeviceMatch |= Solid::Predicate(type);
@@ -51,41 +51,41 @@ StorageInfo::StorageInfo(const QString &udi, QObject *parent)
     Solid::Device device(udi);
 
     if (!device.isValid()) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Storage Info " << udi << " : Attempt to add invalid device";
+        sonicDebug() << "Storage Info " << udi << " : Attempt to add invalid device";
         return;
     }
 
     if (!m_predicateDeviceMatch.matches(device)) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Storage Info " << udi << " : is not a storage device";
+        sonicDebug() << "Storage Info " << udi << " : is not a storage device";
         return;
     }
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Storage Info " << udi << " : begin initializing";
+    sonicDebug() << "Storage Info " << udi << " : begin initializing";
 
     // Skip things we know we don't care about
     if (device.is<Solid::StorageDrive>()) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Storage Info " << udi << " : is a storage drive";
+        sonicDebug() << "Storage Info " << udi << " : is a storage drive";
         const Solid::StorageDrive *drive = device.as<Solid::StorageDrive>();
         if (!drive->isHotpluggable()) {
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Storage Info " << udi << " : is not in our interest. Skipping";
+            sonicDebug() << "Storage Info " << udi << " : is not in our interest. Skipping";
             return;
         }
     } else if (device.is<Solid::StorageVolume>()) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Storage Info " << udi << " : is storage volume";
+        sonicDebug() << "Storage Info " << udi << " : is storage volume";
 
         const Solid::StorageVolume *volume = device.as<Solid::StorageVolume>();
         if (!volume) {
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Storage Info " << udi << " : is not in our interest. Skipping";
+            sonicDebug() << "Storage Info " << udi << " : is not in our interest. Skipping";
             return;
         }
         Solid::StorageVolume::UsageType type = volume->usage();
         if ((type == Solid::StorageVolume::Unused || type == Solid::StorageVolume::PartitionTable) && !device.is<Solid::OpticalDisc>()) {
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Storage Info " << udi << " : is not in our interest. Skipping";
+            sonicDebug() << "Storage Info " << udi << " : is not in our interest. Skipping";
             return;
         }
     }
 
     if (m_encryptedPredicate.matches(device)) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Storage Info " << udi << " : is a encrypted device";
+        sonicDebug() << "Storage Info " << udi << " : is a encrypted device";
         m_isEncrypted = true;
     }
 
@@ -93,7 +93,7 @@ StorageInfo::StorageInfo(const QString &udi, QObject *parent)
         Solid::StorageDrive *storagedrive = device.as<Solid::StorageDrive>();
         if (storagedrive) {
             m_isRemovable = storagedrive->isRemovable();
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Storage Info " << udi << " : is " << (m_isRemovable ? "" : "not") << " removable";
+            sonicDebug() << "Storage Info " << udi << " : is " << (m_isRemovable ? "" : "not") << " removable";
         }
     }
 
@@ -101,13 +101,13 @@ StorageInfo::StorageInfo(const QString &udi, QObject *parent)
     if (drive) {
         // remove check for isHotpluggable() when plasmoids are changed to check for both properties
         m_isRemovable = drive->isRemovable() || drive->isHotpluggable();
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Storage Info " << udi << " : is " << (m_isRemovable ? "" : "not") << " removable";
+        sonicDebug() << "Storage Info " << udi << " : is " << (m_isRemovable ? "" : "not") << " removable";
     }
 
     if (device.is<Solid::Camera>()) {
         Solid::Camera *camera = device.as<Solid::Camera>();
         if (camera) {
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Storage Info " << udi << " : is a camera";
+            sonicDebug() << "Storage Info " << udi << " : is a camera";
             m_isRemovable = true;
         }
     }
@@ -115,7 +115,7 @@ StorageInfo::StorageInfo(const QString &udi, QObject *parent)
     if (device.is<Solid::PortableMediaPlayer>()) {
         Solid::PortableMediaPlayer *mediaplayer = device.as<Solid::PortableMediaPlayer>();
         if (mediaplayer) {
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Storage Info " << udi << " : is a media player";
+            sonicDebug() << "Storage Info " << udi << " : is a media player";
             m_isRemovable = true;
 
             if (mediaplayer->supportedProtocols().contains(QLatin1StringView("kdeconnect"))) {
@@ -125,7 +125,7 @@ StorageInfo::StorageInfo(const QString &udi, QObject *parent)
     }
 
     if (device.is<Solid::StorageVolume>()) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Storage Info " << udi << " : parent device: " << device.parent().udi();
+        sonicDebug() << "Storage Info " << udi << " : parent device: " << device.parent().udi();
         if (m_isRemovable) {
             m_hasRemovableParent = true;
         }
@@ -144,7 +144,7 @@ StorageInfo::StorageInfo(const QString &udi, QObject *parent)
         const Solid::DeviceInterface *interface = device.asDeviceInterface(type);
         if (interface) {
             m_type = Solid::DeviceInterface::typeDescription(type);
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Storage Info " << udi << " : type is a " << m_type;
+            sonicDebug() << "Storage Info " << udi << " : type is a " << m_type;
             break;
         }
     }
@@ -158,7 +158,7 @@ StorageInfo::StorageInfo(const QString &udi, QObject *parent)
 
     m_isValid = true;
 
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Storage Info " << udi << " : added";
+    sonicDebug() << "Storage Info " << udi << " : added";
 }
 
 bool StorageInfo::isValid() const

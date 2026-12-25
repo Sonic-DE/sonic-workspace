@@ -8,7 +8,7 @@
 
 #include "notifications.h"
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
 using namespace NotificationManager;
 
@@ -84,7 +84,7 @@ bool NotificationGroupCollapsingProxyModel::setData(const QModelIndex &index, co
 
         const bool expanded = value.toBool();
         if (!groupIdx.data(Notifications::IsGroupRole).toBool()) {
-            qCWarning(NOTIFICATIONMANAGER) << "Cannot" << (expanded ? "expand" : "collapse") << "an item isn't a group or inside of one";
+            sonicWarning() << "Cannot" << (expanded ? "expand" : "collapse") << "an item isn't a group or inside of one";
             return false;
         }
 

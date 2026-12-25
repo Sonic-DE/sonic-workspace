@@ -6,7 +6,7 @@
 
 #include "jobsmodel_p.h"
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
 #include "job.h"
 #include "job_p.h"
@@ -113,7 +113,7 @@ bool JobsModelPrivate::init()
     QDBusConnection sessionBus = QDBusConnection::sessionBus();
 
     if (!sessionBus.registerObject(QStringLiteral("/JobViewServer"), this)) {
-        qCWarning(NOTIFICATIONMANAGER) << "Failed to register JobViewServer DBus object";
+        sonicWarning() << "Failed to register JobViewServer DBus object";
         return false;
     }
 
@@ -131,7 +131,7 @@ bool JobsModelPrivate::init()
         connect(dbusIface, &QDBusConnectionInterface::serviceUnregistered, this, [=, this](const QString &serviceName) {
             // Close all running jobs as we're defunct now
             if (serviceName == jobViewServerService || serviceName == kuiserverService) {
-                qCDebug(NOTIFICATIONMANAGER) << "Lost ownership of" << serviceName << "service";
+                sonicDebug() << "Lost ownership of" << serviceName << "service";
 
                 const auto pendingJobs = m_pendingJobViews;
                 for (Job *job : pendingJobs) {
@@ -154,15 +154,15 @@ bool JobsModelPrivate::init()
 
     auto registration = dbusIface->registerService(jobViewServerService, queueOptions, replacementOptions);
     if (registration.value() == QDBusConnectionInterface::ServiceRegistered) {
-        qCDebug(NOTIFICATIONMANAGER) << "Registered JobViewServer service on DBus";
+        sonicDebug() << "Registered JobViewServer service on DBus";
     } else {
-        qCWarning(NOTIFICATIONMANAGER) << "Failed to register JobViewServer service on DBus, is kuiserver running?";
+        sonicWarning() << "Failed to register JobViewServer service on DBus, is kuiserver running?";
         return false;
     }
 
     registration = dbusIface->registerService(kuiserverService, queueOptions, replacementOptions);
     if (registration.value() != QDBusConnectionInterface::ServiceRegistered) {
-        qCWarning(NOTIFICATIONMANAGER) << "Failed to register org.kde.kuiserver service on DBus, is kuiserver running?";
+        sonicWarning() << "Failed to register org.kde.kuiserver service on DBus, is kuiserver running?";
         return false;
     }
 
@@ -172,8 +172,8 @@ bool JobsModelPrivate::init()
 
 void JobsModelPrivate::registerService(const QString &service, const QString &objectPath)
 {
-    qCWarning(NOTIFICATIONMANAGER) << "Request to register JobView service" << service << "on" << objectPath;
-    qCWarning(NOTIFICATIONMANAGER) << "org.kde.kuiserver registerService is deprecated and defunct.";
+    sonicWarning() << "Request to register JobView service" << service << "on" << objectPath;
+    sonicWarning() << "org.kde.kuiserver registerService is deprecated and defunct.";
     sendErrorReply(QDBusError::NotSupported, QStringLiteral("kuiserver proxying capabilities are deprecated and defunct."));
 }
 
@@ -241,7 +241,7 @@ QDBusObjectPath JobsModelPrivate::requestView(const QString &appName, const QStr
 
 QDBusObjectPath JobsModelPrivate::requestView(const QString &desktopEntry, int capabilities, const QVariantMap &hints)
 {
-    qCDebug(NOTIFICATIONMANAGER) << "JobView requested by" << desktopEntry;
+    sonicDebug() << "JobView requested by" << desktopEntry;
 
     if (!m_highestJobId) {
         ++m_highestJobId;
@@ -271,9 +271,8 @@ QDBusObjectPath JobsModelPrivate::requestView(const QString &desktopEntry, int c
     // No application name? Try to figure out the process name using the sender's PID
     const QString serviceName = message().service();
     if (job->applicationName().isEmpty()) {
-        qCInfo(NOTIFICATIONMANAGER) << "JobView request from" << serviceName
-                                    << "didn't contain any identification information. This is a bug in the application with the desktop file name"
-                                    << desktopEntry;
+        sonicInfo() << "JobView request from" << serviceName
+                    << "didn't contain any identification information. This is a bug in the application with the desktop file name" << desktopEntry;
 
         QDBusReply<uint> pidReply = connection().interface()->servicePid(serviceName);
         if (pidReply.isValid()) {
@@ -281,7 +280,7 @@ QDBusObjectPath JobsModelPrivate::requestView(const QString &desktopEntry, int c
 
             const QString processName = Utils::processNameFromPid(pid);
             if (!processName.isEmpty()) {
-                qCDebug(NOTIFICATIONMANAGER) << "Resolved JobView request to be from" << processName;
+                sonicDebug() << "Resolved JobView request to be from" << processName;
                 job->setApplicationName(processName);
             }
         }
@@ -293,8 +292,7 @@ QDBusObjectPath JobsModelPrivate::requestView(const QString &desktopEntry, int c
     connect(job->d, &JobPrivate::showRequested, this, [this, job] {
         if (job->state() == Notifications::JobStateStopped) {
             // Stop finished or canceled in the meantime, remove
-            qCDebug(NOTIFICATIONMANAGER) << "By the time we wanted to show JobView" << job->id() << "from" << job->applicationName()
-                                         << ", it was already stopped";
+            sonicDebug() << "By the time we wanted to show JobView" << job->id() << "from" << job->applicationName() << ", it was already stopped";
             remove(job);
             return;
         }
@@ -374,7 +372,7 @@ QDBusObjectPath JobsModelPrivate::requestView(const QString &desktopEntry, int c
     });
 
     if (!connection().interface()->isServiceRegistered(serviceName)) {
-        qCWarning(NOTIFICATIONMANAGER) << "Service that requested the view wasn't registered anymore by the time the request was being processed";
+        sonicWarning() << "Service that requested the view wasn't registered anymore by the time the request was being processed";
         QMetaObject::invokeMethod(
             this,
             [this, serviceName] {
@@ -475,7 +473,7 @@ void JobsModelPrivate::unwatchJob(Job *job)
 
 void JobsModelPrivate::onServiceUnregistered(const QString &serviceName)
 {
-    qCDebug(NOTIFICATIONMANAGER) << "JobView service unregistered" << serviceName;
+    sonicDebug() << "JobView service unregistered" << serviceName;
 
     const QList<Job *> jobs = m_jobServices.keys(serviceName);
     for (Job *job : jobs) {

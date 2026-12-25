@@ -7,10 +7,13 @@
 #include <QObject>
 
 #include <QApplication>
-#include <QDebug>
 #include <QScreen>
 
 #include "../screenpool.h"
+
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.sonicshell.tests.screenpool")
 
 class ScreenPoolTester : public QObject
 {
@@ -32,20 +35,20 @@ ScreenPoolTester::ScreenPoolTester(QObject *parent)
     connect(m_screenPool, &ScreenPool::screenRemoved, this, &ScreenPoolTester::handleScreenRemoved);
     connect(m_screenPool, &ScreenPool::screenOrderChanged, this, &ScreenPoolTester::handleScreenOrderChanged);
 
-    qWarning() << "Screenpool started";
-    qWarning() << m_screenPool;
+    sonicWarning() << "Screenpool started";
+    sonicWarning() << m_screenPool;
 }
 
 void ScreenPoolTester::handleScreenRemoved(QScreen *screen)
 {
-    qWarning() << "SCREEN REMOVED, not reacting yet" << screen;
-    qWarning() << m_screenPool;
+    sonicWarning() << "SCREEN REMOVED, not reacting yet" << screen;
+    sonicWarning() << m_screenPool;
 }
 
 void ScreenPoolTester::handleScreenOrderChanged(QList<QScreen *> screens)
 {
-    qWarning() << "SCREEN ORDER CHANGED:" << screens;
-    qWarning() << m_screenPool;
+    sonicWarning() << "SCREEN ORDER CHANGED:" << screens;
+    sonicWarning() << m_screenPool;
 }
 
 Q_DECL_EXPORT int main(int argc, char *argv[])

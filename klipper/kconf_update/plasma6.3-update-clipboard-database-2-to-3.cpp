@@ -8,7 +8,6 @@
 #include <zlib.h>
 
 #include <QCommandLineParser>
-#include <QDebug>
 #include <QFile>
 #include <QGuiApplication>
 #include <QImage>
@@ -19,6 +18,11 @@
 
 #include "historymodel.h"
 #include "systemclipboard.h"
+
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.klipper.update-database")
 
 using namespace Qt::StringLiterals;
 
@@ -84,7 +88,7 @@ void importHistory(const QString &history2FilePath)
         }
     }
 
-    qInfo() << "Size:" << dataList.size();
+    sonicInfo() << "Size:" << dataList.size();
     qreal timestamp = QDateTime::currentSecsSinceEpoch();
     for (auto &it : std::as_const(dataList)) {
         model->insert(it.get(), timestamp--);
@@ -100,6 +104,7 @@ void importHistory(const QString &history2FilePath)
 
 int main(int argc, char **argv)
 {
+    Sonic::Logging::install();
     QCoreApplication app(argc, argv);
 
     QCommandLineParser parser;

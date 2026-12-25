@@ -3,8 +3,8 @@
 */
 #include "themecomponentrepaircoordinator.h"
 
-#include "debug.h"
 #include "themecomponentresolver.h"
+#include <Sonic/Logging/Log>
 
 #include <QCryptographicHash>
 #include <QDesktopServices>
@@ -120,11 +120,11 @@ void ThemeComponentRepairCoordinator::checkComponents(bool retry)
 {
     const auto repairs = ThemeComponentResolver::resolve(ThemeComponentResolver::isDarkConfiguration());
     if (repairs.isEmpty()) {
-        qCDebug(PLASMASHELL) << "All configured theme components are available";
+        sonicDebug() << "All configured theme components are available";
         return;
     }
     if (!retry) {
-        qCWarning(PLASMASHELL) << "Theme components unavailable on first check; scheduling bounded retry" << repairs.size();
+        sonicWarning() << "Theme components unavailable on first check; scheduling bounded retry" << repairs.size();
         QTimer::singleShot(std::chrono::seconds(2), this, [this] {
             checkComponents(true);
         });
@@ -139,7 +139,7 @@ void ThemeComponentRepairCoordinator::checkComponents(bool retry)
         details.push_back(i18nc("old theme component and replacement", "%1: %2 → %3", componentName(repair.type), repair.configuredId, repair.replacementId));
         fingerprintParts.push_back(QStringLiteral("%1:%2>%3").arg(static_cast<int>(repair.type)).arg(repair.configuredId, repair.replacementId));
         repairedBreeze |= repair.configuredId.contains(QStringLiteral("breeze"), Qt::CaseInsensitive);
-        qCWarning(PLASMASHELL) << "Repaired unavailable" << componentName(repair.type) << repair.configuredId << "->" << repair.replacementId;
+        sonicWarning() << "Repaired unavailable" << componentName(repair.type) << repair.configuredId << "->" << repair.replacementId;
     }
 
     KSharedConfig::openConfig(QStringLiteral("kdeglobals"))->sync();
@@ -154,7 +154,7 @@ void ThemeComponentRepairCoordinator::checkComponents(bool retry)
     auto stateConfig = KSharedConfig::openConfig(QStringLiteral("sonicshellrc"));
     KConfigGroup state(stateConfig, QStringLiteral("ThemeComponentRepair"));
     if (state.readEntry(QStringLiteral("LastNotificationFingerprint"), QString()) == fingerprint) {
-        qCDebug(PLASMASHELL) << "Suppressing repeated theme repair notification" << fingerprint;
+        sonicDebug() << "Suppressing repeated theme repair notification" << fingerprint;
         return;
     }
     state.writeEntry(QStringLiteral("LastNotificationFingerprint"), fingerprint);
@@ -167,7 +167,7 @@ void ThemeComponentRepairCoordinator::checkComponents(bool retry)
                                           KNotification::Persistent,
                                           QStringLiteral("sonicshell"));
     if (!m_notification) {
-        qCWarning(PLASMASHELL) << "Failed to create theme repair notification";
+        sonicWarning() << "Failed to create theme repair notification";
         return;
     }
     const auto appearanceAction = m_notification->addDefaultAction(i18n("Open Appearance Settings"));
@@ -178,7 +178,7 @@ void ThemeComponentRepairCoordinator::checkComponents(bool retry)
         const auto breezeAction = m_notification->addAction(i18n("Get Breeze"));
         connect(breezeAction, &KNotificationAction::activated, this, [] {
             if (!QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/Sonic-DE/sonic-breeze")))) {
-                qCWarning(PLASMASHELL) << "Failed to request opening the sonic-breeze repository URL";
+                sonicWarning() << "Failed to request opening the sonic-breeze repository URL";
             }
         });
     }

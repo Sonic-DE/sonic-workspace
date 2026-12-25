@@ -6,7 +6,7 @@
 
 #include "defaultaction.h"
 
-#include "devicenotifier_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QStandardPaths>
 
@@ -18,7 +18,7 @@ DefaultAction::DefaultAction(const std::shared_ptr<StorageInfo> &storageInfo,
                              QObject *parent)
     : ActionInterface(storageInfo, stateInfo, parent)
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Initializing default action with " << desktopFile << " predicate";
+    sonicDebug() << "Initializing default action with " << desktopFile << " predicate";
     const QString actionUrl = QStandardPaths::locate(QStandardPaths::GenericDataLocation, u"solid/actions/" + desktopFile);
     auto services = KService(actionUrl).actions();
     m_isValid = !services.isEmpty();
@@ -27,9 +27,9 @@ DefaultAction::DefaultAction(const std::shared_ptr<StorageInfo> &storageInfo,
         m_text = services[0].text();
         m_icon = services[0].icon();
     } else {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "action " << desktopFile << " : not valid";
+        sonicDebug() << "action " << desktopFile << " : not valid";
     }
-    qCDebug(APPLETS::DEVICENOTIFIER) << "default action with " << desktopFile << " predicate successfully initialized";
+    sonicDebug() << "default action with " << desktopFile << " predicate successfully initialized";
 }
 
 DefaultAction::~DefaultAction() = default;

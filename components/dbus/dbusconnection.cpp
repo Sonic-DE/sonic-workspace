@@ -13,7 +13,7 @@
 #include <QXmlStreamReader>
 
 #include "dbusmessage.h"
-#include "dbusplugin_debug.h"
+#include <Sonic/Logging/Log>
 
 using namespace Qt::StringLiterals;
 
@@ -51,7 +51,7 @@ void DBusConnection::asyncCall(const DBusMessage &message, const QJSValue &resol
                 ret = reject.call(values);
             }
             if (ret.isError()) {
-                qCWarning(DBUSPLUGIN_DEBUG) << ret.toString();
+                sonicWarning() << ret.toString();
             }
         },
         Qt::SingleShotConnection);

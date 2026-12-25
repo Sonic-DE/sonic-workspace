@@ -8,8 +8,13 @@
 
 #include <QCoreApplication>
 
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.shutdown")
+
 int main(int argc, char **argv)
 {
+    Sonic::Logging::install();
     QCoreApplication app(argc, argv);
     new Shutdown(&app);
     app.exec();

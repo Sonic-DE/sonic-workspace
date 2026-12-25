@@ -10,6 +10,7 @@
 
 #include <KWindowInfo>
 #include <PlasmaActivities/Consumer>
+#include <Sonic/Logging/Log>
 
 #include <xcb/xcb.h>
 #include <xcb/xproto.h>
@@ -127,7 +128,7 @@ void XWindowTasksModelTest::test_winIdFromMimeData()
 
     QMimeData mimeData;
     mimeData.setData(mimeType, data);
-    qDebug() << data << "data size:" << data.size();
+    sonicDebug() << data << "data size:" << data.size();
 
     bool ok = !isOK;
     WId result = XWindowTasksModel::winIdFromMimeData(&mimeData, &ok);
@@ -210,7 +211,7 @@ void XWindowTasksModelTest::test_modelData()
     // See XWindowTasksModel::data for available roles
     { // BEGIN Icon
         QSignalSpy dataChangedSpy(&m_model, &XWindowTasksModel::dataChanged);
-        qDebug() << "Start testing Qt::DecorationRole";
+        sonicDebug() << "Start testing Qt::DecorationRole";
         const QIcon oldWindowIcon = index.data(Qt::DecorationRole).value<QIcon>(); // X11 icon
         QVERIFY(!oldWindowIcon.isNull());
         window->setIcon(QIcon(QFINDTESTDATA("data/windows/samplewidgetwindow.png")));
@@ -276,7 +277,7 @@ void XWindowTasksModelTest::test_modelData()
     QVERIFY(screenGeometry.width() > 0 && screenGeometry.height() > 0);
 
     KActivities::Consumer activityConsumer;
-    qDebug() << "Start testing AbstractTasksModel::Activities. Current activity number:" << activityConsumer.activities().size();
+    sonicDebug() << "Start testing AbstractTasksModel::Activities. Current activity number:" << activityConsumer.activities().size();
     if (activityConsumer.activities().size() > 0) {
         QCOMPARE(index.data(AbstractTasksModel::Activities).toStringList(), info.activities());
     } else {
@@ -383,7 +384,7 @@ void XWindowTasksModelTest::test_lastActivated()
     }));
     // Wait for LastActivated to be updated by the window manager
     QTRY_VERIFY(!index.data(AbstractTasksModel::LastActivated).toDateTime().isNull());
-    qDebug() << lastActivatedDateTime.toMSecsSinceEpoch() << index.data(AbstractTasksModel::LastActivated).toDateTime().toMSecsSinceEpoch();
+    sonicDebug() << lastActivatedDateTime.toMSecsSinceEpoch() << index.data(AbstractTasksModel::LastActivated).toDateTime().toMSecsSinceEpoch();
     QVERIFY(std::abs(lastActivatedDateTime.toMSecsSinceEpoch() - index.data(AbstractTasksModel::LastActivated).toDateTime().toMSecsSinceEpoch()) < 1000);
 }
 
@@ -431,11 +432,11 @@ void XWindowTasksModelTest::test_windowState()
             atoms[i] = reply->atom;
             free(reply);
         }
-        qDebug() << "XCB atom cached";
+        sonicDebug() << "XCB atom cached";
     }
 
     auto setAllowedActionsAndVerify = [&](AbstractTasksModel::AdditionalRoles role, NET::Actions allowedActions, bool &success) {
-        qDebug() << "Start testing" << role;
+        sonicDebug() << "Start testing" << role;
         success = false;
         dataChangedSpy.clear();
         QVERIFY(index.data(role).toBool());

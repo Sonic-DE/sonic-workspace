@@ -6,7 +6,7 @@
 
 #include "predicatesmonitor_p.h"
 
-#include "devicenotifier_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QDirIterator>
 #include <QUrl>
@@ -14,18 +14,17 @@
 #include <KConfigGroup>
 #include <KDesktopFile>
 #include <KDirWatch>
-#include <QLoggingCategory>
 
 PredicatesMonitor::PredicatesMonitor(QObject *parent)
     : QObject(parent)
     , m_dirWatch(new KDirWatch(this))
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Begin initializing predicates monitor";
+    sonicDebug() << "Begin initializing predicates monitor";
     const QStringList folders =
         QStandardPaths::locateAll(QStandardPaths::GenericDataLocation, QStringLiteral("solid/actions"), QStandardPaths::LocateDirectory);
 
     for (const QString &folder : folders) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Predicates Monitor: add watched dir: " << folder;
+        sonicDebug() << "Predicates Monitor: add watched dir: " << folder;
         m_dirWatch->addDir(folder, KDirWatch::WatchFiles);
     }
 
@@ -34,7 +33,7 @@ PredicatesMonitor::PredicatesMonitor(QObject *parent)
     connect(m_dirWatch, &KDirWatch::created, this, &PredicatesMonitor::onPredicatesChanged);
     connect(m_dirWatch, &KDirWatch::deleted, this, &PredicatesMonitor::onPredicatesChanged);
     connect(m_dirWatch, &KDirWatch::dirty, this, &PredicatesMonitor::onPredicatesChanged);
-    qCDebug(APPLETS::DEVICENOTIFIER) << "initializing predicates monitor ended";
+    sonicDebug() << "initializing predicates monitor ended";
 }
 
 PredicatesMonitor::~PredicatesMonitor() = default;
@@ -57,7 +56,7 @@ const QHash<QString, Solid::Predicate> &PredicatesMonitor::predicates()
 
 void PredicatesMonitor::onPredicatesChanged(const QString &path)
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Predicates Monitor: predicates changed";
+    sonicDebug() << "Predicates Monitor: predicates changed";
     updatePredicates(path);
     Q_EMIT predicatesChanged(m_predicates);
 }
@@ -65,7 +64,7 @@ void PredicatesMonitor::onPredicatesChanged(const QString &path)
 void PredicatesMonitor::updatePredicates(const QString &path)
 {
     Q_UNUSED(path)
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Predicates Monitor: Begin updating predicates";
+    sonicDebug() << "Predicates Monitor: Begin updating predicates";
     m_predicates.clear();
     QStringList files;
     const QStringList dirs = QStandardPaths::locateAll(QStandardPaths::GenericDataLocation, QStringLiteral("solid/actions"), QStandardPaths::LocateDirectory);
@@ -81,7 +80,7 @@ void PredicatesMonitor::updatePredicates(const QString &path)
         m_predicates.insert(QUrl(path).fileName(), Solid::Predicate::fromString(string_predicate));
     }
 
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Predicates Monitor: predicates updated";
+    sonicDebug() << "Predicates Monitor: predicates updated";
 }
 
 #include "moc_predicatesmonitor_p.cpp"

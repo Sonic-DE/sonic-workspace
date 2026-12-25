@@ -22,7 +22,7 @@
 #include <kmessagebox.h>
 #include <kwindowconfig.h>
 
-#include "klipper_debug.h"
+#include <Sonic/Logging/Log>
 
 #include "configdialog.h"
 #include "editcommanddialog.h"
@@ -301,7 +301,7 @@ popup is activated manually with the <shortcut>%1</shortcut> key shortcut.",
 
     QByteArray hdrState = grp.readEntry("ColumnState", QByteArray());
     if (!hdrState.isEmpty()) {
-        qCDebug(KLIPPER_LOG) << "Restoring column state";
+        sonicDebug() << "Restoring column state";
         m_commandList->horizontalHeader()->restoreState(QByteArray::fromBase64(hdrState));
     }
     // do this after restoreState()
@@ -321,7 +321,7 @@ void EditActionDialog::setAction(ClipAction *act, int commandIdxToSelect)
 void EditActionDialog::updateWidgets(int commandIdxToSelect)
 {
     if (!m_action) {
-        qCDebug(KLIPPER_LOG) << "no action to edit was set";
+        sonicDebug() << "no action to edit was set";
         return;
     }
 
@@ -339,7 +339,7 @@ void EditActionDialog::updateWidgets(int commandIdxToSelect)
 void EditActionDialog::saveAction()
 {
     if (!m_action) {
-        qCDebug(KLIPPER_LOG) << "no action to edit was set";
+        sonicDebug() << "no action to edit was set";
         return;
     }
 
@@ -358,7 +358,7 @@ void EditActionDialog::slotAccepted()
 {
     saveAction();
 
-    qCDebug(KLIPPER_LOG) << "Saving dialogue state";
+    sonicDebug() << "Saving dialogue state";
     KConfigGroup grp = KSharedConfig::openStateConfig()->group(u"klipper"_s).group(u"EditActionDialog"_s);
     KWindowConfig::saveWindowSize(windowHandle(), grp);
     grp.writeEntry("ColumnState", m_commandList->horizontalHeader()->saveState().toBase64());

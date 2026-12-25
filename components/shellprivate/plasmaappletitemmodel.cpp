@@ -5,6 +5,7 @@
 */
 
 #include "plasmaappletitemmodel_p.h"
+#include <Sonic/Logging/Log>
 
 #include <QDateTime>
 #include <QDir>
@@ -521,7 +522,7 @@ QMimeData *PlasmaAppletItemModel::mimeData(const QModelIndexList &indexes) const
         lastRow = index.row();
         auto *selectedItem = (PlasmaAppletItem *)itemFromIndex(index);
         appletNames += '\n' + selectedItem->pluginName().toUtf8();
-        // qDebug() << selectedItem->pluginName() << index.column() << index.row();
+        // sonicDebug() << selectedItem->pluginName() << index.column() << index.row();
     }
 
     data->setData(format, appletNames);

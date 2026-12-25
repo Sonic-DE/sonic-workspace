@@ -6,7 +6,7 @@
 
 #include "pumpjob.h"
 
-#include <QDebug>
+#include <Sonic/Logging/Log>
 
 #include <KIO/Global>
 #include <KIO/JobTracker>
@@ -43,7 +43,7 @@ PumpJob::PumpJob(int interval)
 
     d->timer = new QTimer(this);
     d->timer->setInterval(d->interval);
-    qDebug() << "Starting job with interval: " << d->interval;
+    sonicDebug() << "Starting job with interval: " << d->interval;
 
     connect(d->timer, &QTimer::timeout, this, &PumpJob::timeout);
 
@@ -62,19 +62,19 @@ void PumpJob::init()
 PumpJob::~PumpJob()
 {
     KIO::getJobTracker()->unregisterJob(this);
-    qDebug() << "Bye bye";
+    sonicDebug() << "Bye bye";
     delete d;
 }
 
 void PumpJob::start()
 {
-    qDebug() << "Starting job / timer";
+    sonicDebug() << "Starting job / timer";
     d->timer->start();
 }
 
 bool PumpJob::doKill()
 {
-    qDebug() << "kill";
+    sonicDebug() << "kill";
     emitResult();
     d->timer->stop();
     setError(KIO::ERR_USER_CANCELED);
@@ -85,7 +85,7 @@ bool PumpJob::doKill()
 bool PumpJob::doResume()
 {
     d->suspended = false;
-    qDebug() << "resume";
+    sonicDebug() << "resume";
     d->timer->start();
     Q_EMIT resumed(this);
     return KJob::doResume();
@@ -99,7 +99,7 @@ bool PumpJob::isSuspended() const
 bool PumpJob::doSuspend()
 {
     d->suspended = true;
-    qDebug() << "suspend";
+    sonicDebug() << "suspend";
     d->timer->stop();
     Q_EMIT suspended(this);
     return KJob::doSuspend();
@@ -113,13 +113,13 @@ void PumpJob::timeout()
     int seconds = (int)((d->interval * 100) - (d->interval * percent())) / 1000;
     Q_EMIT infoMessage(this, i18n("Testing kuiserver (%1 seconds remaining)", seconds));
 
-    qDebug() << "percent: " << percent() << "  Seconds: " << seconds;
+    sonicDebug() << "percent: " << percent() << "  Seconds: " << seconds;
     if (d->counter % 20 == 0) {
-        // qDebug() << "percent: " << percent() << "  Seconds: " << seconds;
+        // sonicDebug() << "percent: " << percent() << "  Seconds: " << seconds;
     }
 
     if (d->counter >= 100) {
-        qDebug() << "Job done";
+        sonicDebug() << "Job done";
         emitResult();
     }
 }

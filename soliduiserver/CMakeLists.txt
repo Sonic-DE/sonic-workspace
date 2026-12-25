@@ -10,13 +10,5 @@ target_link_libraries(soliduiserver
     KF6::WindowSystem
     KF6::I18n
     KF6::WidgetsAddons
-)
-
-
-ecm_qt_declare_logging_category(soliduiserver
-    HEADER soliduiserver_debug.h
-    IDENTIFIER SOLIDUISERVER_DEBUG
-    CATEGORY_NAME org.kde.plasma.soliduiserver
-    DESCRIPTION "soliduiserver"
-    EXPORT PLASMAWORKSPACE
+    Sonic::Logging
 )

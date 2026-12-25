@@ -28,6 +28,12 @@
 
 #include "settings.h"
 
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.freespacenotifier")
+SONIC_LOGGING_AUTO_INSTALL()
+
 K_PLUGIN_CLASS_WITH_JSON(FreeSpaceNotifierModule, "freespacenotifier.json")
 
 FreeSpaceNotifierModule::FreeSpaceNotifierModule(QObject *parent, const QList<QVariant> &)

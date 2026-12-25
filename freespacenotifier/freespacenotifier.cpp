@@ -8,7 +8,7 @@
 */
 
 #include "freespacenotifier.h"
-#include "freespacenotifier_logging.h"
+#include <Sonic/Logging/Log>
 
 #include <KNotification>
 #include <KNotificationJobUiDelegate>
@@ -57,7 +57,7 @@ void FreeSpaceNotifier::checkFreeDiskSpace()
 
     auto *storageaccess = device.as<Solid::StorageAccess>();
     if (!storageaccess || !storageaccess->isAccessible()) {
-        qCDebug(FSN) << "Space Monitor: failed to get storage access " << m_udi;
+        sonicDebug() << "Space Monitor: failed to get storage access " << m_udi;
         return;
     }
 
@@ -69,7 +69,7 @@ void FreeSpaceNotifier::checkFreeDiskSpace()
     // collect and process info
     connect(job, &KJob::result, this, [this, job]() {
         if (job->error()) {
-            qCDebug(FSN) << "Space Monitor: failed to get storage access " << m_udi;
+            sonicDebug() << "Space Monitor: failed to get storage access " << m_udi;
             return;
         }
         KIO::filesize_t size = job->size();
@@ -90,7 +90,7 @@ void FreeSpaceNotifier::checkFreeDiskSpace()
 
         const int availPercent = int(100 * available / size);
         const QString text = m_notificationText.subs(avail).subs(availPercent).toString();
-        qCDebug(FSN) << "Available percentage for" << m_udi << ":" << availPercent;
+        sonicDebug() << "Available percentage for" << m_udi << ":" << availPercent;
 
         // Make sure the notification text is always up to date whenever we checked free space
         if (m_notification) {

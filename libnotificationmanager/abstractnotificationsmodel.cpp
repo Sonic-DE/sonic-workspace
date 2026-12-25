@@ -6,14 +6,13 @@
 
 #include "abstractnotificationsmodel.h"
 #include "abstractnotificationsmodel_p.h"
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
 #include "utils_p.h"
 
 #include "notification_p.h"
 
 #include <QDBusConnection>
-#include <QDebug>
 #include <QProcess>
 #include <QTextDocumentFragment>
 
@@ -102,8 +101,7 @@ void AbstractNotificationsModel::Private::onNotificationAdded(const Notification
     // as we keep pixmaps around etc
     if (notifications.count() >= s_notificationsLimit) {
         const int cleanupCount = s_notificationsLimit / 2;
-        qCDebug(NOTIFICATIONMANAGER) << "Reached the notification limit of" << s_notificationsLimit << ", discarding the oldest" << cleanupCount
-                                     << "notifications";
+        sonicDebug() << "Reached the notification limit of" << s_notificationsLimit << ", discarding the oldest" << cleanupCount << "notifications";
         q->beginRemoveRows(QModelIndex(), 0, cleanupCount - 1);
         for (int i = 0; i < cleanupCount; ++i) {
             Notification::Private::s_imageCache.remove(notifications.constFirst().id());
@@ -138,8 +136,8 @@ void AbstractNotificationsModel::Private::onNotificationReplaced(uint replacedId
     const int row = q->rowOfNotification(replacedId);
 
     if (row == -1) {
-        qCWarning(NOTIFICATIONMANAGER) << "Trying to replace notification with id" << replacedId
-                                       << "which doesn't exist, creating a new one. This is a bug in the application" << notification.applicationName();
+        sonicWarning() << "Trying to replace notification with id" << replacedId << "which doesn't exist, creating a new one. This is a bug in the application"
+                       << notification.applicationName();
         onNotificationAdded(notification);
         return;
     }

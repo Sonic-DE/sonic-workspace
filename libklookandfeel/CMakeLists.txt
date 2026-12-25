@@ -54,6 +54,7 @@ target_link_libraries(klookandfeel
         KF6::IconThemes
         KF6::KIOGui
         krdb
+        Sonic::Logging
 )
 
 target_sources(klookandfeel PRIVATE

@@ -18,6 +18,8 @@
 #include <KSycoca>
 #include <KWindowSystem>
 
+#include <Sonic/Logging/Log>
+
 #include "abstractwindowtasksmodel.h"
 #include "samplewidgetwindow.h"
 
@@ -63,7 +65,7 @@ std::unique_ptr<QRasterWindow> createSingleWindow(const AbstractWindowTasksModel
     Q_ASSERT(results.size() == 1);
     index = results.at(0);
     Q_ASSERT(index.isValid());
-    qDebug() << "Window title:" << index.data(Qt::DisplayRole).toString();
+    sonicDebug() << "Window title:" << index.data(Qt::DisplayRole).toString();
 
     return window;
 }
@@ -191,11 +193,11 @@ void createDesktopFile(const char *fileName, const std::vector<std::string> &lin
 
     QFile out(path);
     if (out.exists()) {
-        qDebug() << "Removing the old desktop file in" << path;
+        sonicDebug() << "Removing the old desktop file in" << path;
         out.remove();
     }
 
-    qDebug() << "Creating a desktop file in" << path;
+    sonicDebug() << "Creating a desktop file in" << path;
     QVERIFY(out.open(QIODevice::WriteOnly));
     out.write("[Desktop Entry]\n");
     for (const std::string &l : lines) {
@@ -303,11 +305,11 @@ void testRequest(AbstractWindowTasksModel &model)
     // Find the window index
     auto findWindowIndex = [&model](QPersistentModelIndex &index, const QString &title) {
         const auto results = model.match(model.index(0, 0), Qt::DisplayRole, title);
-        qCritical() << "results for" << title << results << "total:" << model.rowCount();
+        sonicCritical() << "results for" << title << results << "total:" << model.rowCount();
         QVERIFY(results.size() == 1);
         index = results.at(0);
         QVERIFY(index.isValid());
-        qDebug() << "Window title:" << index.data(Qt::DisplayRole).toString();
+        sonicDebug() << "Window title:" << index.data(Qt::DisplayRole).toString();
     };
 
     QPersistentModelIndex index;
@@ -315,14 +317,14 @@ void testRequest(AbstractWindowTasksModel &model)
     QVERIFY(index.isValid());
 
     {
-        qDebug("requestNewInstance");
+        sonicDebug().noquote() << QString::asprintf("requestNewInstance");
         model.requestNewInstance(index);
         QVERIFY(rowsInsertedSpy.wait(timeout));
     }
 
     QSignalSpy dataChangedSpy(&model, &AbstractWindowTasksModel::dataChanged);
     {
-        qDebug("requestToggleMinimized");
+        sonicDebug().noquote() << QString::asprintf("requestToggleMinimized");
         QCoreApplication::processEvents();
         dataChangedSpy.clear();
         model.requestToggleMinimized(index);
@@ -334,7 +336,7 @@ void testRequest(AbstractWindowTasksModel &model)
     }
 
     {
-        qDebug("requestActivate");
+        sonicDebug().noquote() << QString::asprintf("requestActivate");
         QCoreApplication::processEvents();
         dataChangedSpy.clear();
         model.requestActivate(index);
@@ -346,7 +348,7 @@ void testRequest(AbstractWindowTasksModel &model)
     }
 
     {
-        qDebug("requestToggleMaximized");
+        sonicDebug().noquote() << QString::asprintf("requestToggleMaximized");
         QCoreApplication::processEvents();
         dataChangedSpy.clear();
         model.requestToggleMaximized(index);
@@ -369,7 +371,7 @@ void testRequest(AbstractWindowTasksModel &model)
     }
 
     {
-        qDebug("requestToggleKeepAbove");
+        sonicDebug().noquote() << QString::asprintf("requestToggleKeepAbove");
         QCoreApplication::processEvents();
         dataChangedSpy.clear();
         model.requestToggleKeepAbove(index);
@@ -382,7 +384,7 @@ void testRequest(AbstractWindowTasksModel &model)
     }
 
     {
-        qDebug("requestToggleKeepBelow");
+        sonicDebug().noquote() << QString::asprintf("requestToggleKeepBelow");
         QCoreApplication::processEvents();
         dataChangedSpy.clear();
         model.requestToggleKeepBelow(index);
@@ -405,7 +407,7 @@ void testRequest(AbstractWindowTasksModel &model)
     }
 
     {
-        qDebug("requestToggleFullScreen");
+        sonicDebug().noquote() << QString::asprintf("requestToggleFullScreen");
         QCoreApplication::processEvents();
         dataChangedSpy.clear();
         model.requestToggleFullScreen(index);
@@ -426,7 +428,7 @@ void testRequest(AbstractWindowTasksModel &model)
     }
 
     {
-        qDebug("requestToggleShaded");
+        sonicDebug().noquote() << QString::asprintf("requestToggleShaded");
         QCoreApplication::processEvents();
         dataChangedSpy.clear();
         model.requestToggleShaded(index);
@@ -448,7 +450,7 @@ void testRequest(AbstractWindowTasksModel &model)
 
     QSignalSpy rowsRemovedSpy(&model, &AbstractWindowTasksModel::rowsRemoved);
     {
-        qDebug("requestClose");
+        sonicDebug().noquote() << QString::asprintf("requestClose");
         model.requestClose(index);
         QX11Info::getTimestamp(); // roundtrip
         if (rowsRemovedSpy.empty()) {
@@ -457,7 +459,7 @@ void testRequest(AbstractWindowTasksModel &model)
     }
 
     {
-        qDebug("Close the new instance");
+        sonicDebug().noquote() << QString::asprintf("Close the new instance");
         findWindowIndex(index, QStringLiteral("__test_window_no_title__"));
         rowsRemovedSpy.clear();
         model.requestClose(index);

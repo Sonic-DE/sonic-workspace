@@ -8,9 +8,9 @@
 #include "opera.h"
 #include "bookmarksrunner_defs.h"
 #include "favicon.h"
-#include <QDebug>
 #include <QDir>
 #include <QFile>
+#include <Sonic/Logging/Log>
 
 using namespace Qt::StringLiterals;
 
@@ -65,14 +65,14 @@ void Opera::prepare()
     QString operaBookmarksFilePath = QDir::homePath() + u"/.opera/bookmarks.adr";
     QFile operaBookmarksFile(operaBookmarksFilePath);
     if (!operaBookmarksFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        // qDebug() << "Could not open Operas Bookmark File " + operaBookmarksFilePath;
+        // sonicDebug() << "Could not open Operas Bookmark File " + operaBookmarksFilePath;
         return;
     }
 
     // check format
     QByteArray firstLine = operaBookmarksFile.readLine();
     if (firstLine.compare(QByteArrayView("Opera Hotlist version 2.0\n"))) {
-        // qDebug() << "Format of Opera Bookmarks File might have changed.";
+        // sonicDebug() << "Format of Opera Bookmarks File might have changed.";
     }
     operaBookmarksFile.readLine(); // skip options line ("Options: encoding = utf8, version=3")
     operaBookmarksFile.readLine(); // skip empty line

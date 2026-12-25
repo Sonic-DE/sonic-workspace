@@ -7,7 +7,7 @@ target_link_libraries(kcm_fonts_static Qt::Core Qt::Xml KF6::I18n KF6::WindowSys
 
 set_property(TARGET kcm_fonts_static PROPERTY POSITION_INDEPENDENT_CODE ON)
 
-target_link_libraries(kcm_fonts_static X11::X11 X11::Xft XCB::IMAGE Qt::GuiPrivate)
+target_link_libraries(kcm_fonts_static X11::X11 X11::Xft XCB::IMAGE Qt::GuiPrivate Sonic::Logging)
 
 kcmutils_add_qml_kcm(kcm_fonts)
 target_sources(kcm_fonts PRIVATE
@@ -29,7 +29,7 @@ kcmutils_generate_module_data(kcm_fonts
 )
 kconfig_add_kcfg_files(kcm_fonts fontssettings.kcfgc fontsaasettingsbase.kcfgc GENERATE_MOC)
 
-target_link_libraries(kcm_fonts PRIVATE Qt::Quick kcm_fonts_static)
+target_link_libraries(kcm_fonts PRIVATE Qt::Quick kcm_fonts_static Sonic::Logging)
 
 ########### install files ###############
 install(FILES fontssettings.kcfg DESTINATION ${KDE_INSTALL_KCFGDIR})

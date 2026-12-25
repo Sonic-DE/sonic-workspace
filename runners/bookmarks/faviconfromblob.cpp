@@ -7,21 +7,19 @@
 
 #include "faviconfromblob.h"
 
-#include "bookmarks_debug.h"
 #include "bookmarksrunner_defs.h"
-#include <QDebug>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QPainter>
 #include <QPixmap>
 #include <QStandardPaths>
+#include <Sonic/Logging/Log>
 
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QSqlRecord>
-#include <qloggingcategory.h>
 
 std::unique_ptr<Favicon> FaviconFromBlob::chrome(const QString &profileDirectory)
 {
@@ -73,7 +71,7 @@ FaviconFromBlob::FaviconFromBlob(const QString &profileName, const QString &quer
 {
     m_profileCacheDirectory =
         QStringLiteral("%1/bookmarksrunner/KRunner-Favicons-%2").arg(QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation), profileName);
-    // qDebug() << "got cache directory: " << m_profileCacheDirectory;
+    // sonicDebug() << "got cache directory: " << m_profileCacheDirectory;
     cleanCacheDirectory();
     ensureCacheDirectory();
 }
@@ -105,7 +103,7 @@ void FaviconFromBlob::cleanCacheDirectory()
 
 QIcon FaviconFromBlob::iconFor(const QString &url)
 {
-    // qDebug() << "got url: " << url;
+    // sonicDebug() << "got url: " << url;
     QString fileChecksum = QString::number(qChecksum(url.toLatin1()));
     QFile iconFile(m_profileCacheDirectory + QDir::separator() + fileChecksum + QStringLiteral("_favicon"));
     if (iconFile.size() == 0)
@@ -120,12 +118,12 @@ QIcon FaviconFromBlob::iconFor(const QString &url)
             return defaultIcon();
 
         QByteArray iconData = faviconFound.constFirst().value(m_blobcolumn).toByteArray();
-        // qDebug() << "Favicon found: " << iconData.size() << " bytes";
+        // sonicDebug() << "Favicon found: " << iconData.size() << " bytes";
         if (iconData.size() <= 0)
             return defaultIcon();
 
         if (!iconFile.open(QFile::WriteOnly)) {
-            qCWarning(RUNNER_BOOKMARKS) << "Chrome runner: could not open iconFile " << iconFile.fileName() << " for writing.";
+            sonicWarning() << "Chrome runner: could not open iconFile " << iconFile.fileName() << " for writing.";
             return defaultIcon();
         }
         iconFile.write(iconData);

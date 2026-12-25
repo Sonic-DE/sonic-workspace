@@ -10,13 +10,7 @@ target_link_libraries(keyboardindicatorplugin
     PRIVATE
         Qt::Qml
         KF6::GuiAddons
-)
-ecm_qt_declare_logging_category(keyboardindicatorplugin
-    HEADER keyboardindicator_debug.h
-    IDENTIFIER KEYBOARDINDICATOR_DEBUG
-    CATEGORY_NAME org.kde.plasma.keyboardindicator
-    DESCRIPTION "keyboardindicator"
-    EXPORT PLASMAWORKSPACE
+        Sonic::Logging
 )
 ecm_finalize_qml_module(keyboardindicatorplugin)
 

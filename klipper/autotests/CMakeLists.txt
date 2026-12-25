@@ -9,6 +9,7 @@ add_executable(testHistoryModel historymodeltest.cpp)
 target_link_libraries(testHistoryModel
     Qt::Test
     klipper
+    Sonic::Logging
 )
 add_test(NAME klipper-testHistoryModel COMMAND testHistoryModel)
 ecm_mark_as_test(testHistoryModel)

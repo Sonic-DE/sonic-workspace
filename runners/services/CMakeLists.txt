@@ -3,14 +3,6 @@
 add_definitions(-DTRANSLATION_DOMAIN=\"plasma_runner_services\")
 
 kcoreaddons_add_plugin(krunner_services SOURCES servicerunner.cpp servicerunner.h INSTALL_NAMESPACE "kf6/krunner")
-ecm_qt_declare_logging_category(krunner_services
-    HEADER debug.h
-    IDENTIFIER RUNNER_SERVICES
-    CATEGORY_NAME org.kde.plasma.runner.services
-    DEFAULT_SEVERITY Warning
-    DESCRIPTION "krunner services"
-    EXPORT PLASMAWORKSPACE
-)
 target_link_libraries(krunner_services
     KF6::CoreAddons
     KF6::KIOGui
@@ -19,6 +11,7 @@ target_link_libraries(krunner_services
     KF6::Runner
     KF6::Service
     Plasma::Activities
+    Sonic::Logging
 )
 
 if(BUILD_TESTING)

@@ -38,9 +38,10 @@
 #include "startplasma.h"
 
 #include "../config-workspace.h"
-#include "debug.h"
 #include "klookandfeelmanager.h"
 #include "lookandfeelsettings.h"
+
+#include <Sonic/Logging/Log>
 
 using namespace std::chrono_literals;
 using namespace Qt::StringLiterals;
@@ -85,7 +86,7 @@ void gentleTermination(QProcess *p)
     if (!p->waitForFinished(5000)) {
         p->kill();
         if (!p->waitForFinished(5000)) {
-            qCWarning(PLASMA_STARTUP) << "Could not fully finish the process" << p->program();
+            sonicWarning() << "Could not fully finish the process" << p->program();
         }
     }
 }
@@ -101,10 +102,10 @@ int runSync(const QString &program, const QStringList &args, const QStringList &
     QObject::connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, &p, [&p] {
         gentleTermination(&p);
     });
-    //     qCDebug(PLASMA_STARTUP) << "started..." << program << args;
+    //     sonicDebug() << "started..." << program << args;
     p.waitForFinished(-1);
     if (p.exitCode()) {
-        qCWarning(PLASMA_STARTUP) << program << args << "exited with code" << p.exitCode();
+        sonicWarning() << program << args << "exited with code" << p.exitCode();
     }
     return p.exitCode();
 }
@@ -418,7 +419,7 @@ void setupPlasmaEnvironment()
 
     LookAndFeelSettings lookAndFeelSettings;
     const auto &[lookAndFeelName, lookAndFeelContents] = determineLookAndFeel(lookAndFeelSettings);
-    qCDebug(PLASMA_STARTUP) << "Applying" << lookAndFeelName << "global theme";
+    sonicDebug() << "Applying" << lookAndFeelName << "global theme";
 
     if (lookAndFeelSettings.lookAndFeelPackage() != lookAndFeelName) {
         lookAndFeelSettings.setLookAndFeelPackage(lookAndFeelName);
@@ -517,7 +518,7 @@ static void dropSessionVarsFromSystemdEnvironment()
     msg << varsToDrop;
     auto reply = QDBusConnection::sessionBus().call(msg);
     if (reply.type() == QDBusMessage::ErrorMessage) {
-        qCWarning(PLASMA_STARTUP) << "Failed to unset systemd environment variables:" << reply.errorName() << reply.errorMessage();
+        sonicWarning() << "Failed to unset systemd environment variables:" << reply.errorName() << reply.errorMessage();
     }
 }
 
@@ -615,7 +616,7 @@ bool useSystemdBoot()
     }
 
     if (configValue == QLatin1String("force")) {
-        qInfo() << "Systemd boot forced";
+        sonicInfo() << "Systemd boot forced";
         return true;
     }
 
@@ -662,7 +663,7 @@ static void migrateUserScriptsAutostart()
         if (scriptName.endsWith(QLatin1Char('~')) || scriptName.endsWith(QLatin1String(".bak"))
             || (scriptName[0] == QLatin1Char('%') && scriptName.endsWith(QLatin1Char('%')))
             || (scriptName[0] == QLatin1Char('#') && scriptName.endsWith(QLatin1Char('#')))) {
-            qCDebug(PLASMA_STARTUP) << "Not migrating backup autostart script" << scriptName;
+            sonicDebug() << "Not migrating backup autostart script" << scriptName;
             continue;
         }
 
@@ -670,10 +671,10 @@ static void migrateUserScriptsAutostart()
         AutostartScriptDesktopFile desktopFile(scriptName,
                                                info.isSymLink() ? info.symLinkTarget() : scriptMovedPath,
                                                QStringLiteral("application-x-executable-script"));
-        qCInfo(PLASMA_STARTUP) << "Migrated legacy autostart script" << scriptPath << "to" << desktopFile.fileName();
+        sonicInfo() << "Migrated legacy autostart script" << scriptPath << "to" << desktopFile.fileName();
 
         if (info.isSymLink() && QFile::remove(scriptPath)) {
-            qCInfo(PLASMA_STARTUP) << "Removed legacy autostart script" << scriptPath << "that pointed to" << info.symLinkTarget();
+            sonicInfo() << "Removed legacy autostart script" << scriptPath << "that pointed to" << info.symLinkTarget();
         }
     }
     // Delete or rename autostart-scripts to old-autostart-scripts to avoid running the migration again
@@ -737,7 +738,7 @@ bool startPlasmaSession(void)
     std::unique_ptr<QProcess, KillBeforeDeleter> startPlasmaSession;
     if (!useSystemdBoot()) {
         startPlasmaSession.reset(new QProcess);
-        qCDebug(PLASMA_STARTUP) << "Using classic boot";
+        sonicDebug() << "Using classic boot";
 
         QStringList plasmaSessionOptions;
         if (desktopLockedAtStart) {
@@ -755,7 +756,7 @@ bool startPlasmaSession(void)
 
         startPlasmaSession->start(QStringLiteral(CMAKE_INSTALL_FULL_BINDIR "/plasma_session"), plasmaSessionOptions);
     } else {
-        qCDebug(PLASMA_STARTUP) << "Using systemd boot";
+        sonicDebug() << "Using systemd boot";
         const QString platform = QStringLiteral("x11");
 
         auto msg = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.systemd1"),
@@ -765,7 +766,7 @@ bool startPlasmaSession(void)
         msg << QStringLiteral("plasma-workspace-%1.target").arg(platform) << QStringLiteral("fail");
         QDBusReply<QDBusObjectPath> reply = QDBusConnection::sessionBus().call(msg);
         if (!reply.isValid()) {
-            qCWarning(PLASMA_STARTUP) << "Could not start systemd managed Plasma session:" << reply.error().name() << reply.error().message();
+            sonicWarning() << "Could not start systemd managed Plasma session:" << reply.error().name() << reply.error().message();
             messageBox(QStringLiteral("startkde: Could not start Plasma session.\n"));
             rc = false;
         }

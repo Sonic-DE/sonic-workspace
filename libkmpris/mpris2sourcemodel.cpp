@@ -15,8 +15,8 @@
 #include <QStringList>
 #include <algorithm>
 
-#include "libkmpris_debug.h"
 #include "playercontainer.h"
+#include <Sonic/Logging/Log>
 
 std::shared_ptr<Mpris2SourceModel> Mpris2SourceModel::self()
 {
@@ -208,12 +208,12 @@ void Mpris2SourceModel::onServiceOwnerChanged(const QString &serviceName, const 
     const QString sourceName = serviceName.sliced(MPRIS2_PATH.size());
 
     if (!oldOwner.isEmpty()) {
-        qCDebug(MPRIS2) << "MPRIS service" << serviceName << "just went offline";
+        sonicDebug() << "MPRIS service" << serviceName << "just went offline";
         removeMediaPlayer(sourceName);
     }
 
     if (!newOwner.isEmpty()) {
-        qCDebug(MPRIS2) << "MPRIS service" << serviceName << "just came online";
+        sonicDebug() << "MPRIS service" << serviceName << "just came online";
         addMediaPlayer(serviceName, sourceName);
     }
 }
@@ -224,14 +224,14 @@ void Mpris2SourceModel::onServiceNamesFetched(QDBusPendingCallWatcher *watcher)
     watcher->deleteLater();
 
     if (propsReply.isError()) {
-        qCWarning(MPRIS2) << "Could not get list of available D-Bus services";
+        sonicWarning() << "Could not get list of available D-Bus services";
     } else {
         for (const QStringList names = propsReply.value(); const QString &serviceName : names) {
             if (!serviceName.startsWith(MPRIS2_PREFIX)) {
                 continue;
             }
 
-            qCDebug(MPRIS2) << "Found MPRIS2 service" << serviceName;
+            sonicDebug() << "Found MPRIS2 service" << serviceName;
             // watch out for race conditions; the media player could
             // have appeared between starting the service watcher and
             // this call being dealt with
@@ -242,7 +242,7 @@ void Mpris2SourceModel::onServiceNamesFetched(QDBusPendingCallWatcher *watcher)
                 return c->objectName() == sourceName;
             });
             if (!exist && !m_pendingContainers.contains(sourceName)) {
-                qCDebug(MPRIS2) << "Haven't already seen" << serviceName;
+                sonicDebug() << "Haven't already seen" << serviceName;
                 addMediaPlayer(serviceName, sourceName);
             }
         }
@@ -251,7 +251,7 @@ void Mpris2SourceModel::onServiceNamesFetched(QDBusPendingCallWatcher *watcher)
 
 void Mpris2SourceModel::onInitialFetchFinished(PlayerContainer *container)
 {
-    qCDebug(MPRIS2) << "Props fetch for" << container->objectName() << "finished; adding";
+    sonicDebug() << "Props fetch for" << container->objectName() << "finished; adding";
     const auto erased = m_pendingContainers.erase(container->objectName());
     Q_ASSERT_X(erased == 1, Q_FUNC_INFO, qUtf8Printable(container->objectName()));
 
@@ -367,7 +367,7 @@ void Mpris2SourceModel::onInitialFetchFinished(PlayerContainer *container)
 
 void Mpris2SourceModel::onInitialFetchFailed(PlayerContainer *container)
 {
-    qCDebug(MPRIS2) << "Failed to find a working MPRIS2 interface for" << container->dbusAddress();
+    sonicDebug() << "Failed to find a working MPRIS2 interface for" << container->dbusAddress();
     const auto erased = m_pendingContainers.erase(container->objectName());
     Q_ASSERT_X(erased == 1, Q_FUNC_INFO, qUtf8Printable(container->objectName()));
     delete container;

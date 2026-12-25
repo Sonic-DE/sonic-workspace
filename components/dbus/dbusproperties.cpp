@@ -15,7 +15,7 @@
 
 #include "dbusdecoder.h"
 #include "dbusencoder.h"
-#include "dbusplugin_debug.h"
+#include <Sonic/Logging/Log>
 
 using namespace Qt::StringLiterals;
 
@@ -40,7 +40,7 @@ void DBusPropertyMap::update(const QString &key)
     auto watcher = m_pendingGetProps.emplace(key, std::make_unique<QDBusPendingCallWatcher>(call, this)).first->second.get();
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, key](QDBusPendingCallWatcher *watcher) {
         if (watcher->isError()) {
-            qCWarning(DBUSPLUGIN_DEBUG).nospace() << watcher->reply().errorName() << ": " << watcher->reply().errorMessage();
+            sonicWarning().nospace() << watcher->reply().errorName() << ": " << watcher->reply().errorMessage();
             m_pendingGetProps.erase(key);
             return;
         }
@@ -64,7 +64,7 @@ void DBusPropertyMap::updateIntrospection()
     m_introspectWatcher.reset(new QDBusPendingCallWatcher(conn.asyncCall(introspectMsg)));
     connect(m_introspectWatcher.get(), &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *watcher) {
         if (watcher->isError()) {
-            qCWarning(DBUSPLUGIN_DEBUG).nospace() << watcher->reply().errorName() << ": " << watcher->reply().errorMessage();
+            sonicWarning().nospace() << watcher->reply().errorName() << ": " << watcher->reply().errorMessage();
             return;
         }
         m_introspection = QDBusPendingReply<QString>(*watcher).value();
@@ -122,7 +122,7 @@ void DBusPropertyMap::updateProperties(const QString &interfaceName, const QVari
         clear(invalidKey);
     }
 
-    qCDebug(DBUSPLUGIN_DEBUG).noquote() << "Changed properties:" << changedProperties << "Invalidated properties:" << invalidatedProperties;
+    sonicDebug().noquote() << "Changed properties:" << changedProperties << "Invalidated properties:" << invalidatedProperties;
     Q_EMIT q->propertiesChanged(interfaceName, changedProperties, invalidatedProperties);
 }
 
@@ -153,7 +153,7 @@ QVariant DBusPropertyMap::updateValue(const QString &key, const QVariant &input)
     watcher.reset(new QDBusPendingCallWatcher(call));
     connect(watcher.get(), &QDBusPendingCallWatcher::finished, this, [this, key, oldValue = value(key)](QDBusPendingCallWatcher *watcher) {
         if (watcher->isError()) {
-            qCWarning(DBUSPLUGIN_DEBUG).nospace() << watcher->reply().errorName() << ": " << watcher->reply().errorMessage();
+            sonicWarning().nospace() << watcher->reply().errorName() << ": " << watcher->reply().errorMessage();
             insert(key, oldValue);
         }
         m_pendingSetProps.erase(key);

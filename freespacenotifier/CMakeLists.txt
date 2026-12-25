@@ -2,13 +2,6 @@ add_definitions(-DTRANSLATION_DOMAIN=\"freespacenotifier\")
 
 set(kded_freespacenotifier_SRCS freespacenotifier.cpp module.cpp freespacenotifier.h module.h)
 
-ecm_qt_declare_logging_category(kded_freespacenotifier_SRCS
-    HEADER freespacenotifier_logging.h
-    IDENTIFIER FSN
-    CATEGORY_NAME org.kde.freespacenotifier
-    DESCRIPTION "Free space notifier kded module"
-)
-
 ki18n_wrap_ui(kded_freespacenotifier_SRCS freespacenotifier_prefs_base.ui)
 
 qt_add_dbus_interface(kded_freespacenotifier_SRCS ${KDED_DBUS_INTERFACE} kded_interface)
@@ -31,6 +24,7 @@ target_link_libraries(freespacenotifier
     KF6::Service
     KF6::Solid
     KF6::WindowSystem
+    Sonic::Logging
 )
 
 ########### install files ###############

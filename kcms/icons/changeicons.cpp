@@ -5,13 +5,18 @@
 */
 
 #include "iconssettings.h"
-#include "plasma_changeicons_debug.h"
 
 #include <KLocalizedString>
 #include <QApplication>
 
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.changeicons")
+
 int main(int argc, char **argv)
 {
+    Sonic::Logging::install({.mirrorToStderr = true});
     QApplication app(argc, argv);
 
     if (argc != 2) {
@@ -29,7 +34,7 @@ int main(int argc, char **argv)
     IconsSettings settings;
     if (settings.theme() == themeName) {
         // In KNS this will be displayed as a warning in the UI
-        qCWarning(PLASMA_CHANGEICONS_DEBUG).noquote() << "Icon theme is already used";
+        sonicWarning().noquote() << "Icon theme is already used";
     } else {
         settings.setTheme(themeName);
         settings.save();

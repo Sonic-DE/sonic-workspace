@@ -6,13 +6,12 @@
 */
 
 #include "splashapp.h"
-#include "debug.h"
 #include "splashwindow.h"
+#include <Sonic/Logging/Log>
 
 #include <QCommandLineParser>
 #include <QCursor>
 #include <QDBusConnection>
-#include <QLoggingCategory>
 #include <QPixmap>
 #include <QScreen>
 
@@ -93,7 +92,7 @@ void SplashApp::timerEvent(QTimerEvent *event)
 
 void SplashApp::setStage(const QString &stage)
 {
-    qCDebug(KSPLASHQML_DEBUG) << "Loading stage " << stage << ", current count " << m_stages.count();
+    sonicDebug() << "Loading stage " << stage << ", current count " << m_stages.count();
 
     if (m_stages.contains(stage)) {
         return;

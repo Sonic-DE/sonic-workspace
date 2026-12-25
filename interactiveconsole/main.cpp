@@ -8,11 +8,16 @@
 #include <KShell>
 #include <QApplication>
 #include <QCommandLineParser>
-#include <QDebug>
 #include <QDir>
+
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.interactiveconsole")
 
 int main(int argc, char **argv)
 {
+    Sonic::Logging::install();
     QApplication::setDesktopFileName(QStringLiteral("org.kde.plasma-interactiveconsole"));
     QApplication app(argc, argv);
     InteractiveConsole::ConsoleMode mode = InteractiveConsole::PlasmaConsole;
@@ -26,7 +31,7 @@ int main(int argc, char **argv)
     parser.addHelpOption();
     parser.process(app);
     if (parser.isSet(plasmaOpt) && parser.isSet(kwinOpt)) {
-        qWarning() << "Only one mode can be specified when launching the interactive console";
+        sonicWarning() << "Only one mode can be specified when launching the interactive console";
         exit(1);
     } else if (parser.isSet(kwinOpt)) {
         mode = InteractiveConsole::KWinConsole;

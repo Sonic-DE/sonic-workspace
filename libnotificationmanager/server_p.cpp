@@ -6,7 +6,7 @@
 
 #include "server_p.h"
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
 #include "notificationmanageradaptor.h"
 #include "notificationsadaptor.h"
@@ -85,7 +85,7 @@ bool ServerPrivate::init()
     }
 
     if (!m_dbusObjectValid) {
-        qCWarning(NOTIFICATIONMANAGER) << "Failed to register Notification DBus object";
+        sonicWarning() << "Failed to register Notification DBus object";
         return false;
     }
 
@@ -104,19 +104,19 @@ bool ServerPrivate::init()
                                                    master ? QDBusConnectionInterface::ReplaceExistingService : QDBusConnectionInterface::DontQueueService,
                                                    master ? QDBusConnectionInterface::DontAllowReplacement : QDBusConnectionInterface::AllowReplacement);
     if (registration.value() != QDBusConnectionInterface::ServiceRegistered) {
-        qCWarning(NOTIFICATIONMANAGER) << "Failed to register Notification service on DBus";
+        sonicWarning() << "Failed to register Notification service on DBus";
         return false;
     }
 
     connect(this, &ServerPrivate::inhibitedChanged, this, &ServerPrivate::onInhibitedChanged, Qt::UniqueConnection);
 
-    qCDebug(NOTIFICATIONMANAGER) << "Registered Notification service on DBus";
+    sonicDebug() << "Registered Notification service on DBus";
 
     KConfigGroup config(KSharedConfig::openConfig(), QStringLiteral("Notifications"));
     const bool broadcastsEnabled = config.readEntry("ListenForBroadcasts", false);
 
     if (broadcastsEnabled) {
-        qCDebug(NOTIFICATIONMANAGER) << "Notification server is configured to listen for broadcasts";
+        sonicDebug() << "Notification server is configured to listen for broadcasts";
         // NOTE Keep disconnect() call in onServiceOwnershipLost in sync if you change this!
         QDBusConnection::systemBus().connect({},
                                              {},
@@ -183,8 +183,8 @@ uint ServerPrivate::Notify(const QString &app_name,
     uint pid = 0;
     if (notification.desktopEntry().isEmpty() || notification.applicationName().isEmpty()) {
         if (notification.desktopEntry().isEmpty() && notification.applicationName().isEmpty()) {
-            qCInfo(NOTIFICATIONMANAGER) << "Notification from service" << message().service()
-                                        << "didn't contain any identification information. This is a bug in the application" << app_name;
+            sonicInfo() << "Notification from service" << message().service()
+                        << "didn't contain any identification information. This is a bug in the application" << app_name;
         }
         QDBusReply<uint> pidReply = connection().interface()->servicePid(message().service());
         if (pidReply.isValid()) {
@@ -196,7 +196,7 @@ uint ServerPrivate::Notify(const QString &app_name,
     if (notification.desktopEntry().isEmpty() && pid > 0) {
         const QString desktopEntry = Utils::desktopEntryFromPid(pid);
         if (!desktopEntry.isEmpty()) {
-            qCDebug(NOTIFICATIONMANAGER) << "Resolved notification to be from desktop entry" << desktopEntry;
+            sonicDebug() << "Resolved notification to be from desktop entry" << desktopEntry;
             notification.setDesktopEntry(desktopEntry);
 
             // No application name? Set it to the service name, which is nicer than the process name fallback below
@@ -214,7 +214,7 @@ uint ServerPrivate::Notify(const QString &app_name,
     if (notification.applicationName().isEmpty() && pid > 0) {
         const QString processName = Utils::processNameFromPid(pid);
         if (!processName.isEmpty()) {
-            qCDebug(NOTIFICATIONMANAGER) << "Resolved notification to be from process name" << processName;
+            sonicDebug() << "Resolved notification to be from process name" << processName;
             notification.setApplicationName(processName);
         }
     }
@@ -225,7 +225,7 @@ uint ServerPrivate::Notify(const QString &app_name,
         && m_lastNotification.eventId() == notification.eventId() && m_lastNotification.actionNames() == notification.actionNames()
         && m_lastNotification.icon() == notification.icon() && m_lastNotification.urls() == notification.urls()
         && m_lastNotification.created().msecsTo(notification.created()) < 1000) {
-        qCDebug(NOTIFICATIONMANAGER) << "Discarding excess notification creation request";
+        sonicDebug() << "Discarding excess notification creation request";
 
         sendErrorReply(QStringLiteral("org.freedesktop.Notifications.Error.ExcessNotificationGeneration"),
                        QStringLiteral("Created too many similar notifications in quick succession"));
@@ -308,7 +308,7 @@ QString ServerPrivate::GetServerInformation(QString &vendor, QString &version, Q
 
 void ServerPrivate::onBroadcastNotification(const QMap<QString, QVariant> &properties)
 {
-    qCDebug(NOTIFICATIONMANAGER) << "Received broadcast notification";
+    sonicDebug() << "Received broadcast notification";
 
     const auto currentUserId = KUserId::currentEffectiveUserId().nativeId();
 
@@ -322,7 +322,7 @@ void ServerPrivate::onBroadcastNotification(const QMap<QString, QVariant> &prope
         });
 
         if (it == userIds.constEnd()) {
-            qCDebug(NOTIFICATIONMANAGER) << "It is not meant for us, ignoring";
+            sonicDebug() << "It is not meant for us, ignoring";
             return;
         }
     }
@@ -363,7 +363,7 @@ uint ServerPrivate::add(const Notification &notification)
 void ServerPrivate::sendReplyText(const QString &dbusService, uint notificationId, const QString &text, Notifications::InvokeBehavior behavior)
 {
     if (dbusService.isEmpty()) {
-        qCWarning(NOTIFICATIONMANAGER) << "Sending notification reply text for notification" << notificationId << "untargeted";
+        sonicWarning() << "Sending notification reply text for notification" << notificationId << "untargeted";
     }
 
     QDBusMessage msg =
@@ -382,7 +382,7 @@ uint ServerPrivate::Inhibit(const QString &desktop_entry, const QString &reason,
 
     QString applicationName = desktop_entry;
 
-    qCDebug(NOTIFICATIONMANAGER) << "Request inhibit from service" << dbusService << "which is" << desktop_entry << "with reason" << reason;
+    sonicDebug() << "Request inhibit from service" << dbusService << "which is" << desktop_entry << "with reason" << reason;
 
     // xdg-desktop-portal forwards appId only for sandboxed apps it can trust
     // Resolve it to process name here to at least have something, even if that means showing "xdg-desktop-portal-kde is currently..."
@@ -393,7 +393,7 @@ uint ServerPrivate::Inhibit(const QString &desktop_entry, const QString &reason,
 
             const QString processName = Utils::processNameFromPid(pid);
             if (!processName.isEmpty()) {
-                qCDebug(NOTIFICATIONMANAGER) << "Resolved inhibition to be from process name" << processName;
+                sonicDebug() << "Resolved inhibition to be from process name" << processName;
                 applicationName = processName;
             }
         }
@@ -433,7 +433,7 @@ void ServerPrivate::onServiceOwnershipLost(const QString &serviceName)
         return;
     }
 
-    qCDebug(NOTIFICATIONMANAGER) << "Lost ownership of" << serviceName << "service";
+    sonicDebug() << "Lost ownership of" << serviceName << "service";
 
     disconnect(QDBusConnection::sessionBus().interface(), &QDBusConnectionInterface::serviceUnregistered, this, &ServerPrivate::onServiceOwnershipLost);
     disconnect(this, &ServerPrivate::inhibitedChanged, this, &ServerPrivate::onInhibitedChanged);
@@ -453,11 +453,11 @@ void ServerPrivate::onServiceOwnershipLost(const QString &serviceName)
 
 void ServerPrivate::onInhibitionServiceUnregistered(const QString &serviceName)
 {
-    qCDebug(NOTIFICATIONMANAGER) << "Inhibition service unregistered" << serviceName;
+    sonicDebug() << "Inhibition service unregistered" << serviceName;
 
     const QList<uint> cookies = m_inhibitionServices.keys(serviceName);
     if (cookies.isEmpty()) {
-        qCInfo(NOTIFICATIONMANAGER) << "Unknown inhibition service unregistered" << serviceName;
+        sonicInfo() << "Unknown inhibition service unregistered" << serviceName;
         return;
     }
 
@@ -487,11 +487,11 @@ void ServerPrivate::onInhibitedChanged()
 
 void ServerPrivate::UnInhibit(uint cookie)
 {
-    qCDebug(NOTIFICATIONMANAGER) << "Request release inhibition for cookie" << cookie;
+    sonicDebug() << "Request release inhibition for cookie" << cookie;
 
     const QString service = m_inhibitionServices.value(cookie);
     if (service.isEmpty()) {
-        qCInfo(NOTIFICATIONMANAGER) << "Requested to release inhibition with cookie" << cookie << "that doesn't exist";
+        sonicInfo() << "Requested to release inhibition with cookie" << cookie << "that doesn't exist";
         // TODO if called from dbus raise error
         return;
     }

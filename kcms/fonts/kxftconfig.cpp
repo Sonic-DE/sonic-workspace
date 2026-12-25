@@ -5,6 +5,8 @@
 */
 
 #include "kxftconfig.h"
+
+#include <Sonic/Logging/Log>
 #ifdef HAVE_FONTCONFIG
 
 #include <ctype.h>
@@ -16,7 +18,6 @@
 #include <sys/stat.h>
 
 #include <QByteArray>
-#include <QDebug>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -159,7 +160,7 @@ KXftConfig::KXftConfig(const QString &path)
     : m_doc(u"fontconfig"_s)
     , m_file(path.isEmpty() ? getConfigFile() : path)
 {
-    qDebug() << "Using fontconfig file:" << m_file;
+    sonicDebug() << "Using fontconfig file:" << m_file;
     reset();
 }
 

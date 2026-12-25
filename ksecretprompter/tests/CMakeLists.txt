@@ -20,4 +20,5 @@ target_link_libraries(ksecretpromptertest
     Qt6::DBus
     KF6::I18n
     KF6::WindowSystem
+    Sonic::Logging
 )

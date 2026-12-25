@@ -8,7 +8,6 @@
 
 #include "firefox.h"
 #include "bookmarkmatch.h"
-#include "bookmarks_debug.h"
 #include "favicon.h"
 #include "faviconfromblob.h"
 #include "fetchsqlite.h"
@@ -17,6 +16,7 @@
 #include <QFile>
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <Sonic/Logging/Log>
 
 using namespace Qt::StringLiterals;
 
@@ -30,7 +30,7 @@ Firefox::Firefox(const QString &firefoxConfigDir)
     , m_fetchsqlite(nullptr)
 {
     if (!QSqlDatabase::isDriverAvailable(QStringLiteral("QSQLITE"))) {
-        qCWarning(RUNNER_BOOKMARKS) << "SQLITE driver isn't available";
+        sonicWarning() << "SQLITE driver isn't available";
         return;
     }
 
@@ -62,7 +62,7 @@ Firefox::Firefox(const QString &firefoxConfigDir)
         }
     }
     if (profilePath.isEmpty()) {
-        qCWarning(RUNNER_BOOKMARKS) << "No default firefox profile found";
+        sonicWarning() << "No default firefox profile found";
         return;
     }
     profilePath.prepend(firefoxConfigDir + u'/');
@@ -134,7 +134,7 @@ QList<BookmarkMatch> Firefox::match(const QString &term, bool addEverything)
         if (url.isEmpty() || url.scheme() == QLatin1String("place")) {
             // Don't use bookmarks with empty url or Firefox's "place:" scheme,
             // e.g. used for "Most Visited" or "Recent Tags"
-            // qDebug() << "element " << url << " was not added";
+            // sonicDebug() << "element " << url << " was not added";
             continue;
         }
 

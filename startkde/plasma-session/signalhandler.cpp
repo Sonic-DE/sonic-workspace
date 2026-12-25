@@ -5,9 +5,8 @@
 */
 
 #include "signalhandler.h"
-#include "debug.h"
 
-#include <QDebug>
+#include <Sonic/Logging/Log>
 #include <signal.h>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -17,7 +16,7 @@ int SignalHandler::signalFd[2];
 SignalHandler::SignalHandler()
 {
     if (::socketpair(AF_UNIX, SOCK_STREAM, 0, signalFd)) {
-        qCWarning(PLASMA_SESSION) << "Couldn't create a socketpair";
+        sonicWarning() << "Couldn't create a socketpair";
         return;
     }
 

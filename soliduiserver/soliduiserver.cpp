@@ -10,11 +10,9 @@
 
 #include "soliduiserver.h"
 #include "config-X11.h"
-#include "soliduiserver_debug.h"
 
 #include <QDBusInterface>
 #include <QDBusReply>
-#include <QDebug>
 #include <QIcon>
 
 #include <KLocalizedString>
@@ -32,6 +30,12 @@
 #include <solid/devicenotifier.h>
 #include <solid/predicate.h>
 #include <solid/storagevolume.h>
+
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.soliduiserver")
+SONIC_LOGGING_AUTO_INSTALL()
 
 K_PLUGIN_CLASS_WITH_JSON(SolidUiServer, "soliduiserver.json")
 
@@ -111,8 +115,8 @@ void SolidUiServer::onPassphraseDialogCompleted(const QString &pass, bool keep)
         m_idToPassphraseDialog.remove(returnService + u':' + udi);
 
         if (!reply.isValid()) {
-            qCWarning(SOLIDUISERVER_DEBUG) << "Impossible to send the passphrase to the application, D-Bus said: " << reply.error().name() << ", "
-                                           << reply.error().message() << Qt::endl;
+            sonicWarning() << "Impossible to send the passphrase to the application, D-Bus said: " << reply.error().name() << ", " << reply.error().message()
+                           << Qt::endl;
             return; // don't save into wallet if an error occurs
         }
 

@@ -19,6 +19,7 @@
 #include <QImageWriter>
 #include <Sonic/Ipc/Client>
 #include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
 #include <SonicPolkitAgent/PolkitAgentIpc.h>
 #include <config-workspace.h>
 #include <kdisplaymanager.h>
@@ -32,6 +33,7 @@
 using namespace Qt::StringLiterals;
 
 SONIC_LOGGING_COMPONENT("org.sonicde.workspace.kcm.users")
+SONIC_LOGGING_AUTO_INSTALL()
 
 static const QString CONFIGNAME = QStringLiteral("kcmusers");
 

@@ -32,15 +32,8 @@ set(kickerplugin_SRCS
     windowsystem.cpp
     funnelmodel.cpp
     sectionsmodel.cpp
+    sonic_logging_component.cpp
 )
-
-ecm_qt_declare_logging_category(kickerplugin_SRCS
-    HEADER debug.h
-    IDENTIFIER KICKER_DEBUG
-    CATEGORY_NAME org.kde.plasma.kicker
-    DESCRIPTION "kicker debug"
-    EXPORT PLASMAWORKSPACE
-    )
 
 qt_add_dbus_interface(kickerplugin_SRCS ${CMAKE_SOURCE_DIR}/krunner/dbus/org.kde.krunner.App.xml krunner_interface)
 qt_add_dbus_interface(kickerplugin_SRCS ${CMAKE_SOURCE_DIR}/ksmserver/org.kde.KSMServerInterface.xml ksmserver_interface)
@@ -77,7 +70,8 @@ target_link_libraries(kickerplugin PRIVATE
                       KF6::Runner
                       KF6::Service
                       KF6::WindowSystem
-                      PW::KWorkspace)
+                      PW::KWorkspace
+                      Sonic::Logging)
 
 if (Qt6_VERSION VERSION_GREATER_EQUAL "6.8.0")
     set(private_code_option  "PRIVATE_CODE")

@@ -6,7 +6,7 @@
 */
 
 #include "scriptengine_v1.h"
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QDir>
 #include <QDirIterator>
@@ -18,7 +18,6 @@
 #include <QStandardPaths>
 
 #include <KApplicationTrader>
-#include <QDebug>
 #include <klocalizedstring.h>
 #include <kshell.h>
 
@@ -231,7 +230,7 @@ QJSValue ScriptEngine::V1::createActivity(const QJSValue &nameParam, const QStri
 
     QString id = futureId.result();
 
-    qDebug() << "Setting default Containment plugin:" << plugin;
+    sonicDebug() << "Setting default Containment plugin:" << plugin;
 
     auto *sc = static_cast<ShellCorona *>(m_engine->m_corona);
 
@@ -321,7 +320,7 @@ void loadSerializedConfigs(Object *object, const QJSValue &configs)
         for (QString &group : groups) {
             group = QUrl::fromPercentEncoding(group.toUtf8());
         }
-        qDebug() << "Config group" << groups;
+        sonicDebug() << "Config group" << groups;
         object->setCurrentConfigGroup(groups);
 
         // Read other properties and set the configuration
@@ -345,7 +344,7 @@ QJSValue ScriptEngine::V1::loadSerializedLayout(const QJSValue &data)
     const auto desktops = m_engine->desktopsForActivity(KActivities::Consumer().currentActivity());
     Q_ASSERT_X(desktops.size() != 0, "V1::loadSerializedLayout", "We need desktops");
 
-    // qDebug() << "DESKTOP DESERIALIZATION: Loading desktops...";
+    // sonicDebug() << "DESKTOP DESERIALIZATION: Loading desktops...";
 
     int count = 0;
     SCRIPT_ARRAY_FOREACH(desktopData, data.property(u"desktops"_s))
@@ -355,11 +354,11 @@ QJSValue ScriptEngine::V1::loadSerializedLayout(const QJSValue &data)
             return;
 
         auto desktop = desktops[count];
-        // qDebug() << "DESKTOP DESERIALIZATION: var cont = desktopsArray[...]; " << count << " -> " << desktop;
+        // sonicDebug() << "DESKTOP DESERIALIZATION: var cont = desktopsArray[...]; " << count << " -> " << desktop;
 
         // Setting the wallpaper plugin because it is special
         desktop->setWallpaperPlugin(desktopData.property(u"wallpaperPlugin"_s).toString());
-        // qDebug() << "DESKTOP DESERIALIZATION: cont->setWallpaperPlugin(...) " << desktop->wallpaperPlugin();
+        // sonicDebug() << "DESKTOP DESERIALIZATION: cont->setWallpaperPlugin(...) " << desktop->wallpaperPlugin();
 
         // Now, lets go through the configs
         loadSerializedConfigs(desktop, desktopData.property(u"config"_s));
@@ -367,7 +366,7 @@ QJSValue ScriptEngine::V1::loadSerializedLayout(const QJSValue &data)
         // After the config, we want to load the applets
         SCRIPT_ARRAY_FOREACH(appletData, desktopData.property(u"applets"_s))
         {
-            // qDebug() << "DESKTOP DESERIALIZATION: Applet: " << appletData.toString();
+            // sonicDebug() << "DESKTOP DESERIALIZATION: Applet: " << appletData.toString();
 
             auto appletObject = desktop->addWidget(appletData.property(u"plugin"_s),
                                                    appletData.property(u"geometry.x"_s).toInt() * gridUnit(),
@@ -384,7 +383,7 @@ QJSValue ScriptEngine::V1::loadSerializedLayout(const QJSValue &data)
         count++;
     };
 
-    // qDebug() << "PANEL DESERIALIZATION: Loading panels...";
+    // sonicDebug() << "PANEL DESERIALIZATION: Loading panels...";
 
     SCRIPT_ARRAY_FOREACH(panelData, data.property(u"panels"_s))
     {
@@ -411,10 +410,10 @@ QJSValue ScriptEngine::V1::loadSerializedLayout(const QJSValue &data)
         // Now dealing with the applets
         SCRIPT_ARRAY_FOREACH(appletData, panelData.property(u"applets"_s))
         {
-            // qDebug() << "PANEL DESERIALIZATION: Applet: " << appletData.toString();
+            // sonicDebug() << "PANEL DESERIALIZATION: Applet: " << appletData.toString();
 
             auto appletObject = panel->addWidget(appletData.property(u"plugin"_s));
-            // qDebug() << "PANEL DESERIALIZATION: addWidget"
+            // sonicDebug() << "PANEL DESERIALIZATION: addWidget"
             //      << appletData.property("plugin").toString()
             //      ;
 
@@ -502,7 +501,7 @@ bool ScriptEngine::V1::fileExists(const QString &path) const
 bool ScriptEngine::V1::loadTemplate(const QString &layout)
 {
     if (layout.isEmpty() || layout.contains(QLatin1Char('\''))) {
-        // qDebug() << "layout is empty";
+        // sonicDebug() << "layout is empty";
         return false;
     }
 
@@ -512,7 +511,7 @@ bool ScriptEngine::V1::loadTemplate(const QString &layout)
     QList<KPluginMetaData> offers = KPackage::PackageLoader::self()->findPackages(QStringLiteral("Plasma/LayoutTemplate"), QString(), filter);
 
     if (offers.isEmpty()) {
-        // qDebug() << "offers fail" << constraint;
+        // sonicDebug() << "offers fail" << constraint;
         return false;
     }
 
@@ -544,7 +543,7 @@ bool ScriptEngine::V1::loadTemplate(const QString &layout)
                                           QString(package.defaultPackageRoot() + pluginData.pluginId() + u"/metadata.desktop"));
         }
         if (path.isEmpty()) {
-            // qDebug() << "script path is empty";
+            // sonicDebug() << "script path is empty";
             return false;
         }
 
@@ -553,19 +552,19 @@ bool ScriptEngine::V1::loadTemplate(const QString &layout)
 
     const QString scriptFile = package.filePath("mainscript");
     if (scriptFile.isEmpty()) {
-        // qDebug() << "scriptfile is empty";
+        // sonicDebug() << "scriptfile is empty";
         return false;
     }
 
     QFile file(scriptFile);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        qCWarning(PLASMASHELL) << "Unable to load script file:" << path;
+        sonicWarning() << "Unable to load script file:" << path;
         return false;
     }
 
     QString script = QString::fromLocal8Bit(file.readAll());
     if (script.isEmpty()) {
-        // qDebug() << "script is empty";
+        // sonicDebug() << "script is empty";
         return false;
     }
 

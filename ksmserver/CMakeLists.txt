@@ -14,10 +14,6 @@ set(ksmserver_SRCS
     logout.cpp
     client.cpp client.h
 )
-ecm_qt_declare_logging_category(ksmserver_SRCS HEADER ksmserver_debug.h IDENTIFIER KSMSERVER CATEGORY_NAME org.kde.kf6.ksmserver
-    DESCRIPTION "ksm server"
-    EXPORT PLASMAWORKSPACE
-)
 
 qt_add_dbus_adaptor( ksmserver_SRCS org.kde.KSMServerInterface.xml server.h KSMServer )
 qt_add_dbus_interface( ksmserver_SRCS org.kde.LogoutPrompt.xml logoutprompt_interface)
@@ -52,6 +48,7 @@ target_link_libraries(ksmserver
     X11::X11
     X11::SM
     X11::ICE
+    Sonic::Logging
 )
 
 install(TARGETS ksmserver ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})

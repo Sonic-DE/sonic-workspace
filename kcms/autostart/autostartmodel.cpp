@@ -5,14 +5,13 @@
 */
 
 #include "autostartmodel.h"
-#include "kcm_autostart_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <KConfigGroup>
 #include <KDesktopFile>
 #include <KSharedConfig>
 #include <KShell>
 #include <QCollator>
-#include <QDebug>
 #include <QQuickItem>
 #include <QQuickRenderControl>
 #include <QStandardPaths>
@@ -437,7 +436,7 @@ void AutostartModel::addScript(const QUrl &url, AutostartModel::AutostartEntrySo
 
         connect(job, &KJob::finished, this, [this, url, kind](KJob *theJob) {
             if (theJob->error()) {
-                qCWarning(KCM_AUTOSTART_DEBUG) << "Could not add script entry" << theJob->errorString();
+                sonicWarning() << "Could not add script entry" << theJob->errorString();
                 return;
             }
             const QUrl dest = theJob->property("finalUrl").toUrl();
@@ -485,7 +484,7 @@ void AutostartModel::removeEntry(int row)
 
     connect(job, &KJob::finished, this, [this, row, entry](KJob *theJob) {
         if (theJob->error()) {
-            qCWarning(KCM_AUTOSTART_DEBUG) << "Could not remove entry" << theJob->errorString();
+            sonicWarning() << "Could not remove entry" << theJob->errorString();
             return;
         }
 

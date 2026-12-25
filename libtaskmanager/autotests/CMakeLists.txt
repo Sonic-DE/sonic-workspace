@@ -8,6 +8,10 @@ set(samplewidgetwindow_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/data/windows/samplewi
 add_executable(samplewidgetwindow ${samplewidgetwindow_SOURCES})
 target_link_libraries(samplewidgetwindow Qt::Core Qt::Gui)
 
+add_library(taskmanager_tests_logging STATIC sonic_logging_component.cpp)
+target_link_libraries(taskmanager_tests_logging PUBLIC Sonic::Logging)
+link_libraries(taskmanager_tests_logging)
+
 ecm_add_tests(
     tasktoolstest.cpp
     tasksmodeltest.cpp

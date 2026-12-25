@@ -5,7 +5,6 @@
 */
 
 #include <QCommandLineParser>
-#include <QDebug>
 
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
@@ -13,8 +12,9 @@
 
 #include <unistd.h>
 
-#include "debug_p.h"
 #include "waiter.h"
+
+#include <Sonic/Logging/Log>
 
 using namespace Qt::StringLiterals;
 
@@ -57,7 +57,7 @@ Waiter::Waiter(int argc, char **argv)
     bool intIsOk;
     int timeout = parser.value(timeoutOption).toInt(&intIsOk);
     if (!intIsOk) {
-        qCWarning(LOG_PLASMA) << "Invalid timeout value";
+        sonicWarning() << "Invalid timeout value";
         exit(-1);
     }
     if (timeout > 0) {
@@ -81,16 +81,16 @@ bool Waiter::waitForService()
 
     if (mMode == Waiter::WaitForRegistration) {
         if (sessionBus.interface()->isServiceRegistered(mService)) {
-            qCDebug(LOG_PLASMA) << "WaitForName: Service" << mService << "is already registered";
+            sonicDebug() << "WaitForName: Service" << mService << "is already registered";
             return false;
         }
 
-        qCDebug(LOG_PLASMA) << "WaitForName: Waiting for appearance of service" << mService << "for" << dbusTimeoutSec << "seconds";
+        sonicDebug() << "WaitForName: Waiting for appearance of service" << mService << "for" << dbusTimeoutSec << "seconds";
         watcher->setWatchMode(QDBusServiceWatcher::WatchForRegistration);
         connect(watcher, &QDBusServiceWatcher::serviceRegistered, this, &Waiter::registered);
     } else {
         if (!sessionBus.interface()->isServiceRegistered(mService)) {
-            qCDebug(LOG_PLASMA) << "WaitForName: Service" << mService << "is not yet registered";
+            sonicDebug() << "WaitForName: Service" << mService << "is not yet registered";
             return false;
         }
         watcher->setWatchMode(QDBusServiceWatcher::WatchForUnregistration);
@@ -101,21 +101,21 @@ bool Waiter::waitForService()
 
 void Waiter::registered()
 {
-    qCDebug(LOG_PLASMA) << "WaitForName: Service was registered after" << (mTimeoutTimer.interval() - (mTimeoutTimer.remainingTime() / 1000)) << "seconds";
+    sonicDebug() << "WaitForName: Service was registered after" << (mTimeoutTimer.interval() - (mTimeoutTimer.remainingTime() / 1000)) << "seconds";
     mTimeoutTimer.stop();
     exit(0);
 }
 
 void Waiter::unregistered()
 {
-    qCDebug(LOG_PLASMA) << "WaitForName: Service was unregistered after" << (mTimeoutTimer.interval() - (mTimeoutTimer.remainingTime() / 1000)) << "seconds";
+    sonicDebug() << "WaitForName: Service was unregistered after" << (mTimeoutTimer.interval() - (mTimeoutTimer.remainingTime() / 1000)) << "seconds";
     mTimeoutTimer.stop();
     exit(0);
 }
 
 void Waiter::timeout()
 {
-    qCInfo(LOG_PLASMA) << "WaitForName: Service was not registered within timeout";
+    sonicInfo() << "WaitForName: Service was not registered within timeout";
     exit(1);
 }
 

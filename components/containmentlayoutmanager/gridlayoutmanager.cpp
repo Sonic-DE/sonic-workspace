@@ -6,7 +6,7 @@
 
 #include "gridlayoutmanager.h"
 #include "appletslayout.h"
-#include "containmentlayoutmanager_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <cmath>
 
@@ -206,7 +206,7 @@ bool GridLayoutManager::assignSpaceImpl(ItemContainer *item, QRectF geometry)
     // Don't Q_EMIT extra layoutneedssaving signals
     releaseSpaceImpl(item);
     if (!isRectAvailable(geometry)) {
-        qCDebug(CONTAINMENTLAYOUTMANAGER_DEBUG) << "Trying to take space not available" << item;
+        sonicDebug() << "Trying to take space not available" << item;
         return false;
     }
 

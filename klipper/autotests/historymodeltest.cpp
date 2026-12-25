@@ -24,6 +24,10 @@
 #include <KCoreConfigSkeleton>
 #include <KSharedConfig>
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.klipper.tests.historymodel")
+
 class HistoryModelTest : public QObject
 {
     Q_OBJECT
@@ -365,14 +369,14 @@ void HistoryModelTest::testKeepClipboardContents()
     }
 
     {
-        qDebug() << "Stage 2";
+        sonicDebug() << "Stage 2";
         std::shared_ptr<HistoryModel> history = HistoryModel::self();
         QCOMPARE(history->rowCount(), 1);
 
         setKeepClipboardContents(false);
     }
 
-    qDebug() << "Stage 3";
+    sonicDebug() << "Stage 3";
     QDir dataDir(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/klipper/data");
     QVERIFY(!dataDir.exists());
 
@@ -388,13 +392,13 @@ void HistoryModelTest::testKeepClipboardContents()
         QCOMPARE(history->pendingJobs(), 1);
         QTRY_COMPARE(history->pendingJobs(), 0);
         dataDir.refresh();
-        qDebug() << dataDir.entryList();
+        sonicDebug() << dataDir.entryList();
         QCOMPARE(dataDir.entryList().size(), 3); // QList(".", "..", "8843d7f92416211de9ebb963ff4ce28125932878")
 
         setKeepClipboardContents(true);
     }
 
-    qDebug() << "Stage 4";
+    sonicDebug() << "Stage 4";
     dataDir.refresh();
     QVERIFY(dataDir.exists());
     QDir(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/klipper").removeRecursively();

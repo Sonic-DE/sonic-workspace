@@ -5,16 +5,12 @@ set(plasma_waitforname_SRCS
     main.cpp
    )
 
-ecm_qt_declare_logging_category(plasma_waitforname_SRCS HEADER debug_p.h IDENTIFIER LOG_PLASMA CATEGORY_NAME org.kde.plasma.waitforname
-    DESCRIPTION "plasma waitforname"
-    EXPORT PLASMAWORKSPACE
-)
-
 add_executable(plasma_waitforname ${plasma_waitforname_SRCS})
 ecm_mark_nongui_executable(plasma_waitforname)
 
 target_link_libraries(plasma_waitforname
     Qt::DBus
+    Sonic::Logging
    )
 
 configure_file(org.kde.plasma.Notifications.service.in

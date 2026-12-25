@@ -9,13 +9,14 @@
 #include <KLocalizedString>
 
 #include <QDir>
-#include <QLoggingCategory>
 #include <QRegularExpression>
 #include <private/qtx11extras_p.h>
 
 #include "cursorthemesettings.h"
 #include "thememodel.h"
 #include "xcursortheme.h"
+
+#include <Sonic/Logging/Log>
 
 #include <X11/Xcursor/Xcursor.h>
 #include <X11/Xlib.h>
@@ -27,8 +28,6 @@ using namespace Qt::StringLiterals;
 #define XCURSOR_LIB_MAJOR XCURSOR_MAJOR
 #define XCURSOR_LIB_MINOR XCURSOR_MINOR
 #endif
-
-Q_LOGGING_CATEGORY(KCM_CURSORTHEME, "kcm_cursortheme", QtWarningMsg)
 
 CursorThemeModel::CursorThemeModel(QObject *parent)
     : QAbstractListModel(parent)
@@ -165,7 +164,7 @@ const QStringList CursorThemeModel::searchPaths()
 #else
     // Get the search path from Xcursor
     QString path = QString::fromLocal8Bit(XcursorLibraryPath());
-    qCDebug(KCM_CURSORTHEME) << "XcursorLibraryPath:" << path;
+    sonicDebug() << "XcursorLibraryPath:" << path;
 #endif
 
     // Separate the paths
@@ -226,7 +225,7 @@ bool CursorThemeModel::handleDefault(const QDir &themeDir)
 
 void CursorThemeModel::processThemeDir(const QDir &themeDir, const QStringList &whitelist)
 {
-    qCDebug(KCM_CURSORTHEME) << "Searching in" << themeDir;
+    sonicDebug() << "Searching in" << themeDir;
     bool haveCursors = themeDir.exists(QStringLiteral("cursors"));
 
     // Special case handling of "default", since it's usually either a
@@ -268,7 +267,7 @@ void CursorThemeModel::insertThemes()
 
     // Scan each base dir for Xcursor themes and add them to the list.
     const QStringList paths{searchPaths()};
-    qCDebug(KCM_CURSORTHEME) << "searchPaths:" << paths;
+    sonicDebug() << "searchPaths:" << paths;
     for (const QString &baseDir : paths) {
         QDir dir(baseDir);
         if (!dir.exists())

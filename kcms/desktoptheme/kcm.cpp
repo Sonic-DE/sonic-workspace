@@ -23,7 +23,6 @@
 
 #include <QDBusConnection>
 #include <QDBusMessage>
-#include <QDebug>
 #include <QProcess>
 #include <QQuickItem>
 #include <QQuickWindow>
@@ -35,7 +34,11 @@
 #include "desktopthemedata.h"
 #include "filterproxymodel.h"
 
-Q_LOGGING_CATEGORY(KCM_DESKTOP_THEME, "kcm_desktoptheme")
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.kcm.desktoptheme")
+SONIC_LOGGING_AUTO_INSTALL()
 
 K_PLUGIN_FACTORY_WITH_JSON(KCMDesktopThemeFactory, "kcm_desktoptheme.json", registerPlugin<KCMDesktopTheme>(); registerPlugin<DesktopThemeData>();)
 
@@ -131,12 +134,12 @@ void KCMDesktopTheme::installThemeFromFile(const QUrl &url)
 
 void KCMDesktopTheme::installTheme(const QString &path)
 {
-    qCDebug(KCM_DESKTOP_THEME) << "Installing ... " << path;
+    sonicDebug() << "Installing ... " << path;
 
     const QString program = QStringLiteral("kpackagetool6");
     const QStringList arguments = {QStringLiteral("--type"), QStringLiteral("Plasma/Theme"), QStringLiteral("--install"), path};
 
-    qCDebug(KCM_DESKTOP_THEME) << program << arguments.join(QLatin1Char(' '));
+    sonicDebug() << program << arguments.join(QLatin1Char(' '));
     auto *myProcess = new QProcess(this);
     connect(myProcess,
             static_cast<void (QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished),
@@ -152,7 +155,7 @@ void KCMDesktopTheme::installTheme(const QString &path)
             });
 
     connect(myProcess, &QProcess::errorOccurred, this, [this](QProcess::ProcessError e) {
-        qCWarning(KCM_DESKTOP_THEME) << "Theme installation failed: " << e;
+        sonicWarning() << "Theme installation failed: " << e;
         Q_EMIT showErrorMessage(i18n("Theme installation failed."));
     });
 

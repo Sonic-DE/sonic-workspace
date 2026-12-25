@@ -7,15 +7,14 @@
 
 #include "settings.h"
 
-#include <QDebug>
 
 #include <KConfigWatcher>
 #include <KService>
 
-#include "debug.h"
 #include "fullscreentracker_p.h"
 #include "mirroredscreenstracker_p.h"
 #include "server.h"
+#include <Sonic/Logging/Log>
 
 // Settings
 #include "badgesettings.h"
@@ -207,12 +206,12 @@ void Settings::registerKnownApplication(const QString &desktopEntry)
 {
     KService::Ptr service = KService::serviceByDesktopName(desktopEntry);
     if (!service) {
-        qCDebug(NOTIFICATIONMANAGER) << "Application" << desktopEntry << "cannot be registered as seen application since there is no service for it";
+        sonicDebug() << "Application" << desktopEntry << "cannot be registered as seen application since there is no service for it";
         return;
     }
 
     if (service->noDisplay()) {
-        qCDebug(NOTIFICATIONMANAGER) << "Application" << desktopEntry << "will not be registered as seen application since it's marked as NoDisplay";
+        sonicDebug() << "Application" << desktopEntry << "will not be registered as seen application since it's marked as NoDisplay";
         return;
     }
 
@@ -233,7 +232,7 @@ void Settings::forgetKnownApplication(const QString &desktopEntry)
 
     // Only remove applications that were added through registerKnownApplication
     if (!d->applicationsGroup().group(desktopEntry).readEntry("Seen", false)) {
-        qCDebug(NOTIFICATIONMANAGER) << "Application" << desktopEntry << "will not be removed from seen applications since it wasn't one.";
+        sonicDebug() << "Application" << desktopEntry << "will not be removed from seen applications since it wasn't one.";
         return;
     }
 
@@ -594,7 +593,7 @@ bool Settings::screensMirrored() const
 void Settings::setScreensMirrored(bool mirrored)
 {
     if (mirrored) {
-        qCWarning(NOTIFICATIONMANAGER) << "Cannot forcefully set screens mirrored";
+        sonicWarning() << "Cannot forcefully set screens mirrored";
         return;
     }
 
@@ -641,7 +640,7 @@ bool Settings::fullscreenFocused() const
 void Settings::setFullscreenFocused(bool focused)
 {
     if (focused) {
-        qCWarning(NOTIFICATIONMANAGER) << "Cannot forcefully set fullscreen focused";
+        sonicWarning() << "Cannot forcefully set fullscreen focused";
         return;
     }
 

@@ -25,7 +25,7 @@
 
 #include "../finder/packagefinder.h"
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
 Q_GLOBAL_STATIC(Plasma::Theme, s_theme);
 
@@ -269,7 +269,7 @@ QColor MediaProxy::getAccentColorFromMetaData(const KPackage::Package &package)
     }
 
     default:
-        qCWarning(IMAGEWALLPAPER, "Invalid value from \"X-KDE-PlasmaImageWallpaper-AccentColor\"");
+        sonicWarning().noquote() << QString::asprintf("Invalid value from \"X-KDE-PlasmaImageWallpaper-AccentColor\"");
         break;
     }
 
@@ -304,7 +304,7 @@ void MediaProxy::determineBackgroundType(KPackage::Package *package)
         } else if (type.startsWith(QLatin1String("image/"))) {
             m_backgroundType = BackgroundType::Type::Image;
         } else {
-            qCWarning(IMAGEWALLPAPER).nospace() << "Unknown or unsupported background type for" << filePath << "of" << type;
+            sonicWarning().nospace() << "Unknown or unsupported background type for" << filePath << "of" << type;
             m_backgroundType = BackgroundType::Type::Unknown;
         }
     }

@@ -19,6 +19,10 @@
 #include <KPackage/PackageLoader>
 #include <Plasma/Theme>
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.wallpaper.image.tests.imagefrontend")
+
 #include "../utils/mediaproxy.h"
 #include "commontestdata.h"
 
@@ -57,7 +61,7 @@ static T evaluate(QObject *scope, const char *expression)
     QQmlExpression expr(qmlContext(scope), scope, QString::fromLatin1(expression));
     QVariant result = expr.evaluate();
     if (expr.hasError()) {
-        qWarning() << expr.error().toString();
+        sonicWarning() << expr.error().toString();
     }
     return result.value<T>();
 }
@@ -68,7 +72,7 @@ void evaluate<void>(QObject *scope, const char *expression)
     QQmlExpression expr(qmlContext(scope), scope, QString::fromLatin1(expression));
     expr.evaluate();
     if (expr.hasError()) {
-        qWarning() << expr.error().toString();
+        sonicWarning() << expr.error().toString();
     }
 }
 

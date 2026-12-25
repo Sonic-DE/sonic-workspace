@@ -7,10 +7,9 @@
 #include "FontInst.h"
 #include "FontinstIface.h"
 #include "config-fontinst.h"
-#include "debug.h"
 #include <QDBusServiceWatcher>
-#include <QDebug>
 #include <QProcess>
+#include <Sonic/Logging/Log>
 #include <kio/global.h>
 
 namespace KFI
@@ -97,14 +96,14 @@ int FontInstInterface::waitForResponse()
     m_active = true;
 
     m_eventLoop.exec();
-    qCDebug(KCM_KFONTINST_KIO) << "Loop finished";
+    sonicDebug() << "Loop finished";
     return m_status;
 }
 
 void FontInstInterface::dbusServiceOwnerChanged(const QString &name, const QString &from, const QString &to)
 {
     if (m_active && to.isEmpty() && !from.isEmpty() && name == QLatin1String(OrgKdeFontinstInterface::staticInterfaceName())) {
-        qCDebug(KCM_KFONTINST_KIO) << "Service died :-(";
+        sonicDebug() << "Service died :-(";
         m_status = FontInst::STATUS_SERVICE_DIED;
         m_eventLoop.quit();
     }
@@ -113,7 +112,7 @@ void FontInstInterface::dbusServiceOwnerChanged(const QString &name, const QStri
 void FontInstInterface::status(int pid, int value)
 {
     if (m_active && pid == getpid()) {
-        qCDebug(KCM_KFONTINST_KIO) << "Status:" << value;
+        sonicDebug() << "Status:" << value;
         m_status = value;
         m_eventLoop.quit();
     }

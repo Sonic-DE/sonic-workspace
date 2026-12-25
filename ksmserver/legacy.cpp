@@ -13,13 +13,12 @@
     SPDX-License-Identifier: MIT
 */
 
-#include <QDebug>
 #include <QElapsedTimer>
 #include <QGuiApplication>
 
 #include <config-workspace.h>
 
-#include <ksmserver_debug.h>
+#include <Sonic/Logging/Log>
 
 #ifdef HAVE_SYS_TIME_H
 #include <sys/time.h>
@@ -65,7 +64,7 @@ static int winsErrorHandler(Display *, XErrorEvent *ev)
 
 void KSMServer::performLegacySessionSave()
 {
-    qCDebug(KSMSERVER) << "Saving legacy session apps";
+    sonicDebug() << "Saving legacy session apps";
 
     KSharedConfig::Ptr config = KSharedConfig::openConfig();
     config->reparseConfiguration(); // config may have changed in the KControl module
@@ -143,7 +142,7 @@ void KSMServer::performLegacySessionSave()
             ev.xclient.data.l[1] = XCB_CURRENT_TIME;
             XSelectInput(newdisplay, w, PropertyChangeMask | StructureNotifyMask);
             XSendEvent(newdisplay, w, False, 0, &ev);
-            qCDebug(KSMSERVER) << "sent >save yourself< to legacy app " << (*it).wmclass1 << (*it).wmclass2;
+            sonicDebug() << "sent >save yourself< to legacy app " << (*it).wmclass1 << (*it).wmclass2;
         }
     }
     // Wait for change in WM_COMMAND with timeout
@@ -165,7 +164,7 @@ void KSMServer::performLegacySessionSave()
             /* Check timeout */
             int msecs = start.elapsed();
             if (msecs >= wmSaveYourselfTimeout) {
-                qCDebug(KSMSERVER) << "legacy timeout expired";
+                sonicDebug() << "legacy timeout expired";
                 break;
             }
             /* Wait for more events */
@@ -197,7 +196,7 @@ void KSMServer::performLegacySessionSave()
             (*it).wmClientMachine = windowWmClientMachine(w);
         }
     }
-    qCDebug(KSMSERVER) << "Done saving " << legacyWindows.count() << " legacy session apps";
+    sonicDebug() << "Done saving " << legacyWindows.count() << " legacy session apps";
 }
 
 /*!

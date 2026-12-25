@@ -7,8 +7,11 @@
 #include <sessionmanagement.h>
 
 #include <QCoreApplication>
-#include <QDebug>
 #include <QEventLoop>
+
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.tests.session")
 
 int main(int argc, char **argv)
 {
@@ -21,13 +24,13 @@ int main(int argc, char **argv)
         e.exec();
     }
 
-    qDebug() << session->state();
-    qDebug() << "canShutdown" << session->canShutdown();
-    qDebug() << "canReboot" << session->canReboot();
-    qDebug() << "canLogout" << session->canLogout();
-    qDebug() << "canSuspend" << session->canSuspend();
-    qDebug() << "canHibernate" << session->canHibernate();
-    qDebug() << "canSwitchUser" << session->canSwitchUser();
-    qDebug() << "canLock" << session->canLock();
-    qDebug() << "canSwitchUser" << session->canSwitchUser();
+    sonicDebug() << session->state();
+    sonicDebug() << "canShutdown" << session->canShutdown();
+    sonicDebug() << "canReboot" << session->canReboot();
+    sonicDebug() << "canLogout" << session->canLogout();
+    sonicDebug() << "canSuspend" << session->canSuspend();
+    sonicDebug() << "canHibernate" << session->canHibernate();
+    sonicDebug() << "canSwitchUser" << session->canSwitchUser();
+    sonicDebug() << "canLock" << session->canLock();
+    sonicDebug() << "canSwitchUser" << session->canSwitchUser();
 }

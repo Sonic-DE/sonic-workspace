@@ -4,8 +4,8 @@
     SPDX-License-Identifier: LGPL-2.0-or-later
 */
 
-#include "debug.h"
 #include "panelshadows_p.h"
+#include <Sonic/Logging/Log>
 
 #include <KWindowShadow>
 #include <KWindowSystem>
@@ -280,7 +280,7 @@ void PanelShadows::Private::updateShadow(QWindow *window, KSvg::FrameSvg::Enable
     shadow->setWindow(window);
 
     if (!shadow->create()) {
-        qCWarning(PLASMASHELL) << "Couldn't create KWindowShadow for" << window;
+        sonicWarning() << "Couldn't create KWindowShadow for" << window;
     }
 }
 

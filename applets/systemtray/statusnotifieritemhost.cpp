@@ -12,7 +12,7 @@
 
 #include "dbusproperties.h"
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
 #include <iostream>
 
 using namespace Qt::StringLiterals;
@@ -66,7 +66,7 @@ void StatusNotifierItemHost::init()
 
 void StatusNotifierItemHost::serviceChange(const QString &name, const QString &oldOwner, const QString &newOwner)
 {
-    qCDebug(SYSTEM_TRAY) << "Service" << name << "status change, old owner:" << oldOwner << "new:" << newOwner;
+    sonicDebug() << "Service" << name << "status change, old owner:" << oldOwner << "new:" << newOwner;
 
     if (newOwner.isEmpty()) {
         // unregistered
@@ -115,7 +115,7 @@ void StatusNotifierItemHost::registerWatcher(const QString &service)
             });
         } else {
             delete std::exchange(m_statusNotifierWatcher, nullptr);
-            qCDebug(SYSTEM_TRAY) << "System tray daemon not reachable";
+            sonicDebug() << "System tray daemon not reachable";
         }
     }
 }
@@ -123,7 +123,7 @@ void StatusNotifierItemHost::registerWatcher(const QString &service)
 void StatusNotifierItemHost::unregisterWatcher(const QString &service)
 {
     if (service == s_watcherServiceName) {
-        qCDebug(SYSTEM_TRAY) << s_watcherServiceName << "disappeared";
+        sonicDebug() << s_watcherServiceName << "disappeared";
 
         disconnect(m_statusNotifierWatcher,
                    &OrgKdeStatusNotifierWatcherInterface::StatusNotifierItemRegistered,
@@ -142,7 +142,7 @@ void StatusNotifierItemHost::unregisterWatcher(const QString &service)
 
 void StatusNotifierItemHost::serviceRegistered(const QString &service)
 {
-    qCDebug(SYSTEM_TRAY) << "Registering" << service;
+    sonicDebug() << "Registering" << service;
     addSNIService(service);
 }
 

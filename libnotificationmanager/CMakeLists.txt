@@ -40,19 +40,9 @@ set(notificationmanager_LIB_SRCS
     limitedrowcountproxymodel.cpp
 
     utils.cpp
+
+    sonic_logging_component.cpp
 )
-
-ecm_qt_declare_logging_category(notificationmanager_LIB_SRCS
-    HEADER debug.h
-    IDENTIFIER NOTIFICATIONMANAGER
-    CATEGORY_NAME org.kde.plasma.notificationmanager
-    DESCRIPTION "Plasma Notifications" EXPORT LIBNOTIFICATIONMANAGER)
-
-ecm_qt_install_logging_categories(
-        EXPORT LIBNOTIFICATIONMANAGER
-        FILE libnotificationmanager.categories
-        DESTINATION ${KDE_INSTALL_LOGGINGCATEGORIESDIR}
-        )
 
 # Settings
 kconfig_add_kcfg_files(notificationmanager_LIB_SRCS kcfg/donotdisturbsettings.kcfgc GENERATE_MOC)
@@ -103,6 +93,7 @@ target_link_libraries(notificationmanager
         KF6::Screen
         KF6::Service
         Canberra::Canberra
+        Sonic::Logging
 )
 if (TARGET PkgConfig::Flatpak)
     target_link_libraries(notificationmanager PRIVATE PkgConfig::Flatpak)

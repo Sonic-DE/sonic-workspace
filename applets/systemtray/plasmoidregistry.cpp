@@ -6,7 +6,7 @@
 */
 
 #include "plasmoidregistry.h"
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
 #include "dbusserviceobserver.h"
 #include "systemtraysettings.h"
@@ -83,7 +83,7 @@ void PlasmoidRegistry::onEnabledPluginsChanged(const QStringList &enabledPlugins
 
 void PlasmoidRegistry::packageInstalled(const QString &pluginId)
 {
-    qCDebug(SYSTEM_TRAY) << "New package installed" << pluginId;
+    sonicDebug() << "New package installed" << pluginId;
 
     if (m_systrayApplets.contains(pluginId)) {
         if (m_settings->isEnabledPlugin(pluginId) && !m_dbusObserver->isDBusActivable(pluginId)) {
@@ -103,7 +103,7 @@ void PlasmoidRegistry::packageInstalled(const QString &pluginId)
 
 void PlasmoidRegistry::packageUninstalled(const QString &pluginId)
 {
-    qCDebug(SYSTEM_TRAY) << "Package uninstalled" << pluginId;
+    sonicDebug() << "Package uninstalled" << pluginId;
     if (m_systrayApplets.contains(pluginId)) {
         unregisterPlugin(pluginId);
     }

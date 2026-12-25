@@ -14,10 +14,15 @@
 #include "config-workspace.h"
 #include "menuproxy.h"
 
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.gmenudbusmenuproxy")
+
 using namespace Qt::StringLiterals;
 
 int main(int argc, char **argv)
 {
+    Sonic::Logging::install();
     qputenv("QT_QPA_PLATFORM", "xlibre;xcb");
 
     QGuiApplication::setDesktopSettingsAware(false);

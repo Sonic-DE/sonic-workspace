@@ -22,21 +22,14 @@ target_link_libraries(kcm_icons PRIVATE
     KF6::Archive
     KF6::KIOCore
     KF6::KCMUtilsQuick
+    Sonic::Logging
 )
 
 file(GENERATE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/config.h CONTENT "#define CMAKE_INSTALL_FULL_LIBEXECDIR \"${CMAKE_INSTALL_FULL_LIBEXECDIR}\"")
 
 add_executable(plasma-changeicons changeicons.cpp iconssettings.cpp)
 kconfig_add_kcfg_files(plasma-changeicons iconssettingsbase.kcfgc GENERATE_MOC)
-target_link_libraries(plasma-changeicons PRIVATE Qt::Core KF6::KIOWidgets KF6::KCMUtils KF6::IconThemes KF6::I18n)
-
-ecm_qt_declare_logging_category(plasma-changeicons
-    HEADER plasma_changeicons_debug.h
-    IDENTIFIER PLASMA_CHANGEICONS_DEBUG
-    CATEGORY_NAME org.kde.plasma.changeicons
-    DESCRIPTION "kcm icons"
-    EXPORT PLASMAWORKSPACE
-)
+target_link_libraries(plasma-changeicons PRIVATE Qt::Core KF6::KIOWidgets KF6::KCMUtils KF6::IconThemes KF6::I18n Sonic::Logging)
 
 install(FILES iconssettingsbase.kcfg DESTINATION ${KDE_INSTALL_KCFGDIR})
 

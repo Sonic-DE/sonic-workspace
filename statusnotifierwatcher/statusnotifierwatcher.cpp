@@ -8,13 +8,17 @@
 
 #include <QDBusConnection>
 #include <QDBusServiceWatcher>
-#include <QDebug>
 
 #include <kpluginfactory.h>
 
 #include "statusnotifieritem_interface.h"
-#include "statusnotifierwatcher_debug.h"
 #include "statusnotifierwatcheradaptor.h"
+
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.statusnotifierwatcher")
+SONIC_LOGGING_AUTO_INSTALL()
 
 K_PLUGIN_CLASS_WITH_JSON(StatusNotifierWatcher, "statusnotifierwatcher.json")
 
@@ -55,7 +59,7 @@ void StatusNotifierWatcher::RegisterStatusNotifierItem(const QString &serviceOrP
         // check if the service has registered a SystemTray object
         org::kde::StatusNotifierItem trayclient(service, path, QDBusConnection::sessionBus());
         if (trayclient.isValid()) {
-            qCDebug(STATUSNOTIFIERITEMWATCHER) << "Registering" << notifierItemId << "to system tray";
+            sonicDebug() << "Registering" << notifierItemId << "to system tray";
             m_registeredServices.append(notifierItemId);
             Q_EMIT StatusNotifierItemRegistered(notifierItemId);
         } else {
@@ -73,7 +77,7 @@ QStringList StatusNotifierWatcher::RegisteredStatusNotifierItems() const
 
 void StatusNotifierWatcher::serviceUnregistered(const QString &name)
 {
-    qCDebug(STATUSNOTIFIERITEMWATCHER) << "Service " << name << "unregistered";
+    sonicDebug() << "Service " << name << "unregistered";
     m_serviceWatcher->removeWatchedService(name);
 
     const QString match = name + QLatin1Char('/');

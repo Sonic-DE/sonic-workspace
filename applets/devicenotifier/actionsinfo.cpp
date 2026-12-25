@@ -6,7 +6,7 @@
 
 #include "actionsinfo.h"
 
-#include "devicenotifier_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QStandardPaths>
 
@@ -37,7 +37,7 @@ ActionsInfo::ActionsInfo(const std::shared_ptr<StorageInfo> &storageInfo, const 
     m_defaultAction = new MountAndOpenAction{m_storageInfo, stateInfo, this};
     m_unmountAction = new UnmountAction{m_storageInfo, stateInfo, this};
 
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Actions Info " << m_storageInfo->device().udi() << " : Begin initializing";
+    sonicDebug() << "Actions Info " << m_storageInfo->device().udi() << " : Begin initializing";
 
     updateActionsForPredicates(m_predicatesMonitor->predicates());
 
@@ -48,12 +48,12 @@ ActionsInfo::ActionsInfo(const std::shared_ptr<StorageInfo> &storageInfo, const 
     connect(m_defaultAction, &ActionInterface::iconChanged, this, &ActionsInfo::defaultActionIconChanged);
     connect(m_defaultAction, &ActionInterface::textChanged, this, &ActionsInfo::defaultActionTextChanged);
 
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Actions Info " << m_storageInfo->device().udi() << " : Initializing complete";
+    sonicDebug() << "Actions Info " << m_storageInfo->device().udi() << " : Initializing complete";
 }
 
 ActionsInfo::~ActionsInfo()
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Actions Info " << m_storageInfo->device().udi() << " : destroyed";
+    sonicDebug() << "Actions Info " << m_storageInfo->device().udi() << " : destroyed";
 }
 
 bool ActionsInfo::isEmpty() const
@@ -99,7 +99,7 @@ QVariant ActionsInfo::data(const QModelIndex &index, int role) const
         return m_actions[index.row()]->text();
     }
 
-    qCWarning(APPLETS::DEVICENOTIFIER) << "Actions Info " << m_storageInfo->device().udi() << " : Role not valid";
+    sonicWarning() << "Actions Info " << m_storageInfo->device().udi() << " : Role not valid";
     return {};
 }
 
@@ -125,7 +125,7 @@ void ActionsInfo::unmount()
 void ActionsInfo::actionTriggered(const QString &name)
 {
     if (m_defaultAction->name() == name) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Actions Info " << m_storageInfo->device().udi() << " : Default action triggered";
+        sonicDebug() << "Actions Info " << m_storageInfo->device().udi() << " : Default action triggered";
         m_defaultAction->triggered();
         return;
     }
@@ -168,7 +168,7 @@ void ActionsInfo::addActions()
         connect(action, &ActionInterface::iconChanged, this, &ActionsInfo::onActionIconChanged);
         connect(action, &ActionInterface::textChanged, this, &ActionsInfo::onActionTextChanged);
         connect(action, &ActionInterface::isValidChanged, this, &ActionsInfo::onIsActionValidChanged);
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Actions Info " << m_storageInfo->device().udi() << " : Custom action " << action->name() << "was added";
+        sonicDebug() << "Actions Info " << m_storageInfo->device().udi() << " : Custom action " << action->name() << "was added";
     }
 }
 
@@ -215,7 +215,7 @@ void ActionsInfo::updateActionsForPredicates(const QHash<QString, Solid::Predica
     QStringList interestingDesktopFiles;
     // search in all desktop configuration file if the device inserted is a correct device
     QHashIterator it(predicates);
-    // qDebug() << "=================" << udi;
+    // sonicDebug() << "=================" << udi;
     while (it.hasNext()) {
         it.next();
         if (it.value().matches(device)) {
@@ -223,14 +223,14 @@ void ActionsInfo::updateActionsForPredicates(const QHash<QString, Solid::Predica
             if (blockActions(it.key())) {
                 interestingDesktopFiles << it.key();
             } else {
-                qCDebug(APPLETS::DEVICENOTIFIER) << "Actions Info " << device.udi() << " : " << it.key() << " action was blocked";
+                sonicDebug() << "Actions Info " << device.udi() << " : " << it.key() << " action was blocked";
             }
         }
     }
 
     if (m_isEmpty) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Actions Info " << device.udi() << " : "
-                                         << "Don't have default actions";
+        sonicDebug() << "Actions Info " << device.udi() << " : "
+                     << "Don't have default actions";
         return;
     }
 
@@ -241,33 +241,33 @@ void ActionsInfo::updateActionsForPredicates(const QHash<QString, Solid::Predica
             connect(newAction, &ActionInterface::iconChanged, this, &ActionsInfo::onActionIconChanged);
             connect(newAction, &ActionInterface::textChanged, this, &ActionsInfo::onActionTextChanged);
             connect(newAction, &ActionInterface::isValidChanged, this, &ActionsInfo::onIsActionValidChanged);
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Actions Info " << device.udi() << " : "
-                                             << " action " << desktop << " added";
+            sonicDebug() << "Actions Info " << device.udi() << " : "
+                         << " action " << desktop << " added";
         }
     }
 }
 
 void ActionsInfo::onPredicatesChanged(const QHash<QString, Solid::Predicate> &predicates)
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Actions Info " << m_storageInfo->device().udi() << " : "
-                                     << "predicatesChanged signal arrived. Begin resetting model";
+    sonicDebug() << "Actions Info " << m_storageInfo->device().udi() << " : "
+                 << "predicatesChanged signal arrived. Begin resetting model";
     beginResetModel();
     updateActionsForPredicates(predicates);
     endResetModel();
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Actions Info " << m_storageInfo->device().udi() << " : "
-                                     << "resetting ended";
+    sonicDebug() << "Actions Info " << m_storageInfo->device().udi() << " : "
+                 << "resetting ended";
 }
 
 void ActionsInfo::onIsActionValidChanged(const QString &name, bool status)
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Actions Info " << m_storageInfo->device().udi() << " : "
-                                     << "isActionValidChanged signal arrived for action " << name << " with status " << status;
+    sonicDebug() << "Actions Info " << m_storageInfo->device().udi() << " : "
+                 << "isActionValidChanged signal arrived for action " << name << " with status " << status;
     if (name == u"Unmount") {
         Q_EMIT unmountActionIsValidChanged(m_storageInfo->device().udi(), status);
     } else if (status) {
         if (auto it = m_notValidActions.find(name); it != m_notValidActions.end()) {
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Actions Info " << m_storageInfo->device().udi() << " : "
-                                             << "adding new action " << name;
+            sonicDebug() << "Actions Info " << m_storageInfo->device().udi() << " : "
+                         << "adding new action " << name;
             beginInsertRows(QModelIndex(), 0, 0);
             m_actions.prepend(it->second);
             m_notValidActions.remove(name);
@@ -276,8 +276,8 @@ void ActionsInfo::onIsActionValidChanged(const QString &name, bool status)
     } else {
         for (int position = 0; position < m_actions.size(); ++position) {
             if (m_actions[position]->name() == name) {
-                qCDebug(APPLETS::DEVICENOTIFIER) << "Actions Info " << m_storageInfo->device().udi() << " : "
-                                                 << "remove action " << name;
+                sonicDebug() << "Actions Info " << m_storageInfo->device().udi() << " : "
+                             << "remove action " << name;
                 beginRemoveRows(QModelIndex(), position, position);
                 m_notValidActions[m_actions[position]->name()] = std::make_pair(position, m_actions[position]);
                 m_actions.removeAt(position);
@@ -291,13 +291,13 @@ void ActionsInfo::onIsActionValidChanged(const QString &name, bool status)
 void ActionsInfo::onActionIconChanged(const QString &action)
 {
     if (m_defaultAction->name() == action) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Actions Info " << m_storageInfo->device().udi() << " : "
-                                         << "Icon for default action changed";
+        sonicDebug() << "Actions Info " << m_storageInfo->device().udi() << " : "
+                     << "Icon for default action changed";
         Q_EMIT defaultActionIconChanged(m_defaultAction->icon());
     } else {
         for (int position = 0; position < m_actions.size(); ++position) {
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Actions Info " << m_storageInfo->device().udi() << " : "
-                                             << "Icon for " << action << " changed";
+            sonicDebug() << "Actions Info " << m_storageInfo->device().udi() << " : "
+                         << "Icon for " << action << " changed";
             QModelIndex index = ActionsInfo::index(position);
             Q_EMIT dataChanged(index, index, {Icon});
         }
@@ -307,13 +307,13 @@ void ActionsInfo::onActionIconChanged(const QString &action)
 void ActionsInfo::onActionTextChanged(const QString &action)
 {
     if (m_defaultAction->name() == action) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Actions Info " << m_storageInfo->device().udi() << " : "
-                                         << "Text for default action changed";
+        sonicDebug() << "Actions Info " << m_storageInfo->device().udi() << " : "
+                     << "Text for default action changed";
         Q_EMIT defaultActionTextChanged(m_defaultAction->text());
     } else {
         for (int position = 0; position < m_actions.size(); ++position) {
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Actions Info " << m_storageInfo->device().udi() << " : "
-                                             << "Text for " << action << " changed";
+            sonicDebug() << "Actions Info " << m_storageInfo->device().udi() << " : "
+                         << "Text for " << action << " changed";
             QModelIndex index = ActionsInfo::index(position);
             Q_EMIT dataChanged(index, index, {Text});
         }

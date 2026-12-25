@@ -6,11 +6,9 @@
 */
 
 #include "donationmessage.h"
-#include "donationmessage_debug.h"
 #include "legacyshellmigration.h"
 
 #include <QDate>
-#include <QLoggingCategory>
 #include <QStandardPaths>
 
 #include <KConfigGroup>
@@ -19,6 +17,12 @@
 #include <KNotification>
 #include <KPluginFactory>
 #include <KSharedConfig>
+
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.donationmessage")
+SONIC_LOGGING_AUTO_INSTALL()
 
 using namespace Qt::StringLiterals;
 
@@ -40,7 +44,7 @@ DonationMessage::DonationMessage(QObject *parent, const QList<QVariant> &)
 {
     QString importError;
     if (!SonicShellMigration::importState(SonicShellMigration::userPaths(), &importError)) {
-        qCWarning(DONATION_MESSAGE) << "Cannot import shell state; leaving it unchanged:" << importError;
+        sonicWarning() << "Cannot import shell state; leaving it unchanged:" << importError;
         return;
     }
     const QDate currentDate = QDate::currentDate();
@@ -56,13 +60,13 @@ DonationMessage::DonationMessage(QObject *parent, const QList<QVariant> &)
         const QString systemInstallDateString = currentDate.toString(DATE_FORMAT);
         generalGroup.writeEntry(SYSTEM_INSTALL_DATE_KEY_NAME, systemInstallDateString);
 
-        qCDebug(DONATION_MESSAGE) << "User just installed the system and has not had time to form an impression of it yet; not asking for a donation now.";
+        sonicDebug() << "User just installed the system and has not had time to form an impression of it yet; not asking for a donation now.";
         return;
     }
 
     if (QDate::fromString(systemInstallDate, DATE_FORMAT).daysTo(currentDate) < MIN_INSTALLED_DAYS_BEFORE_ASKING) {
-        qCDebug(DONATION_MESSAGE) << "User hasn't even been using the system for 2 weeks and has probably not had time to form an impression of it yet; not "
-                                     "asking for a donation now.";
+        sonicDebug() << "User hasn't even been using the system for 2 weeks and has probably not had time to form an impression of it yet; not "
+                        "asking for a donation now.";
         return;
     }
 
@@ -70,16 +74,16 @@ DonationMessage::DonationMessage(QObject *parent, const QList<QVariant> &)
     const QString yearLastSuppressedOrDonated = donationGroup.readEntry(LAST_DONATION_KEY_NAME, QString());
 
     if (yearLastSuppressedOrDonated.toInt() == currentYear) {
-        qCDebug(DONATION_MESSAGE) << "Already suppressed the donation message or donated this year; not asking again now.";
+        sonicDebug() << "Already suppressed the donation message or donated this year; not asking again now.";
         return;
     }
 
     if (currentMonth != SHOW_IN_MONTH) {
-        qCDebug(DONATION_MESSAGE) << "Haven't asked for a donation yet in" << currentYear << "but it's not month" << SHOW_IN_MONTH << "; not asking now.";
+        sonicDebug() << "Haven't asked for a donation yet in" << currentYear << "but it's not month" << SHOW_IN_MONTH << "; not asking now.";
         return;
     }
 
-    qCDebug(DONATION_MESSAGE) << "Haven't suppressed the donation message or donated this year, and it's month" << SHOW_IN_MONTH << "; asking now!";
+    sonicDebug() << "Haven't suppressed the donation message or donated this year, and it's month" << SHOW_IN_MONTH << "; asking now!";
 
     auto *notification = new KNotification(u"ShowDonationMessage"_s);
     notification->setComponentName(u"donationmessage"_s);
@@ -108,7 +112,7 @@ DonationMessage::DonationMessage(QObject *parent, const QList<QVariant> &)
 
 void DonationMessage::donate()
 {
-    qCDebug(DONATION_MESSAGE) << "Woohoo, the user wants to make a donation!";
+    sonicDebug() << "Woohoo, the user wants to make a donation!";
 
     auto *job = new KIO::OpenUrlJob(DONATION_URL);
     job->start();
@@ -116,7 +120,7 @@ void DonationMessage::donate()
 
 void DonationMessage::suppressForThisYear()
 {
-    qCDebug(DONATION_MESSAGE) << "Not showing a donation message again this year.";
+    sonicDebug() << "Not showing a donation message again this year.";
 
     KSharedConfigPtr config = KSharedConfig::openStateConfig(STATE_FILE_NAME);
     KConfigGroup group(config, DONATION_GROUP_NAME);

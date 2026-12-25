@@ -17,14 +17,6 @@ kcmutils_generate_module_data(kcm_soundtheme
 
 kconfig_add_kcfg_files(kcm_soundtheme soundthemesettings.kcfgc GENERATE_MOC)
 
-ecm_qt_declare_logging_category(kcm_soundtheme
-    HEADER kcm_soundtheme_debug.h
-    IDENTIFIER KCM_SOUNDTHEME
-    CATEGORY_NAME kcm_soundtheme
-    EXPORT KCM_SOUNDTHEME
-    DESCRIPTION "System Settings - Sound Theme"
-)
-
 target_link_libraries(kcm_soundtheme PRIVATE
     KF6::KCMUtils
     KF6::I18n
@@ -33,5 +25,6 @@ target_link_libraries(kcm_soundtheme PRIVATE
     KF6::Archive
     PW::LibNotificationManager
     Canberra::Canberra
+    Sonic::Logging
 )
 

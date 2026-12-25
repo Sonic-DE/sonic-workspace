@@ -7,7 +7,6 @@
 #include "notifications.h"
 
 #include <QConcatenateTablesProxyModel>
-#include <QDebug>
 #include <QFile>
 #include <QMetaEnum>
 #include <QPointer>
@@ -38,7 +37,7 @@
 
 #include "utils_p.h"
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
 using namespace Qt::StringLiterals;
 using namespace NotificationManager;
@@ -521,7 +520,7 @@ QWindow *Notifications::window() const
 void Notifications::setWindow(QWindow *window)
 {
     if (!d->notificationsModel || !d->portalNotificationsModel) {
-        qCWarning(NOTIFICATIONMANAGER) << "Setting window before initialising the model" << this << window;
+        sonicWarning() << "Setting window before initialising the model" << this << window;
     }
 
     if (d->notificationsModel) {
@@ -775,7 +774,7 @@ void Notifications::close(const QModelIndex &idx)
     if (idx.data(Notifications::IsGroupRole).toBool()) {
         const QModelIndex groupIdx = Utils::mapToModel(idx, d->groupingModel);
         if (!groupIdx.isValid()) {
-            qCWarning(NOTIFICATIONMANAGER) << "Failed to find group model index for this item";
+            sonicWarning() << "Failed to find group model index for this item";
             return;
         }
 
@@ -944,7 +943,7 @@ QModelIndex Notifications::groupIndex(const QModelIndex &idx) const
         return d->mapFromModel(groupingIdx.parent());
     }
 
-    qCWarning(NOTIFICATIONMANAGER) << "Cannot get group index for item that isn't a group or inside one";
+    sonicWarning() << "Cannot get group index for item that isn't a group or inside one";
     return {};
 }
 
@@ -1060,7 +1059,7 @@ void Notifications::playSoundHint(const QModelIndex &idx) const
     if (!d->canberraContext) {
         const int ret = ca_context_create(&d->canberraContext);
         if (ret != CA_SUCCESS) {
-            qCWarning(NOTIFICATIONMANAGER) << "Failed to initialize canberra context for audio notification:" << ca_strerror(ret);
+            sonicWarning() << "Failed to initialize canberra context for audio notification:" << ca_strerror(ret);
             d->canberraContext = nullptr;
             return;
         }
@@ -1091,7 +1090,7 @@ void Notifications::playSoundHint(const QModelIndex &idx) const
     ca_proplist_destroy(props);
 
     if (ret != CA_SUCCESS) {
-        qCWarning(NOTIFICATIONMANAGER) << "Failed to play sound" << soundName << "with canberra:" << ca_strerror(ret);
+        sonicWarning() << "Failed to play sound" << soundName << "with canberra:" << ca_strerror(ret);
         return;
     }
 }

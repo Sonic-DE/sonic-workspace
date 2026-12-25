@@ -11,6 +11,10 @@
 #include "commontestdata.h"
 #include "finder/imagefinder.h"
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.wallpaper.image.tests.imagefinder")
+
 class ImageFinderTest : public QObject
 {
     Q_OBJECT
@@ -51,7 +55,7 @@ void ImageFinderTest::testImageFinderCanFindImages()
      */
     const auto paths = ImageWallpaper::findAll({m_dataDir.absolutePath(), m_dataDir.absoluteFilePath(QStringLiteral("thispathdoesnotexist.jpg"))});
 
-    qInfo() << "Found images:" << paths;
+    sonicInfo() << "Found images:" << paths;
     QCOMPARE(paths.size(), ImageBackendTestData::defaultImageCount);
     QTRY_COMPARE(paths.count(m_dataDir.absoluteFilePath(ImageBackendTestData::defaultImageFileName1)), 1);
     QTRY_COMPARE(paths.count(m_dataDir.absoluteFilePath(ImageBackendTestData::defaultImageFileName2)), 1);

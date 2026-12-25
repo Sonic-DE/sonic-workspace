@@ -6,10 +6,10 @@
 
 #include "rootmodel.h"
 #include "actionlist.h"
-#include "debug.h"
 #include "kastatsfavoritesmodel.h"
 #include "recentusagemodel.h"
 #include "systemmodel.h"
+#include <Sonic/Logging/Log>
 
 #include <KConfigGroup>
 #include <KLocalizedString>
@@ -492,7 +492,7 @@ void RootModel::refresh()
                     // if new, we held onto the FirstSeen key)
                     firstSeen = group.readEntry(QStringLiteral("FirstSeen"), QDate());
                 } else if (!storedInstalledApps.contains(appId)) {
-                    qCDebug(KICKER_DEBUG) << appId << "appears to be newly installed";
+                    sonicDebug() << appId << "appears to be newly installed";
                     group.writeEntry(QStringLiteral("FirstSeen"), today);
                     firstSeen = today;
                 }
@@ -521,7 +521,7 @@ void RootModel::refresh()
         for (const QString &appId : storedInstalledApps) {
             if (!installedApps.contains(appId)) {
                 // App was uninstalled
-                qCDebug(KICKER_DEBUG) << appId << "is being remembered after being uninstalled";
+                sonicDebug() << appId << "is being remembered after being uninstalled";
                 KConfigGroup group = applicationsGroup.group(appId);
                 group.writeEntry(QStringLiteral("LastSeen"), today);
                 hasTrackedApp = true;
@@ -536,7 +536,7 @@ void RootModel::refresh()
                 if (lastSeen.isValid() && lastSeen.daysTo(QDate::currentDate()) < s_rememberUninstalledDays) {
                     hasTrackedApp = true;
                 } else {
-                    qCDebug(KICKER_DEBUG) << appId << "is no longer being remembered after being uninstalled";
+                    sonicDebug() << appId << "is no longer being remembered after being uninstalled";
                     applicationsGroup.deleteGroup(appId);
                 }
             }
@@ -638,7 +638,7 @@ void RootModel::trackNewlyInstalledApps(const bool track)
             m_refreshNewlyInstalledAppsTimer->callOnTimeout(this, &RootModel::refreshNewlyInstalledApps);
         }
         if (!m_refreshNewlyInstalledAppsTimer->isActive()) {
-            qCDebug(KICKER_DEBUG) << "Starting periodic newly installed apps check";
+            sonicDebug() << "Starting periodic newly installed apps check";
             m_refreshNewlyInstalledAppsTimer->start();
         }
 
@@ -651,7 +651,7 @@ void RootModel::trackNewlyInstalledApps(const bool track)
     } else {
         // Stop tracking newly (un)installed apps
         if (m_refreshNewlyInstalledAppsTimer) {
-            qCDebug(KICKER_DEBUG) << "Stopping periodic newly installed apps check";
+            sonicDebug() << "Stopping periodic newly installed apps check";
             m_refreshNewlyInstalledAppsTimer->stop();
         }
 
@@ -666,7 +666,7 @@ void RootModel::trackNewlyInstalledApps(const bool track)
 
 void RootModel::refreshNewlyInstalledApps()
 {
-    qCDebug(KICKER_DEBUG) << "Refreshing newly installed apps";
+    sonicDebug() << "Refreshing newly installed apps";
     Q_ASSERT(m_highlightNewlyInstalledApps);
 
     QStringList installedApps;
@@ -686,7 +686,7 @@ void RootModel::refreshNewlyInstalledApps()
             if (appEntry->isNewlyInstalled()) {
                 hasTrackedApp = true;
             } else if (appEntry->firstSeen().isValid()) {
-                qCDebug(KICKER_DEBUG) << appEntry->id() << "is no longer considered newly installed";
+                sonicDebug() << appEntry->id() << "is no longer considered newly installed";
                 appEntry->setFirstSeen(QDate());
                 applicationsGroup.deleteGroup(appEntry->id());
 
@@ -716,7 +716,7 @@ void RootModel::refreshNewlyInstalledApps()
             if (lastSeen.isValid() && lastSeen.daysTo(QDate::currentDate()) < s_rememberUninstalledDays) {
                 hasTrackedApp = true;
             } else {
-                qCDebug(KICKER_DEBUG) << appId << "is no longer being remembered after being uninstalled";
+                sonicDebug() << appId << "is no longer being remembered after being uninstalled";
                 applicationsGroup.deleteGroup(appId);
             }
         }
@@ -751,7 +751,7 @@ void RootModel::onResourceScoresChanged(const QString &activity,
             auto *appEntry = static_cast<AppEntry *>(entry);
 
             if (appEntry->id() == appId && appEntry->isNewlyInstalled()) {
-                qCDebug(KICKER_DEBUG) << appEntry->id() << "is no longer considered newly installed (resourceScore)";
+                sonicDebug() << appEntry->id() << "is no longer considered newly installed (resourceScore)";
                 appEntry->setFirstSeen(QDate());
                 auto stateConfig = Kicker::stateConfig();
                 KConfigGroup applicationsGroup = stateConfig->group(QStringLiteral("Application"));

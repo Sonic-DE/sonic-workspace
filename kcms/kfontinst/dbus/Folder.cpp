@@ -10,7 +10,6 @@
 #include "config-fontinst.h"
 #include <KShell>
 #include <QCoreApplication>
-#include <QDebug>
 #include <QDir>
 #include <QDomDocument>
 #include <QDomElement>
@@ -95,7 +94,7 @@ void Folder::loadDisabled()
 
     QFile f(m_disabledCfg.name);
 
-    // qDebug() << m_disabledCfg.name;
+    // sonicDebug() << m_disabledCfg.name;
     m_disabledCfg.dirty = false;
     if (f.open(QIODevice::ReadOnly)) {
         QDomDocument doc;
@@ -131,7 +130,7 @@ void Folder::loadDisabled()
                                         if (!file.path().isEmpty()) {
                                             files.append(file);
                                         } else {
-                                            // qDebug() << "Set dirty from load";
+                                            // sonicDebug() << "Set dirty from load";
                                             m_disabledCfg.dirty = true;
                                         }
                                     }
@@ -165,14 +164,14 @@ void Folder::saveDisabled()
 {
     if (m_disabledCfg.dirty) {
         if (!m_isSystem || Misc::root()) {
-            // qDebug() << m_disabledCfg.name;
+            // sonicDebug() << m_disabledCfg.name;
 
             QSaveFile file;
 
             file.setFileName(m_disabledCfg.name);
 
             if (!file.open(QIODevice::WriteOnly)) {
-                // qDebug() << "Exit - cant open save file";
+                // sonicDebug() << "Exit - cant open save file";
                 qApp->exit(0);
             }
 
@@ -189,7 +188,7 @@ void Folder::saveDisabled()
             str.flush();
 
             if (!file.commit()) {
-                // qDebug() << "Exit - cant finalize save file";
+                // sonicDebug() << "Exit - cant finalize save file";
                 qApp->exit(0);
             }
         }
@@ -286,7 +285,7 @@ void Folder::add(const Family &family)
 
 void Folder::configure(bool force)
 {
-    // qDebug() << "EMPTY MODIFIED " << m_modifiedDirs.isEmpty();
+    // sonicDebug() << "EMPTY MODIFIED " << m_modifiedDirs.isEmpty();
 
     if (force || !m_modifiedDirs.isEmpty()) {
         saveDisabled();
@@ -306,9 +305,9 @@ void Folder::configure(bool force)
 
         m_modifiedDirs.clear();
 
-        // qDebug() << "RUN FC";
+        // sonicDebug() << "RUN FC";
         Misc::doCmd(u"fc-cache"_s);
-        // qDebug() << "DONE";
+        // sonicDebug() << "DONE";
     }
 }
 

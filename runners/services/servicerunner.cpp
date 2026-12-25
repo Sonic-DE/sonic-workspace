@@ -34,8 +34,11 @@
 #include <KIO/DesktopExecParser>
 
 #include "bitap.h"
-#include "debug.h"
 #include "levenshtein.h"
+
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.runner.services")
 
 using namespace Qt::StringLiterals;
 
@@ -236,7 +239,7 @@ private:
     bool disqualify(const KService::Ptr &service)
     {
         auto ret = hasSeen(service);
-        qCDebug(RUNNER_SERVICES) << service->name() << "disqualified?" << ret;
+        sonicDebug() << service->name() << "disqualified?" << ret;
         seen(service);
         return ret;
     }
@@ -275,7 +278,7 @@ private:
         KIO::DesktopExecParser parser(*service, {});
         QStringList resultingArgs = parser.resultingArguments();
         if (const auto error = parser.errorMessage(); resultingArgs.isEmpty() && !error.isEmpty()) {
-            qCWarning(RUNNER_SERVICES) << "Failed to resolve executable from service. Error:" << error;
+            sonicWarning() << "Failed to resolve executable from service. Error:" << error;
             return {};
         }
 
@@ -328,12 +331,12 @@ private:
             WeightedScoreCard{.cards = makeScoreFromList(queryList, service->keywords()), .weight = 25.0},
         };
 
-        if (RUNNER_SERVICES().isDebugEnabled()) {
-            qCDebug(RUNNER_SERVICES) << "+++++++ Weighted Cards for" << name;
+        if (sonicLoggingComponent().isDebugEnabled()) {
+            sonicDebug() << "+++++++ Weighted Cards for" << name;
             for (const auto &weightedCard : weightedCards) {
-                qCDebug(RUNNER_SERVICES) << weightedCard;
+                sonicDebug() << weightedCard;
             }
-            qCDebug(RUNNER_SERVICES) << "-------";
+            sonicDebug() << "-------";
         }
 
         int scores = 1; // starts at 1 to avoid division by zero. Is the number of scores to average over.
@@ -380,7 +383,7 @@ private:
 
         finalScore = finalScore / scores; // Average the score for this card
 
-        qCDebug(RUNNER_SERVICES) << "Final score for" << name << "is" << finalScore;
+        sonicDebug() << "Final score for" << name << "is" << finalScore;
         if (finalScore > 0.0) {
             return Score{.value = finalScore, .categoryRelevance = KRunner::QueryMatch::CategoryRelevance::Moderate};
         }
@@ -406,7 +409,7 @@ private:
             setupMatch(service, match);
             match.setCategoryRelevance(score->categoryRelevance);
             match.setRelevance(score->value);
-            qCDebug(RUNNER_SERVICES) << match.text() << "is this relevant:" << match.relevance() << "category relevance" << match.categoryRelevance();
+            sonicDebug() << match.text() << "is this relevant:" << match.relevance() << "category relevance" << match.categoryRelevance();
 
             matches << match;
         }
@@ -423,7 +426,7 @@ private:
             if (disqualify(service) || !contains(categories, queryList)) {
                 continue;
             }
-            qCDebug(RUNNER_SERVICES) << service->name() << "is an exact match!" << service->storageId() << service->exec();
+            sonicDebug() << service->name() << "is an exact match!" << service->storageId() << service->exec();
 
             KRunner::QueryMatch match(m_runner);
             setupMatch(service, match);

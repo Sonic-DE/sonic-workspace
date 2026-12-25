@@ -6,6 +6,7 @@
 */
 
 #include "interactiveconsole.h"
+#include <Sonic/Logging/Log>
 
 #include <QAction>
 #include <QActionGroup>
@@ -126,7 +127,7 @@ InteractiveConsole::InteractiveConsole(ConsoleMode mode, QWidget *parent)
     auto tryLoadingKatePart = [=, this]() -> KTextEditor::Document * {
         const auto loadResult = KPluginFactory::instantiatePlugin<KTextEditor::Document>(KPluginMetaData(QStringLiteral("kf6/parts/katepart")), this);
         if (!loadResult) {
-            qWarning() << "Error loading katepart plugin:" << loadResult.errorString;
+            sonicWarning() << "Error loading katepart plugin:" << loadResult.errorString;
             return nullptr;
         }
 
@@ -510,7 +511,7 @@ void InteractiveConsole::reenableEditor(KJob *job)
 
 void InteractiveConsole::evaluateScript()
 {
-    // qDebug() << "evaluating" << m_editor->toPlainText();
+    // sonicDebug() << "evaluating" << m_editor->toPlainText();
     m_output->moveCursor(QTextCursor::End);
     QTextCursor cursor = m_output->textCursor();
     m_output->setTextCursor(cursor);

@@ -6,7 +6,7 @@
 
 #include "devicefiltercontrol.h"
 
-#include <devicenotifier_debug.h>
+#include <Sonic/Logging/Log>
 
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -27,7 +27,7 @@ DeviceFilterControl::DeviceFilterControl(QObject *parent)
     , m_deviceControl(DeviceControl::instance())
     , m_spaceUpdateMonitor(SpaceUpdateMonitor::instance())
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Begin initializing Device Filter Control";
+    sonicDebug() << "Begin initializing Device Filter Control";
     setSourceModel(m_deviceControl.get());
     setDynamicSortFilter(false);
 
@@ -37,14 +37,14 @@ DeviceFilterControl::DeviceFilterControl(QObject *parent)
     connect(this, &DeviceFilterControl::rowsAboutToBeRemoved, this, &DeviceFilterControl::onDeviceRemoved);
     connect(this, &DeviceFilterControl::modelReset, this, &DeviceFilterControl::onModelReset);
 
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control successfully initialized";
+    sonicDebug() << "Device Filter Control successfully initialized";
 }
 
 DeviceFilterControl::~DeviceFilterControl() = default;
 
 void DeviceFilterControl::unmountAllRemovables()
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: unmount all removables function invoked";
+    sonicDebug() << "Device Filter Control: unmount all removables function invoked";
     for (int position = 0; position < rowCount(); ++position) {
         auto index = DeviceFilterControl::index(position, 0);
         auto actionData = data(index, DeviceControl::Actions);
@@ -55,7 +55,7 @@ void DeviceFilterControl::unmountAllRemovables()
             }
         }
     }
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: unmount all removables function finished";
+    sonicDebug() << "Device Filter Control: unmount all removables function finished";
 }
 
 void DeviceFilterControl::dismissUsbDeviceAddedNotification()
@@ -104,10 +104,7 @@ DeviceFilterControl::DevicesType DeviceFilterControl::filterType() const
 
 void DeviceFilterControl::setFilterType(DevicesType type)
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: filter type: "
-                                     << (type == Removable         ? "Removable"
-                                             : type == Unremovable ? "Not removable"
-                                                                   : "All");
+    sonicDebug() << "Device Filter Control: filter type: " << (type == Removable ? "Removable" : type == Unremovable ? "Not removable" : "All");
     if (type != m_filterType) {
         m_filterType = type;
         m_modelReset = true;
@@ -122,7 +119,7 @@ bool DeviceFilterControl::filterAcceptsRow(int sourceRow, const QModelIndex &sou
     QModelIndex index = sourceModel()->index(sourceRow, 0, sourceParent);
 
     if (!index.isValid()) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: index is invalid";
+        sonicDebug() << "Device Filter Control: index is invalid";
         return false;
     }
 
@@ -187,7 +184,7 @@ void DeviceFilterControl::onDeviceAdded(const QModelIndex &parent, int first, in
         return;
     }
 
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: rowInserted signal arrived";
+    sonicDebug() << "Device Filter Control: rowInserted signal arrived";
 
     m_deviceCount = rowCount(parent);
 
@@ -206,65 +203,60 @@ void DeviceFilterControl::onDeviceRemoved(const QModelIndex &parent, int first, 
         return;
     }
 
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: rowRemoved signal arrived";
+    sonicDebug() << "Device Filter Control: rowRemoved signal arrived";
 
     m_deviceCount = rowCount() - 1;
 
     QModelIndex index = DeviceFilterControl::index(first, 0, parent);
 
     if (m_filterType != Unremovable) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: filter type is not Unremovable. updating unmountAll Action";
+        sonicDebug() << "Device Filter Control: filter type is not Unremovable. updating unmountAll Action";
 
         if (auto it = m_unmountableDevices.constFind(data(index, DeviceControl::Udi).toString()); it != m_unmountableDevices.constEnd()) {
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: remove device " << data(index, DeviceControl::Udi).toString()
-                                             << " from unmountable devices";
+            sonicDebug() << "Device Filter Control: remove device " << data(index, DeviceControl::Udi).toString() << " from unmountable devices";
             m_unmountableDevices.erase(it);
         } else {
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: device " << data(index, DeviceControl::Udi).toString()
-                                             << "device is not unmountable. Skipping";
+            sonicDebug() << "Device Filter Control: device " << data(index, DeviceControl::Udi).toString() << "device is not unmountable. Skipping";
         }
     }
 
     m_unmountableCount = m_unmountableDevices.count();
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: Unmountable count updated: " << m_unmountableCount.value();
+    sonicDebug() << "Device Filter Control: Unmountable count updated: " << m_unmountableCount.value();
 
     if (m_lastUdi.value() == data(index, DeviceControl::Udi).toString()) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: device " << data(index, DeviceControl::Udi).toString()
-                                         << "was last added device. Set new last device";
+        sonicDebug() << "Device Filter Control: device " << data(index, DeviceControl::Udi).toString() << "was last added device. Set new last device";
 
         if (!m_deviceOrder.isEmpty()) {
             m_lastDeviceAdded = false;
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: device " << m_lastUdi.value() << "become new last device";
+            sonicDebug() << "Device Filter Control: device " << m_lastUdi.value() << "become new last device";
             Solid::Device device = Solid::Device(m_deviceOrder.top());
             m_lastIcon = device.icon();
             m_lastDescription = device.description();
             m_lastUdi = m_deviceOrder.pop();
         } else {
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: no last devices found. Clear last device";
+            sonicDebug() << "Device Filter Control: no last devices found. Clear last device";
             m_lastDeviceAdded = false;
             m_lastIcon = QString();
             m_lastDescription = QString();
             m_lastUdi = QString();
         }
     } else {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: device " << data(index, DeviceControl::Udi).toString()
-                                         << "is not last. Begin removing from device order";
+        sonicDebug() << "Device Filter Control: device " << data(index, DeviceControl::Udi).toString() << "is not last. Begin removing from device order";
         for (int position = 0; position < m_deviceOrder.size(); ++position) {
             if (m_deviceOrder[position] == data(index, DeviceControl::Udi).toString()) {
                 m_deviceOrder.removeAt(position);
-                qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: device " << data(index, DeviceControl::Udi).toString() << "removed at position "
-                                                 << position;
+                sonicDebug() << "Device Filter Control: device " << data(index, DeviceControl::Udi).toString() << "removed at position " << position;
                 break;
             }
         }
     }
 
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: device " << data(index, DeviceControl::Udi).toString() << "successfully removed";
+    sonicDebug() << "Device Filter Control: device " << data(index, DeviceControl::Udi).toString() << "successfully removed";
 }
 
 void DeviceFilterControl::onModelReset()
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: modelResetSignal arrived. Begin resetting model";
+    sonicDebug() << "Device Filter Control: modelResetSignal arrived. Begin resetting model";
 
     m_deviceOrder.clear();
     m_unmountableDevices.clear();
@@ -282,25 +274,25 @@ void DeviceFilterControl::onModelReset()
 
     sort(0, Qt::AscendingOrder);
 
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: modelResetSignal arrived. Resetting model finished";
+    sonicDebug() << "Device Filter Control: modelResetSignal arrived. Resetting model finished";
 }
 
 void DeviceFilterControl::onDeviceActionUnmountableChanged(const QString &udi, bool status)
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: DeviceActionUnmountable arrived for device" << udi;
+    sonicDebug() << "Device Filter Control: DeviceActionUnmountable arrived for device" << udi;
     if (status) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: device " << udi << "added to unmountable devices";
+        sonicDebug() << "Device Filter Control: device " << udi << "added to unmountable devices";
         m_unmountableDevices.insert(udi);
     } else {
         if (auto it = m_unmountableDevices.constFind(udi); it != m_unmountableDevices.constEnd()) {
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: device " << udi << "removed from unmountable devices";
+            sonicDebug() << "Device Filter Control: device " << udi << "removed from unmountable devices";
             m_unmountableDevices.erase(it);
         }
     }
 
     m_unmountableCount = m_unmountableDevices.count();
 
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: Unmountable count updated: " << m_unmountableCount.value();
+    sonicDebug() << "Device Filter Control: Unmountable count updated: " << m_unmountableCount.value();
 }
 
 void DeviceFilterControl::handleDeviceAdded(const QModelIndex &index)
@@ -310,13 +302,13 @@ void DeviceFilterControl::handleDeviceAdded(const QModelIndex &index)
     }
 
     if (!m_lastUdi.value().isEmpty()) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: save last udi " << m_lastUdi.value();
+        sonicDebug() << "Device Filter Control: save last udi " << m_lastUdi.value();
         m_deviceOrder.push(m_lastUdi);
     } else {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: no last udi present. Skipping";
+        sonicDebug() << "Device Filter Control: no last udi present. Skipping";
     }
 
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: Set new last Device " << data(index, DeviceControl::Udi).toString();
+    sonicDebug() << "Device Filter Control: Set new last Device " << data(index, DeviceControl::Udi).toString();
 
     const bool isRemote = data(index, DeviceControl::IsRemote).toBool();
     // Don't pop up for remote devices, they can come and go randomly.
@@ -326,18 +318,16 @@ void DeviceFilterControl::handleDeviceAdded(const QModelIndex &index)
     m_lastUdi = data(index, DeviceControl::Udi).toString();
 
     if (m_filterType != Unremovable) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: filter type is not Unremovable. updating unmountAll Action";
+        sonicDebug() << "Device Filter Control: filter type is not Unremovable. updating unmountAll Action";
         auto actionData = data(index, DeviceControl::Actions);
         if (!actionData.isNull()) {
             auto actions = qvariant_cast<ActionsInfo *>(actionData);
             connect(actions, &ActionsInfo::unmountActionIsValidChanged, this, &DeviceFilterControl::onDeviceActionUnmountableChanged);
             if (actions->isUnmountable()) {
-                qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: add device " << data(index, DeviceControl::Udi).toString()
-                                                 << " to unmountable devices";
+                sonicDebug() << "Device Filter Control: add device " << data(index, DeviceControl::Udi).toString() << " to unmountable devices";
                 m_unmountableDevices.insert(data(index, DeviceControl::Udi).toString());
             } else {
-                qCDebug(APPLETS::DEVICENOTIFIER) << "Device Filter Control: device " << data(index, DeviceControl::Udi).toString()
-                                                 << "device is not unmountable. Skipping";
+                sonicDebug() << "Device Filter Control: device " << data(index, DeviceControl::Udi).toString() << "device is not unmountable. Skipping";
             }
         }
     }

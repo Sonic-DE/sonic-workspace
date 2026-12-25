@@ -7,13 +7,6 @@ set(ksecretprompter_SRCS
     promptcontext.cpp
 )
 
-ecm_qt_declare_logging_category(ksecretprompter_SRCS
-    IDENTIFIER "KSecretPrompterDaemon"
-    CATEGORY_NAME "ksecretprompter"
-    HEADER ksecretprompter_debug.h
-    DESCRIPTION "KDE secretService prompter"
-)
-
 add_executable(ksecretprompter)
 
 qt_add_dbus_adaptor(ksecretprompter_SRCS
@@ -36,6 +29,7 @@ target_link_libraries(ksecretprompter
     KF6::WindowSystem
     Qt6::Widgets
     Qt6::DBus
+    Sonic::Logging
 )
 
 

@@ -26,12 +26,16 @@
 #include <kconfig.h>
 #include <kconfiggroup.h>
 #include <kdbusservice.h>
-#include <ksmserver_debug.h>
 #include <kwindowsystem.h>
 
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QFile>
+
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.ksmserver")
 
 void IoErrorHandler(IceConn iceConn)
 {
@@ -100,6 +104,7 @@ void sanity_check(int argc, char *argv[])
 
 int main(int argc, char *argv[])
 {
+    Sonic::Logging::install();
     sanity_check(argc, argv);
 
     QCoreApplication::setAttribute(Qt::AA_DisableSessionManager);
@@ -154,7 +159,7 @@ int main(int argc, char *argv[])
      * does nothing on this platform, as here the default is reversed)
      */
     if (!only_local) {
-        qCWarning(KSMSERVER, "--nolocal is not supported on your platform. Sorry.");
+        sonicWarning().noquote() << QString::asprintf("--nolocal is not supported on your platform. Sorry.");
     }
     only_local = false;
 #endif

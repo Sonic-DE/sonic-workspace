@@ -13,6 +13,11 @@
 #include <QAction>
 #include <QGuiApplication>
 
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.sonicshell.remove-old-shortcuts")
+
 /**
  * In plasma5, every single contextual action was registered as a global shortcut, with
  * Often confusing and duplicated names. Now this capability has been dropped in Plasma6
@@ -22,6 +27,7 @@
  */
 int main(int argc, char **argv)
 {
+    Sonic::Logging::install();
     QGuiApplication app(argc, argv);
     const KSharedConfigPtr configPtr = KSharedConfig::openConfig(QString::fromLatin1("kglobalshortcutsrc"), KConfig::FullConfig);
     KConfigGroup plasmaGroup(configPtr, QStringLiteral("plasmashell"));
@@ -57,7 +63,7 @@ int main(int argc, char **argv)
 
     for (const QString &actionName : filteredActionNames) {
         QAction action;
-        qWarning() << actionName;
+        sonicWarning() << actionName;
         action.setObjectName(actionName);
         action.setProperty("componentName", QStringLiteral("plasmashell"));
         action.setProperty("componentDisplayName", QStringLiteral("Plasma"));

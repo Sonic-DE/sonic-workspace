@@ -71,21 +71,13 @@ target_link_libraries(taskmanager
 )
 
 target_link_libraries(taskmanager PRIVATE KF6::IconThemes)
-target_link_libraries(taskmanager PRIVATE X11::X11)
+target_link_libraries(taskmanager PRIVATE X11::X11 Sonic::Logging)
 
 set_target_properties(taskmanager PROPERTIES
                       VERSION ${PROJECT_VERSION}
                       SOVERSION 6
                       EXPORT_NAME LibTaskManager)
 
-
-ecm_qt_declare_logging_category(taskmanager
-    HEADER libtaskmanager_debug.h
-    IDENTIFIER TASKMANAGER_DEBUG
-    CATEGORY_NAME org.kde.plasma.libtaskmanager
-    DESCRIPTION "libtaskmanager debug"
-    EXPORT PLASMAWORKSPACE
-)
 
 install(TARGETS taskmanager EXPORT libtaskmanagerLibraryTargets ${KDE_INSTALL_TARGETS_DEFAULT_ARGS} )
 

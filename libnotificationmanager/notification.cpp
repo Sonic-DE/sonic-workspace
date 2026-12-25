@@ -25,8 +25,8 @@
 #include <KConfigGroup>
 #include <KService>
 
-#include "debug.h"
 #include "notifyrcpaths.h"
+#include <Sonic/Logging/Log>
 
 using namespace NotificationManager;
 using namespace Qt::StringLiterals;
@@ -147,8 +147,7 @@ QString Notification::Private::sanitize(const QString &text)
     out.writeEndDocument();
 
     if (r.hasError()) {
-        qCWarning(NOTIFICATIONMANAGER) << "Notification to send to backend contains invalid XML: " << r.errorString() << "line" << r.lineNumber() << "col"
-                                       << r.columnNumber();
+        sonicWarning() << "Notification to send to backend contains invalid XML: " << r.errorString() << "line" << r.lineNumber() << "col" << r.columnNumber();
     }
 
     // The Text.StyledText format handles only html3.2 stuff and &apos; is html4 stuff
@@ -174,7 +173,7 @@ QImage Notification::Private::decodeNotificationSpecImageHint(const QDBusArgumen
 
 #define SANITY_CHECK(condition)                                                                                                                                \
     if (!(condition)) {                                                                                                                                        \
-        qCWarning(NOTIFICATIONMANAGER) << "Image decoding sanity check failed on" << #condition;                                                               \
+        sonicWarning() << "Image decoding sanity check failed on" << #condition;                                                                               \
         return QImage();                                                                                                                                       \
     }
 
@@ -212,8 +211,7 @@ QImage Notification::Private::decodeNotificationSpecImageHint(const QDBusArgumen
         }
     }
     if (format == QImage::Format_Invalid) {
-        qCWarning(NOTIFICATIONMANAGER) << "Unsupported image format (hasAlpha:" << hasAlpha << "bitsPerSample:" << bitsPerSample << "channels:" << channels
-                                       << ")";
+        sonicWarning() << "Unsupported image format (hasAlpha:" << hasAlpha << "bitsPerSample:" << bitsPerSample << "channels:" << channels << ")";
         return {};
     }
 
@@ -222,7 +220,7 @@ QImage Notification::Private::decodeNotificationSpecImageHint(const QDBusArgumen
     end = ptr + pixels.length();
     for (int y = 0; y < height; ++y, ptr += rowStride) {
         if (ptr + channels * width > end) {
-            qCWarning(NOTIFICATIONMANAGER) << "Image data is incomplete. y:" << y << "height:" << height;
+            sonicWarning() << "Image data is incomplete. y:" << y << "height:" << height;
             break;
         }
         fcn((QRgb *)image.scanLine(y), ptr, width);
@@ -269,7 +267,7 @@ void Notification::Private::loadImagePath(const QString &path)
         imageUrl = QUrl(path);
 
         if (!imageUrl.isLocalFile()) {
-            qCDebug(NOTIFICATIONMANAGER) << "Refused to load image from" << path << "which isn't a valid local location.";
+            sonicDebug() << "Refused to load image from" << path << "which isn't a valid local location.";
             return;
         }
     }
@@ -524,8 +522,7 @@ void Notification::Private::processPortalProperties(const QVariantMap &props)
                     loadFromImageReader(reader);
                 }
             } else {
-                qCInfo(NOTIFICATIONMANAGER) << "Notification has 'icon' of unsupported" << iconArg.currentSignature()
-                                            << "signature, this is an application bug!";
+                sonicInfo() << "Notification has 'icon' of unsupported" << iconArg.currentSignature() << "signature, this is an application bug!";
             }
         }
     }
@@ -770,7 +767,7 @@ QString Notification::defaultActionLabel() const
 void Notification::setActions(const QStringList &actions)
 {
     if (actions.count() % 2 != 0) {
-        qCWarning(NOTIFICATIONMANAGER) << "List of actions must contain an even number of items, tried to set actions to" << actions;
+        sonicWarning() << "List of actions must contain an even number of items, tried to set actions to" << actions;
         return;
     }
 

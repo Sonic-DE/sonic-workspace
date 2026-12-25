@@ -33,20 +33,6 @@ set(plasmashell_dbusXML ${CMAKE_CURRENT_BINARY_DIR}/org.kde.PlasmaShell.xml)
 file(CONFIGURE OUTPUT ${plasmashell_dbusXML} CONTENT "${plasmashell_dbusContent}" @ONLY)
 qt_add_dbus_adaptor(scripting_SRC ${plasmashell_dbusXML} shellcorona.h ShellCorona plasmashelladaptor)
 
-ecm_qt_declare_logging_category(sonicshell HEADER debug.h
-                                               IDENTIFIER PLASMASHELL
-                                                CATEGORY_NAME org.sonicde.sonicshell
-                                               DEFAULT_SEVERITY Info
-                                                DESCRIPTION "Sonic Shell"
-                                               EXPORT PLASMAWORKSPACE)
-
-ecm_qt_declare_logging_category(sonicshell HEADER screenpool-debug.h
-                                               IDENTIFIER SCREENPOOL
-                                                CATEGORY_NAME org.sonicde.sonicshell.screenpool
-                                               DEFAULT_SEVERITY Info
-                                                DESCRIPTION "Sonic Shell screenpool"
-                                               EXPORT PLASMAWORKSPACE
-                                           )
 set (plasma_shell_SRCS
     alternativeshelper.cpp
     autohidescreenedge.cpp
@@ -61,8 +47,6 @@ set (plasma_shell_SRCS
     retiredrunners.cpp
     osd.cpp
     strutmanager.cpp
-    debug.cpp
-    screenpool-debug.cpp
     screenpool.cpp
     softwarerendernotifier.cpp
     themecomponentrepaircoordinator.cpp
@@ -134,6 +118,7 @@ target_link_libraries(sonicshell PRIVATE
  Qt::GuiPrivate # qpa/qplatformwindow_p.h
  Qt::Quick
  Qt::DBus
+ Sonic::Logging
 )
 target_link_libraries(sonicshell PRIVATE KF6::ConfigQml sonicshellmigration)
 

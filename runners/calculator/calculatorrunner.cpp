@@ -14,12 +14,15 @@
 
 #include <QApplication>
 #include <QClipboard>
-#include <QDebug>
 #include <QIcon>
 #include <QRegularExpression>
 
 #include <KLocalizedString>
 #include <krunner/querymatch.h>
+
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.runner.calculator")
 
 K_PLUGIN_CLASS_WITH_JSON(CalculatorRunner, "plasma-runner-calculator.json")
 
@@ -158,7 +161,7 @@ QString CalculatorRunner::calculate(const QString &term, bool *isApproximate, in
     try {
         result = m_engine->evaluate(term, isApproximate, base, customBase);
     } catch (std::exception &e) {
-        qDebug() << "qalculate error: " << e.what();
+        sonicDebug() << "qalculate error: " << e.what();
     }
 
     return result.replace(QLatin1Char('.'), QLocale().decimalPoint(), Qt::CaseInsensitive);

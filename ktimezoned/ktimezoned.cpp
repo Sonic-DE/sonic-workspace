@@ -10,7 +10,6 @@
 
 #include <QDBusConnection>
 #include <QDBusMessage>
-#include <QDebug>
 #include <QDir>
 #include <QFileInfo>
 #include <QTimeZone>
@@ -19,6 +18,12 @@
 #include <KConfigGroup>
 #include <KDirWatch>
 #include <KPluginFactory>
+
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.ktimezoned")
+SONIC_LOGGING_AUTO_INSTALL()
 
 using namespace Qt::StringLiterals;
 
@@ -95,7 +100,7 @@ void KTimeZoned::updateLocalZone()
     QString systemTimeZone = QString::fromLocal8Bit(QTimeZone::systemTimeZoneId());
 
     if (m_localZone != systemTimeZone) {
-        qDebug() << "System timezone has been changed, new timezone is" << systemTimeZone;
+        sonicDebug() << "System timezone has been changed, new timezone is" << systemTimeZone;
 
         KConfig config(QStringLiteral("ktimezonedrc"));
         KConfigGroup group(&config, u"TimeZones"_s);

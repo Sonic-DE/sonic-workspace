@@ -6,7 +6,7 @@
 
 #include "spaceinfo.h"
 
-#include "devicenotifier_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <Solid/Device>
 #include <Solid/DeviceInterface>
@@ -32,12 +32,12 @@ SpaceInfo::SpaceInfo(const std::shared_ptr<StorageInfo> &storageInfo, const std:
 
     updateSize();
 
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Space Info " << m_storageInfo->device().udi() << " : created";
+    sonicDebug() << "Space Info " << m_storageInfo->device().udi() << " : created";
 }
 
 SpaceInfo::~SpaceInfo()
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Space Info " << m_storageInfo->device().udi() << " : removed";
+    sonicDebug() << "Space Info " << m_storageInfo->device().udi() << " : removed";
 }
 
 std::optional<double> SpaceInfo::getFullSize() const
@@ -52,7 +52,7 @@ std::optional<double> SpaceInfo::getFreeSize() const
 
 void SpaceInfo::onStateChanged()
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Space Info " << m_storageInfo->device().udi() << " : device state changed! Force updating space";
+    sonicDebug() << "Space Info " << m_storageInfo->device().udi() << " : device state changed! Force updating space";
     updateSize();
 }
 
@@ -61,7 +61,7 @@ void SpaceInfo::updateSize()
     const Solid::Device &device = m_storageInfo->device();
     auto storageaccess = device.as<Solid::StorageAccess>();
     if (!storageaccess || !m_stateInfo->isMounted()) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Space Info " << device.udi() << " : failed to get storage access";
+        sonicDebug() << "Space Info " << device.udi() << " : failed to get storage access";
         m_freeSize = std::nullopt;
         m_fullSize = std::nullopt;
         Q_EMIT sizeChanged(device.udi());
@@ -87,7 +87,7 @@ void SpaceInfo::onSpaceUpdated(KJob *job)
         Solid::Device device = m_storageInfo->device();
         if (device.is<Solid::StorageVolume>()) {
             if (sizeJob->size() == 0) {
-                qCDebug(APPLETS::DEVICENOTIFIER) << "Space Info " << device.udi() << " : 2-stage device arrived : " << udi;
+                sonicDebug() << "Space Info " << device.udi() << " : 2-stage device arrived : " << udi;
                 auto iface = device.as<Solid::GenericInterface>();
                 if (iface) {
                     iface->setProperty("udi", device.udi());
@@ -100,10 +100,10 @@ void SpaceInfo::onSpaceUpdated(KJob *job)
         m_fullSize = sizeJob->size();
         m_freeSize = sizeJob->availableSize();
 
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Space Info " << udi << " : storage space update finished. "
-                                         << "Space: " << m_fullSize << "FreeSpace: " << m_freeSize;
+        sonicDebug() << "Space Info " << udi << " : storage space update finished. "
+                     << "Space: " << m_fullSize << "FreeSpace: " << m_freeSize;
     } else {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Space Info " << udi << " : Failed to get size";
+        sonicDebug() << "Space Info " << udi << " : Failed to get size";
         m_fullSize = std::nullopt;
         m_freeSize = std::nullopt;
     }
@@ -116,7 +116,7 @@ void SpaceInfo::onDeviceChanged(const QMap<QString, int> &props)
     if (iface && iface->isValid() && props.contains(QLatin1String("Size")) && iface->property(QStringLiteral("Size")).toInt() > 0) {
         const QString udi = qobject_cast<QObject *>(iface)->property("udi").toString();
         updateSize();
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Space Info " << udi << " : 2-stage device successfully initialized";
+        sonicDebug() << "Space Info " << udi << " : 2-stage device successfully initialized";
     }
 }
 

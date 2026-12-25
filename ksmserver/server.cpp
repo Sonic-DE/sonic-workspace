@@ -18,8 +18,8 @@
 #include "client.h"
 #include "global.h"
 #include "klocalizedstring.h"
-#include "ksmserver_debug.h"
 #include "ksmserverinterfaceadaptor.h"
+#include <Sonic/Logging/Log>
 
 #include <config-ksmserver.h>
 #include <config-workspace.h>
@@ -100,7 +100,7 @@ size_t fileNumberLimit()
         struct rlimit limit = {};
         if (getrlimit(RLIMIT_NOFILE, &limit) != 0) {
             const auto err = errno;
-            qCWarning(KSMSERVER) << "Failed to getrlimit:" << strerror(err);
+            sonicWarning() << "Failed to getrlimit:" << strerror(err);
             return std::numeric_limits<size_t>::max();
         }
         return limit.rlim_cur;
@@ -195,7 +195,7 @@ void KSMInteractDoneProc(SmsConn /* smsConn */, SmPointer managerData, Bool canc
 void KSMSaveYourselfRequestProc(SmsConn smsConn, SmPointer /* managerData */, int saveType, Bool shutdown, int interactStyle, Bool fast, Bool global)
 {
     if (shutdown) {
-        qCWarning(KSMSERVER) << "Shutdown via ICE was called but not supported";
+        sonicWarning() << "Shutdown via ICE was called but not supported";
     }
     if (!global) {
         SmsSaveYourself(smsConn, saveType, false, interactStyle, fast);
@@ -309,7 +309,7 @@ Status SetAuthentication(int count, IceListenObj *listenObjs, IceAuthDataEntry *
     FILE *fp;
 
     if (IceLockAuthFile(filename, 10, 2, 600) != IceAuthLockSuccess) {
-        qWarning() << "Could not lock ICEAuthority file";
+        sonicWarning() << "Could not lock ICEAuthority file";
         return 0;
     }
     auto cleanup = qScopeGuard([filename]() {
@@ -317,7 +317,7 @@ Status SetAuthentication(int count, IceListenObj *listenObjs, IceAuthDataEntry *
     });
 
     if ((fp = fopen(filename, "ab")) == NULL) {
-        qWarning() << "Could not open ICEAuthority file";
+        sonicWarning() << "Could not open ICEAuthority file";
         return 0;
     }
 
@@ -349,7 +349,7 @@ Status SetAuthentication(int count, IceListenObj *listenObjs, IceAuthDataEntry *
             }
             file_entry->auth_data_length = MAGIC_COOKIE_LEN;
             if (IceWriteAuthFileEntry(fp, file_entry) == 0) {
-                qWarning("Failed to write ice auth file entry");
+                sonicWarning().noquote() << QString::asprintf("Failed to write ice auth file entry");
             }
             IceFreeAuthFileEntry(file_entry);
         }
@@ -375,7 +375,7 @@ Status SetAuthentication(int count, IceListenObj *listenObjs, IceAuthDataEntry *
             }
             file_entry->auth_data_length = MAGIC_COOKIE_LEN;
             if (IceWriteAuthFileEntry(fp, file_entry) == 0) {
-                qWarning("Failed to write xsmp ice auth file entry");
+                sonicWarning().noquote() << QString::asprintf("Failed to write xsmp ice auth file entry");
             }
             IceFreeAuthFileEntry(file_entry);
         }
@@ -384,7 +384,7 @@ Status SetAuthentication(int count, IceListenObj *listenObjs, IceAuthDataEntry *
     }
 
     if (fclose(fp) != 0) {
-        qWarning() << "Could not close ICEAuthority file";
+        sonicWarning() << "Could not close ICEAuthority file";
         return 0;
     }
 
@@ -407,7 +407,7 @@ void FreeAuthenticationData(int count, IceAuthDataEntry *authDataEntries)
 
 static int Xio_ErrorHandler(Display *)
 {
-    qCWarning(KSMSERVER, "ksmserver: Fatal IO error: client killed");
+    sonicWarning().noquote() << QString::asprintf("ksmserver: Fatal IO error: client killed");
 
     // Don't do anything that might require the X connection
     if (the_server) {
@@ -456,7 +456,7 @@ static Status KSMNewClientProc(SmsConn conn, SmPointer manager_data, unsigned lo
     void *client = ((KSMServer *)manager_data)->newClient(conn);
     if (!client) {
         const char *errstr = "Connection rejected: ksmserver is shutting down";
-        qCWarning(KSMSERVER, "%s", errstr);
+        sonicWarning().noquote() << QString::asprintf("%s", errstr);
 
         if ((*failure_reason_ret = (char *)malloc(strlen(errstr) + 1)) != nullptr) {
             strcpy(*failure_reason_ret, errstr);
@@ -508,7 +508,7 @@ KSMServer::KSMServer(InitFlags flags)
     }
 
     if (::socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, sockets) != 0) {
-        qFatal("Could not create socket pair, error %d (%s)", errno, strerror(errno));
+        sonicFatal().noquote() << QString::asprintf("Could not create socket pair, error %d (%s)", errno, strerror(errno));
     }
     wake_up_socket = sockets[0];
     auto notifier = new QSocketNotifier(sockets[1], QSocketNotifier::Read, this);
@@ -517,7 +517,7 @@ KSMServer::KSMServer(InitFlags flags)
     const QString runtimeDirectory = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
     iceAuthFile.setFileTemplate(runtimeDirectory + QStringLiteral("/iceauth_XXXXXX"));
     if (!iceAuthFile.open())
-        qFatal("Failed to create ICEauthority file");
+        sonicFatal().noquote() << QString::asprintf("Failed to create ICEauthority file");
     setenv("ICEAUTHORITY", qPrintable(iceAuthFile.fileName()), true);
 
     new KSMServerInterfaceAdaptor(this);
@@ -539,12 +539,12 @@ KSMServer::KSMServer(InitFlags flags)
 
     char errormsg[256];
     if (!SmsInitialize((char *)KSMVendorString, (char *)KSMReleaseString, KSMNewClientProc, (SmPointer)this, nullptr, 256, errormsg)) {
-        qCWarning(KSMSERVER, "KSMServer: could not register XSM protocol");
+        sonicWarning().noquote() << QString::asprintf("KSMServer: could not register XSM protocol");
     }
 
     if (!IceListenForConnections(&numTransports, &listenObjs, 256, errormsg)) {
-        qCWarning(KSMSERVER, "KSMServer: Error listening for connections: %s", errormsg);
-        qCWarning(KSMSERVER, "KSMServer: Aborting.");
+        sonicWarning().noquote() << QString::asprintf("KSMServer: Error listening for connections: %s", errormsg);
+        sonicWarning().noquote() << QString::asprintf("KSMServer: Aborting.");
         exit(1);
     }
 
@@ -552,7 +552,7 @@ KSMServer::KSMServer(InitFlags flags)
         // publish available transports.
         QByteArray fName =
             QFile::encodeName(QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + QDir::separator() + QStringLiteral("KSMserver"));
-        qCDebug(KSMSERVER) << fName;
+        sonicDebug() << fName;
         QString display = QString::fromLocal8Bit(::getenv("DISPLAY"));
         // strip the screen number from the display
         display.remove(QRegularExpression(QStringLiteral("\\.[0-9]+$")));
@@ -567,8 +567,8 @@ KSMServer::KSMServer(InitFlags flags)
         fName += '_' + display.toLocal8Bit();
         FILE *f = ::fopen(fName.data(), "w+");
         if (!f) {
-            qCWarning(KSMSERVER, "KSMServer: cannot open %s: %s", fName.data(), strerror(errno));
-            qCWarning(KSMSERVER, "KSMServer: Aborting.");
+            sonicWarning().noquote() << QString::asprintf("KSMServer: cannot open %s: %s", fName.data(), strerror(errno));
+            sonicWarning().noquote() << QString::asprintf("KSMServer: Aborting.");
             exit(1);
         }
         char *session_manager = IceComposeNetworkIdList(numTransports, listenObjs);
@@ -589,7 +589,7 @@ KSMServer::KSMServer(InitFlags flags)
     }
 
     if (!SetAuthentication(numTransports, listenObjs, &authDataEntries)) {
-        qFatal("KSMSERVER: authentication setup failed.");
+        sonicFatal().noquote() << QString::asprintf("KSMSERVER: authentication setup failed.");
     }
 
     IceAddConnectionWatch(KSMWatchProc, (IcePointer)this);
@@ -747,10 +747,10 @@ void KSMServer::newConnection(int /*socket*/)
     // This should be sufficient to hold all open file descriptors that are not connection watches. The rest we will
     // freely use to watch ICE connections.
     static const size_t backupFileCount = 128;
-    qCDebug(KSMSERVER) << "KSMConnection::count" << KSMConnection::count;
+    sonicDebug() << "KSMConnection::count" << KSMConnection::count;
     if (KSMConnection::count > (fileNumberLimit() - backupFileCount)) {
         // https://bugs.kde.org/show_bug.cgi?id=475506
-        qCWarning(KSMSERVER) << "Too many open connections. Refusing to track any more to prevent exhaustion of open file limits.";
+        sonicWarning() << "Too many open connections. Refusing to track any more to prevent exhaustion of open file limits.";
         QHash<QString, size_t> consumers;
         for (const auto &client : clients) {
             QString program = client->program();
@@ -799,9 +799,9 @@ void KSMServer::newConnection(int /*socket*/)
 
     if (cstatus != IceConnectAccepted) {
         if (cstatus == IceConnectIOError) {
-            qCDebug(KSMSERVER) << "IO error opening ICE Connection!";
+            sonicDebug() << "IO error opening ICE Connection!";
         } else {
-            qCDebug(KSMSERVER) << "ICE Connection rejected!";
+            sonicDebug() << "ICE Connection rejected!";
         }
         std::ignore = IceCloseConnection(iceConn);
         return;
@@ -935,7 +935,7 @@ void KSMServer::setRestoreSession(const QString &sessionName)
     if (state != Idle) {
         return;
     }
-    qCDebug(KSMSERVER) << "KSMServer::restoreSession " << sessionName;
+    sonicDebug() << "KSMServer::restoreSession " << sessionName;
     KSharedConfig::Ptr config = KSharedConfig::openConfig();
 
     sessionGroup = SESSION_PREFIX + sessionName;
@@ -974,7 +974,7 @@ void KSMServer::restoreSession()
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, reply](QDBusPendingCallWatcher *watcher) {
         watcher->deleteLater();
         if (reply.isError()) {
-            qWarning() << "Failed to notify kwin of current session " << reply.error().message();
+            sonicWarning() << "Failed to notify kwin of current session " << reply.error().message();
         }
         restoreLegacySession(KSharedConfig::openConfig().data());
         tryRestore();
@@ -1034,8 +1034,8 @@ void KSMServer::tryRestore()
     }
 
     for (const auto &entry : dontStartEntries) {
-        qCWarning(KSMSERVER) << "Too many application starts issued for" << entry.appName << ". Not starting any more."
-                             << "Something may be broken with the application's session management.";
+        sonicWarning() << "Too many application starts issued for" << entry.appName << ". Not starting any more."
+                       << "Something may be broken with the application's session management.";
         KNotification::event(KNotification::Error,
                              xi18nc("@label notification; %1 is an executable name",
                                     "Unable to restore <application>%1</application> because it is broken and has exhausted the system's session restoration "

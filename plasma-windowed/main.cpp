@@ -20,10 +20,15 @@
 #include "plasmawindowedcorona.h"
 #include "plasmawindowedview.h"
 
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.plasmawindowed")
+
 static const char version[] = "1.0";
 
 int main(int argc, char **argv)
 {
+    Sonic::Logging::install();
 #if QT_CONFIG(qml_debug)
     if (qEnvironmentVariableIsSet("PLASMA_ENABLE_QML_DEBUG")) {
         QQmlDebuggingEnabler::enableDebugging(true);

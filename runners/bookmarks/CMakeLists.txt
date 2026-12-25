@@ -5,15 +5,6 @@ add_definitions(-DTRANSLATION_DOMAIN=\"plasma_runner_bookmarksrunner\")
 add_library(krunner_bookmarks_common STATIC)
 set_property(TARGET krunner_bookmarks_common PROPERTY POSITION_INDEPENDENT_CODE ON)
 
-ecm_qt_declare_logging_category(krunner_bookmarks_common
-    HEADER bookmarks_debug.h
-    IDENTIFIER RUNNER_BOOKMARKS
-    CATEGORY_NAME org.kde.plasma.runner.bookmarks
-    DEFAULT_SEVERITY Warning
-    DESCRIPTION "krunner bookmarks"
-    EXPORT PLASMAWORKSPACE
-)
-
 target_sources(krunner_bookmarks_common PRIVATE
     bookmarkmatch.cpp bookmarkmatch.h
     faviconfromblob.cpp faviconfromblob.h
@@ -25,6 +16,7 @@ target_sources(krunner_bookmarks_common PRIVATE
     browsers/konqueror.cpp browsers/konqueror.h
     browsers/opera.cpp browsers/opera.h
     browsers/falkon.cpp browsers/falkon.h
+    sonic_logging_component.cpp
 )
 target_link_libraries(krunner_bookmarks_common
     Qt::Sql
@@ -33,6 +25,7 @@ target_link_libraries(krunner_bookmarks_common
     KF6::I18n
     KF6::Runner
     KF6::Bookmarks
+    Sonic::Logging
 )
 
 kcoreaddons_add_plugin(krunner_bookmarksrunner SOURCES bookmarksrunner.cpp bookmarksrunner.h INSTALL_NAMESPACE "kf6/krunner")

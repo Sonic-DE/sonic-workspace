@@ -6,16 +6,15 @@
 */
 
 #include "chrome.h"
-#include "bookmarks_debug.h"
 #include "browsers/findprofile.h"
 #include "faviconfromblob.h"
+#include <Sonic/Logging/Log>
 
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QJsonValue>
 #include <memory>
-#include <qloggingcategory.h>
 
 class ProfileBookmarks
 {
@@ -63,7 +62,7 @@ Chrome::Chrome(std::unique_ptr<FindProfile> findProfile)
     , m_dirty(false)
 {
     if (!m_findProfile) {
-        qCWarning(RUNNER_BOOKMARKS, "Chrome runner: findProfile is null!");
+        sonicWarning().noquote() << QString::asprintf("Chrome runner: findProfile is null!");
         return;
     }
 

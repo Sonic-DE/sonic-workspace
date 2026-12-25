@@ -5,6 +5,7 @@
 */
 
 #include "request.h"
+#include <Sonic/Logging/Log>
 
 #include <QDBusConnection>
 #include <QDBusError>
@@ -20,8 +21,8 @@ Request::Request(const QDBusObjectPath &handle, QObject *parent)
 {
     auto sessionBus = QDBusConnection::sessionBus();
     if (!sessionBus.registerVirtualObject(handle.path(), this, QDBusConnection::VirtualObjectRegisterOption::SubPath)) {
-        qWarning() << sessionBus.lastError().message();
-        qWarning() << "Failed to register request object for" << handle.path();
+        sonicWarning() << sessionBus.lastError().message();
+        sonicWarning() << "Failed to register request object for" << handle.path();
         deleteLater();
     }
 }
@@ -32,7 +33,7 @@ Request::~Request()
 
 void Request::sendCancel()
 {
-    qWarning() << "Sending Cancel for" << m_handle.path();
+    sonicWarning() << "Sending Cancel for" << m_handle.path();
     QDBusMessage message = QDBusMessage::createSignal(m_handle.path(), u"org.kde.secretprompter.request"_s, u"Dismiss"_s);
     QDBusConnection::sessionBus().send(message);
     QDBusConnection::sessionBus().unregisterObject(m_handle.path());
@@ -45,9 +46,9 @@ bool Request::handleMessage(const QDBusMessage &message, const QDBusConnection &
         return false;
     }
 
-    qWarning() << message.interface();
-    qWarning() << message.member();
-    qWarning() << message.path();
+    sonicWarning() << message.interface();
+    sonicWarning() << message.member();
+    sonicWarning() << message.path();
 
     if (message.interface() != QLatin1String("org.kde.secretprompter.request")) {
         return false;
@@ -55,17 +56,17 @@ bool Request::handleMessage(const QDBusMessage &message, const QDBusConnection &
 
     if (message.member() == QLatin1String("Accepted")) {
         Q_ASSERT(message.arguments().length() == 1);
-        qWarning() << "Result type:" << message;
+        sonicWarning() << "Result type:" << message;
 
         auto dbusFd = message.arguments()[0].value<QDBusUnixFileDescriptor>();
 
         QFile readFile;
         if (!readFile.open(dbusFd.fileDescriptor(), QIODevice::ReadOnly)) {
-            qWarning() << "Failed to open read pipe fd as QFile for prompt result:" << readFile.errorString();
+            sonicWarning() << "Failed to open read pipe fd as QFile for prompt result:" << readFile.errorString();
             return false;
         }
 
-        qDebug() << "Received secret:" << readFile.readAll();
+        sonicDebug() << "Received secret:" << readFile.readAll();
 
         connection.send(message.createReply(0));
     } else if (message.member() == QLatin1String("Rejected")) {

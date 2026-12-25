@@ -18,4 +18,5 @@ target_link_libraries(statusnotifiertest
     KF6::I18n
     KF6::ConfigCore
     Qt::DBus
+    Sonic::Logging
 )

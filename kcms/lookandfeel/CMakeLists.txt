@@ -19,6 +19,7 @@ target_link_libraries(kcm_lookandfeel PRIVATE
     KF6::KCMUtilsQuick
     KF6::NewStuffCore
     PW::KLookAndFeel
+    Sonic::Logging
 )
 
 kcmutils_generate_module_data(kcm_lookandfeel

@@ -11,6 +11,10 @@
 
 #include "statusnotifiertest.h"
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.applet.systemtray.tests.statusnotifier")
+
 using namespace Qt::StringLiterals;
 
 int main(int argc, char **argv)

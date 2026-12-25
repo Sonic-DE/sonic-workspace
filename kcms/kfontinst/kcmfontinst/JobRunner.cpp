@@ -19,7 +19,6 @@
 #include <QCheckBox>
 #include <QCloseEvent>
 #include <QDBusServiceWatcher>
-#include <QDebug>
 #include <QDialogButtonBox>
 #include <QGridLayout>
 #include <QLabel>
@@ -34,6 +33,8 @@
 #include <QUrlQuery>
 #include <QVBoxLayout>
 #include <algorithm>
+
+#include <Sonic/Logging/Log>
 
 #include <private/qtx11extras_p.h>
 
@@ -75,7 +76,7 @@ void CJobRunner::startDbusService()
 {
     if (!QDBusConnection::sessionBus().interface()->isServiceRegistered(QLatin1String(OrgKdeFontinstInterface::staticInterfaceName()))) {
         const QString fontinst = QStringLiteral(KFONTINST_LIB_EXEC_DIR "/fontinst");
-        qDebug() << "Service " << OrgKdeFontinstInterface::staticInterfaceName() << " not registered, starting" << fontinst;
+        sonicDebug() << "Service " << OrgKdeFontinstInterface::staticInterfaceName() << " not registered, starting" << fontinst;
         QProcess::startDetached(fontinst, QStringList());
     }
 }

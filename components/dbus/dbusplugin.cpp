@@ -9,6 +9,10 @@
 
 #include "dbustype.h"
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.dbus")
+
 void qml_register_types_org_kde_plasma_workspace_dbus();
 
 class DBusPlugin : public QQmlEngineExtensionPlugin

@@ -6,7 +6,7 @@
 
 #include "devicecontrol.h"
 
-#include "devicenotifier_debug.h"
+#include <Sonic/Logging/Log>
 
 // solid specific includes
 #include <Solid/Device>
@@ -40,7 +40,7 @@ DeviceControl::DeviceControl(QObject *parent)
     : QAbstractListModel(parent)
 
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: Begin initializing";
+    sonicDebug() << "Device Controller: Begin initializing";
 
     auto devices = Solid::Device::listFromQuery(StorageInfo::predicate());
     for (const auto &device : devices) {
@@ -50,7 +50,7 @@ DeviceControl::DeviceControl(QObject *parent)
     connect(Solid::DeviceNotifier::instance(), &Solid::DeviceNotifier::deviceAdded, this, &DeviceControl::onDeviceAdded);
     connect(Solid::DeviceNotifier::instance(), &Solid::DeviceNotifier::deviceRemoved, this, &DeviceControl::onDeviceRemoved);
 
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: Initialized";
+    sonicDebug() << "Device Controller: Initialized";
 }
 
 DeviceControl::~DeviceControl() = default;
@@ -63,7 +63,7 @@ int DeviceControl::rowCount(const QModelIndex &parent) const
 QVariant DeviceControl::data(const QModelIndex &index, int role) const
 {
     if (!index.isValid()) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: Model : Index is not valid. Role : " << role;
+        sonicDebug() << "Device Controller: Model : Index is not valid. Role : " << role;
         return {};
     }
 
@@ -170,7 +170,7 @@ void DeviceControl::onDeviceAdded(const QString &udi)
     auto actionsInfo = std::make_shared<ActionsInfo>(storageInfo, stateInfo);
 
     if (!storageInfo->isEncrypted() && actionsInfo->isEmpty()) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: device : " << udi << " is not in our interest. Skipping";
+        sonicDebug() << "Device Controller: device : " << udi << " is not in our interest. Skipping";
         actionsInfo->deleteLater();
         return;
     }
@@ -179,13 +179,13 @@ void DeviceControl::onDeviceAdded(const QString &udi)
         deviceDelayRemove(it->udi, it->parentUdi); // A device is removed and added back immediately, can happen during formatting
     }
 
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: New device added : " << udi;
+    sonicDebug() << "Device Controller: New device added : " << udi;
 
     int position = m_devices.size();
 
     beginInsertRows(QModelIndex(), position, position);
 
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: Add device: " << udi << " to the model at position : " << position;
+    sonicDebug() << "Device Controller: Add device: " << udi << " to the model at position : " << position;
 
     auto messageInfo = std::make_shared<MessageInfo>(storageInfo, stateInfo);
     auto spaceInfo = std::make_shared<SpaceInfo>(storageInfo, stateInfo);
@@ -211,29 +211,28 @@ void DeviceControl::onDeviceAdded(const QString &udi)
     // be delay removed to show last message from deviceerrormonitor. Other devices don't have such message
     // so don't need to delay remove them.
     if (deviceInfo.storageInfo->hasRemovableParent()) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: Save parent device: " << deviceInfo.storageInfo->device().parent().udi()
-                                         << "for device: " << udi;
+        sonicDebug() << "Device Controller: Save parent device: " << deviceInfo.storageInfo->device().parent().udi() << "for device: " << udi;
         if (auto it = m_parentDevices.find(udi); it != m_parentDevices.end()) {
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: Parent already present: append to parent`s list";
+            sonicDebug() << "Device Controller: Parent already present: append to parent`s list";
             it->append(deviceInfo.storageInfo);
         } else {
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: Creating a new parent list";
+            sonicDebug() << "Device Controller: Creating a new parent list";
             m_parentDevices.insert(deviceInfo.storageInfo->device().parent().udi(), {deviceInfo.storageInfo});
         }
     }
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: device: " << udi << " successfully added to the model";
+    sonicDebug() << "Device Controller: device: " << udi << " successfully added to the model";
 }
 
 void DeviceControl::onDeviceRemoved(const QString &udi)
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: Removed device signal arrived : " << udi;
+    sonicDebug() << "Device Controller: Removed device signal arrived : " << udi;
 
     // No need to keep device anymore because it was physically removed.
     if (auto it = m_parentDevices.constFind(udi); it != m_parentDevices.cend()) {
         int size = it->size();
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: Parent was removed for : " << udi;
+        sonicDebug() << "Device Controller: Parent was removed for : " << udi;
         for (int device = 0; device < size; ++device) {
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: Remove child : " << it->at(device)->device().udi();
+            sonicDebug() << "Device Controller: Remove child : " << it->at(device)->device().udi();
             deviceDelayRemove(it->at(device)->device().udi(), udi);
         }
         return;
@@ -247,7 +246,7 @@ void DeviceControl::onDeviceRemoved(const QString &udi)
 
     for (int position = 0; position < m_devices.size(); ++position) {
         if (m_devices[position].storageInfo->device().udi() == udi) {
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: Begin remove device: " << udi << " from the model at position : " << position;
+            sonicDebug() << "Device Controller: Begin remove device: " << udi << " from the model at position : " << position;
 
             // remove space monitoring because device not mounted
             m_devices[position].spaceInfo.reset();
@@ -271,7 +270,7 @@ void DeviceControl::onDeviceRemoved(const QString &udi)
                         // removed in case there was a message, such as "you can now safely remove this"
                         connect(timer.get(), &QTimer::timeout, this, [this, udi] {
                             const RemoveTimerData &data = m_removeTimers[udi];
-                            qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: Timer activated for " << udi;
+                            sonicDebug() << "Device Controller: Timer activated for " << udi;
                             Q_ASSERT(udi == data.udi);
                             deviceDelayRemove(udi, data.parentUdi);
                         });
@@ -289,20 +288,20 @@ void DeviceControl::onDeviceRemoved(const QString &udi)
 
 void DeviceControl::deviceDelayRemove(const QString &udi, const QString &parentUdi)
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: device " << udi << " : start delay remove";
+    sonicDebug() << "Device Controller: device " << udi << " : start delay remove";
 
     std::optional<int> position = std::nullopt;
 
     for (int findPosition = 0; findPosition < m_devices.size(); ++findPosition) {
         if (m_devices[findPosition].storageInfo->device().udi() == udi) {
             position = findPosition;
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: device is at position : " << position;
+            sonicDebug() << "Device Controller: device is at position : " << position;
             break;
         }
     }
 
     if (!position.has_value()) {
-        qCWarning(APPLETS::DEVICENOTIFIER) << "Device Controller: device is not found";
+        sonicWarning() << "Device Controller: device is not found";
         return;
     }
 
@@ -311,10 +310,10 @@ void DeviceControl::deviceDelayRemove(const QString &udi, const QString &parentU
         if (it != m_parentDevices.end()) { // PLASMA-WORKSPACE-146Y: If a parent device is not of StorageDrive type
             for (int childPosition = 0; childPosition < it->size(); ++childPosition) {
                 if (udi == it->at(childPosition)->device().udi()) {
-                    qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: device " << udi << " : found parent device. Removing";
+                    sonicDebug() << "Device Controller: device " << udi << " : found parent device. Removing";
                     it->removeAt(childPosition);
                     if (it->isEmpty()) {
-                        qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: parent don't have any child devices. Erase parent";
+                        sonicDebug() << "Device Controller: parent don't have any child devices. Erase parent";
                         m_parentDevices.erase(it);
                     }
                     break;
@@ -324,18 +323,17 @@ void DeviceControl::deviceDelayRemove(const QString &udi, const QString &parentU
     }
 
     beginRemoveRows(QModelIndex(), position.value(), position.value());
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: device: " << m_devices[position.value()].storageInfo->device().udi()
-                                     << " successfully removed from the model";
+    sonicDebug() << "Device Controller: device: " << m_devices[position.value()].storageInfo->device().udi() << " successfully removed from the model";
     m_devices.removeAt(position.value());
     m_devicesUdi.remove(udi);
     endRemoveRows();
 
     if (auto it = m_removeTimers.find(udi); it != m_removeTimers.end()) {
         if (it->timer->isActive()) {
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: device " << udi << " Timer was active: stop";
+            sonicDebug() << "Device Controller: device " << udi << " Timer was active: stop";
             it->timer->stop();
         }
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: device " << udi << " Remove timer";
+        sonicDebug() << "Device Controller: device " << udi << " Remove timer";
         m_removeTimers.erase(it); // PLASMA-WORKSPACE-15SV: This must be removed at the end to ensure udi and parentUdi are not dangling
     }
 }
@@ -344,7 +342,7 @@ void DeviceControl::onDeviceSizeChanged(const QString &udi)
 {
     for (int position = 0; position < m_devices.size(); ++position) {
         if (m_devices[position].storageInfo && m_devices[position].storageInfo->device().udi() == udi) {
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: Size for device : " << udi << " changed";
+            sonicDebug() << "Device Controller: Size for device : " << udi << " changed";
             QModelIndex index = DeviceControl::index(position);
             Q_EMIT dataChanged(index, index, {Size, SizeText, FreeSpace, FreeSpaceText});
             return;
@@ -354,7 +352,7 @@ void DeviceControl::onDeviceSizeChanged(const QString &udi)
 
 void DeviceControl::onDeviceStatusChanged(const QString &udi)
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: Status for device : " << udi << " changed";
+    sonicDebug() << "Device Controller: Status for device : " << udi << " changed";
     for (int position = 0; position < m_devices.size(); ++position) {
         if (m_devices[position].storageInfo && m_devices[position].storageInfo->device().udi() == udi) {
             QModelIndex index = DeviceControl::index(position);
@@ -366,7 +364,7 @@ void DeviceControl::onDeviceStatusChanged(const QString &udi)
 
 void DeviceControl::onDeviceMessageChanged(const QString &udi)
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: Error for device : " << udi << " changed";
+    sonicDebug() << "Device Controller: Error for device : " << udi << " changed";
     for (int position = 0; position < m_devices.size(); ++position) {
         if (m_devices[position].storageInfo && m_devices[position].storageInfo->device().udi() == udi) {
             QModelIndex index = DeviceControl::index(position);
@@ -374,7 +372,7 @@ void DeviceControl::onDeviceMessageChanged(const QString &udi)
             return;
         }
     }
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Device Controller: Error for device : " << udi << " Fail to update. Device not exists";
+    sonicDebug() << "Device Controller: Error for device : " << udi << " Fail to update. Device not exists";
 }
 
 #include "moc_devicecontrol.cpp"

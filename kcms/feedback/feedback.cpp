@@ -6,7 +6,6 @@
 */
 
 #include "feedback.h"
-#include "kcm_feedback_debug.h"
 
 #include <qqml.h>
 
@@ -24,6 +23,12 @@
 
 #include "feedbackdata.h"
 #include "feedbacksettings.h"
+
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.kcm.feedback")
+SONIC_LOGGING_AUTO_INSTALL()
 
 using namespace Qt::StringLiterals;
 
@@ -76,7 +81,7 @@ void Feedback::programFinished(int exitCode)
     const QString program = p->program();
 
     if (exitCode) {
-        qCWarning(KCM_FEEDBACK_DEBUG) << "Could not check" << program;
+        sonicWarning() << "Could not check" << program;
         return;
     }
 
@@ -91,7 +96,7 @@ void Feedback::programFinished(int exitCode)
         bool ok = false;
         const int modeValue = modeEnum.keyToValue(qPrintable(mode), &ok);
         if (!ok) {
-            qCWarning(KCM_FEEDBACK_DEBUG) << "error:" << mode << "is not a valid mode";
+            sonicWarning() << "error:" << mode << "is not a valid mode";
             continue;
         }
 

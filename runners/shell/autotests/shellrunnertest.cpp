@@ -12,6 +12,10 @@
 #include <KRunner/AbstractRunnerTest>
 #include <KShell>
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.runner.shell.tests")
+
 #include <clocale>
 
 using namespace Qt::StringLiterals;
@@ -114,7 +118,7 @@ QFileInfo ShellRunnerTest::createExecutableFile(const QString &fileName)
     QDir(tmpPath).mkpath(u"."_s);
     QFile testFile(tmpPath + QDir::separator() + fileName);
     if (!testFile.open(QIODevice::WriteOnly)) {
-        qWarning() << "Failed to open testFile:" << testFile.errorString();
+        sonicWarning() << "Failed to open testFile:" << testFile.errorString();
     }
     testFile.setPermissions(QFile::ExeOwner);
     return QFileInfo(testFile);

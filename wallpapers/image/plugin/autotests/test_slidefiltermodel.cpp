@@ -12,7 +12,11 @@
 #include "../slidemodel.h"
 #include "commontestdata.h"
 
+#include <Sonic/Logging/Log>
+
 #include <array>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.wallpaper.image.tests.slidefiltermodel")
 
 class SlideFilterModelTest : public QObject
 {
@@ -170,7 +174,7 @@ void SlideFilterModelTest::testSlideFilterModelSortingRandomOrder()
         }
     }
 
-    qDebug() << counts[0] << counts[1] << counts[2];
+    sonicDebug() << counts[0] << counts[1] << counts[2];
     for (int c : std::as_const(counts)) {
         QVERIFY(std::clamp(c, 200, 400) == c);
     }
@@ -193,12 +197,12 @@ void SlideFilterModelTest::testSlideFilterModelSortingRandomOrderWithFileAddedRe
     m_sortingFoldersFirst = false;
     int oldRowCount = m_filterModel->rowCount();
 
-    qDebug() << "Before adding a new wallpaper";
+    sonicDebug() << "Before adding a new wallpaper";
     QStringList oldPaths;
     for (int i = 0, count = m_filterModel->rowCount(); i < count; ++i) {
-        qDebug() << i << oldPaths.emplace_back(m_filterModel->index(i, 0).data(ImageRoles::SourceRole).toUrl().toLocalFile());
+        sonicDebug() << i << oldPaths.emplace_back(m_filterModel->index(i, 0).data(ImageRoles::SourceRole).toUrl().toLocalFile());
     }
-    qDebug() << "Before adding a new wallpaper";
+    sonicDebug() << "Before adding a new wallpaper";
 
     QSignalSpy rowsInsertedSpy(m_filterModel, &QAbstractItemModel::rowsInserted);
     QDir imageDir(m_standardPath);
@@ -212,13 +216,13 @@ void SlideFilterModelTest::testSlideFilterModelSortingRandomOrderWithFileAddedRe
     }
     QCOMPARE(m_filterModel->rowCount(), oldRowCount + 1);
 
-    qDebug() << "After adding a new wallpaper";
+    sonicDebug() << "After adding a new wallpaper";
     for (int i = 0, count = oldPaths.size(); i < count; ++i) {
         // Make sure the old order is not changed
-        qDebug() << i << m_filterModel->index(i, 0).data(ImageRoles::SourceRole).toUrl().toLocalFile();
+        sonicDebug() << i << m_filterModel->index(i, 0).data(ImageRoles::SourceRole).toUrl().toLocalFile();
         QCOMPARE(oldPaths[i], m_filterModel->index(i + (usedInConfig ? 1 : 0), 0).data(ImageRoles::SourceRole).toUrl().toLocalFile());
     }
-    qDebug() << "After adding a new wallpaper";
+    sonicDebug() << "After adding a new wallpaper";
 
     if (usedInConfig) {
         QCOMPARE(m_filterModel->index(0, 0).data(ImageRoles::SourceRole).toUrl().toLocalFile(), newImagePath);
@@ -236,13 +240,13 @@ void SlideFilterModelTest::testSlideFilterModelSortingRandomOrderWithFileAddedRe
         QVERIFY(!rowsRemovedSpy.empty()); // Otherwise the random order is not updated
     }
     QCOMPARE(m_filterModel->rowCount(), oldRowCount - 1);
-    qDebug() << "After deleting a wallpaper";
+    sonicDebug() << "After deleting a wallpaper";
     for (int i = 0, count = oldPaths.size(); i < count; ++i) {
         // Make sure the old order is not changed
-        qDebug() << i << m_filterModel->index(i, 0).data(ImageRoles::SourceRole).toUrl().toLocalFile();
+        sonicDebug() << i << m_filterModel->index(i, 0).data(ImageRoles::SourceRole).toUrl().toLocalFile();
         QCOMPARE(oldPaths[i], m_filterModel->index(i, 0).data(ImageRoles::SourceRole).toUrl().toLocalFile());
     }
-    qDebug() << "After deleting a wallpaper";
+    sonicDebug() << "After deleting a wallpaper";
 }
 
 void SlideFilterModelTest::testSlideFilterModelUncheckedSlides()

@@ -11,7 +11,6 @@
 
 #include <AppStreamQt/icon.h>
 
-#include <QDebug>
 #include <QDesktopServices>
 #include <QDir>
 #include <QIcon>
@@ -23,7 +22,9 @@
 #include <KNotificationJobUiDelegate>
 #include <KSycoca>
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.runner.appstream")
 
 K_PLUGIN_CLASS_WITH_JSON(InstallerRunner, "plasma-runner-appstream.json")
 
@@ -153,9 +154,9 @@ QList<AppStream::Component> InstallerRunner::findComponentsByString(const QStrin
     static bool opened = m_db.load();
     if (!opened) {
         if (warnedOnce) {
-            qCDebug(RUNNER_APPSTREAM) << "Had errors when loading AppStream metadata pool" << m_db.lastError();
+            sonicDebug() << "Had errors when loading AppStream metadata pool" << m_db.lastError();
         } else {
-            qCWarning(RUNNER_APPSTREAM) << "Had errors when loading AppStream metadata pool" << m_db.lastError();
+            sonicWarning() << "Had errors when loading AppStream metadata pool" << m_db.lastError();
             warnedOnce = true;
         }
     }

@@ -15,13 +15,18 @@ SPDX-License-Identifier: LGPL-2.1-or-later
 #include <KService>
 #include <KSharedConfig>
 
-#include "debug.h"
 #include "smserversettings.h"
+
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.fallback-session-restore")
 
 using namespace Qt::StringLiterals;
 
 int main(int argc, char *argv[])
 {
+    Sonic::Logging::install();
     QCoreApplication::setAttribute(Qt::AA_DisableSessionManager);
     QGuiApplication a(argc, argv);
     a.setDesktopSettingsAware(false);
@@ -62,7 +67,7 @@ int main(int argc, char *argv[])
 
     int count = sessionGroup.readEntry("count", 0);
     if (count < 0) {
-        qFatal() << "invalid config";
+        sonicFatal() << "invalid config";
     }
     for (int i = 0; i < count; i++) {
         const QString app = sessionGroup.readEntry(QStringLiteral("program%1").arg(QString::number(i + 1)), QString());
@@ -81,7 +86,7 @@ int main(int argc, char *argv[])
         const QString appId = config->group(groupName).readEntry("appId");
         auto service = KService::serviceByMenuId(appId);
         if (!service || !service->isValid()) {
-            qCDebug(FALLBACK_SESSION_RESTORE) << "skipping " << appId << "no service found.";
+            sonicDebug() << "skipping " << appId << "no service found.";
             continue;
         }
 
@@ -89,15 +94,15 @@ int main(int argc, char *argv[])
             continue;
         }
         if (autoStartFiles.contains(service->desktopEntryName())) {
-            qCDebug(FALLBACK_SESSION_RESTORE) << "skipping " << appId << "already started by autostart.";
+            sonicDebug() << "skipping " << appId << "already started by autostart.";
             continue;
         }
         if (ksmserverAutostart.contains(service->desktopEntryName())) {
-            qCDebug(FALLBACK_SESSION_RESTORE) << "skipping " << appId << "already started by ksmserver.";
+            sonicDebug() << "skipping " << appId << "already started by ksmserver.";
             continue;
         }
 
-        qCDebug(FALLBACK_SESSION_RESTORE) << "launching " << service->name();
+        sonicDebug() << "launching " << service->name();
         auto job = new KIO::ApplicationLauncherJob(service);
 
         QObject::connect(job, &KJob::finished, &e, [job, &jobs, &e]() {

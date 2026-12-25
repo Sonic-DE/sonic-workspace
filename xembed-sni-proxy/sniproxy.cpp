@@ -28,9 +28,9 @@
 #include "statusnotifierwatcher_interface.h"
 
 #include "../c_ptr.h"
-#include "debug.h"
 #include "xcbutils.h"
 #include "xtestsender.h"
+#include <Sonic/Logging/Log>
 #include <X11/Xlib.h>
 
 // #define VISUAL_DEBUG
@@ -219,7 +219,7 @@ void SNIProxy::update()
 {
     QImage image = getImageNonComposite();
     if (image.isNull()) {
-        qCDebug(SNIPROXY) << "No xembed icon for" << m_windowId << Title();
+        sonicDebug() << "No xembed icon for" << m_windowId << Title();
         return;
     }
 
@@ -228,7 +228,7 @@ void SNIProxy::update()
 
     m_pixmap = QPixmap::fromImage(std::move(image));
     if (w > s_embedSize || h > s_embedSize) {
-        qCDebug(SNIPROXY) << "Scaling pixmap of window" << m_windowId << Title() << "from w*h" << w << h;
+        sonicDebug() << "Scaling pixmap of window" << m_windowId << Title() << "from w*h" << w << h;
         m_pixmap = m_pixmap.scaled(s_embedSize, s_embedSize, Qt::KeepAspectRatio, Qt::SmoothTransformation);
     }
     Q_EMIT NewIcon();
@@ -264,7 +264,7 @@ QSize SNIProxy::calculateClientWindowSize() const
     // however KeePass2 does need this as by default the window size is 273px wide and is not transparent
     // use an arbitrary heuristic to make sure icons are always sensible
     if (clientWindowSize.isEmpty() || clientWindowSize.width() > s_embedSize || clientWindowSize.height() > s_embedSize) {
-        qCDebug(SNIPROXY) << "Resizing window" << m_windowId << Title() << "from w*h" << clientWindowSize;
+        sonicDebug() << "Resizing window" << m_windowId << Title() << "from w*h" << clientWindowSize;
 
         resizeWindow(s_embedSize, s_embedSize);
 
@@ -315,7 +315,7 @@ QImage SNIProxy::getImageNonComposite() const
     if (image) {
         naiveConversion = QImage(image->data, image->width, image->height, QImage::Format_ARGB32);
     } else {
-        qCDebug(SNIPROXY) << "Skip NULL image returned from xcb_image_get() for" << m_windowId << Title();
+        sonicDebug() << "Skip NULL image returned from xcb_image_get() for" << m_windowId << Title();
         return {};
     }
 
@@ -327,7 +327,7 @@ QImage SNIProxy::getImageNonComposite() const
         // become transparent for a one or few frames. Reproducible at least
         // with WINE applications.
         if (isTransparentImage(elaborateConversion)) {
-            qCDebug(SNIPROXY) << "Skip transparent xembed icon for" << m_windowId << Title();
+            sonicDebug() << "Skip transparent xembed icon for" << m_windowId << Title();
             return {};
         } else
             return elaborateConversion;
@@ -434,7 +434,7 @@ QPoint SNIProxy::calculateClickPoint() const
         }
     }
 
-    qCDebug(SNIPROXY) << "Click point:" << clickPoint;
+    sonicDebug() << "Click point:" << clickPoint;
     return clickPoint;
 }
 
@@ -472,7 +472,7 @@ void SNIProxy::registerNotifierItem()
     auto replyWatcher = new QDBusPendingCallWatcher(reply, this);
     QObject::connect(replyWatcher, &QDBusPendingCallWatcher::finished, [](QDBusPendingCallWatcher *call) {
         if (call->isError()) {
-            qCWarning(SNIPROXY) << "could not register SNI:" << call->error().message();
+            sonicWarning() << "could not register SNI:" << call->error().message();
         }
         call->deleteLater();
     });
@@ -576,7 +576,7 @@ void SNIProxy::sendClick(uint8_t mouseButton, int x, int y)
     // note x,y are not actually where the mouse is, but the plasmoid
     // ideally we should make this match the plasmoid hit area
 
-    qCDebug(SNIPROXY) << "Received click" << mouseButton << "with passed x*y" << x << y;
+    sonicDebug() << "Received click" << mouseButton << "with passed x*y" << x << y;
 
     auto c = m_x11Interface->connection();
 
@@ -587,7 +587,7 @@ void SNIProxy::sendClick(uint8_t mouseButton, int x, int y)
         return;
     }
 
-    /*qCDebug(SNIPROXY) << "samescreen" << pointer->same_screen << endl
+    /*sonicDebug() << "samescreen" << pointer->same_screen << endl
     << "root x*y" << pointer->root_x << pointer->root_y << endl
     << "win x*y" << pointer->win_x << pointer->win_y;*/
 

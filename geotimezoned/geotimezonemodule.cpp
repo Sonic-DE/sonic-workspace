@@ -27,8 +27,13 @@
 
 #include <chrono>
 
-#include "geotimezoned_debug.h"
 #include "timedated_interface.h"
+
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.geotimezoned")
+SONIC_LOGGING_AUTO_INSTALL()
 
 K_PLUGIN_CLASS_WITH_JSON(KdedGeoTimeZonePlugin, "geotimezoned.json")
 
@@ -119,7 +124,7 @@ void KdedGeoTimeZonePlugin::scheduleCheckTimeZone()
 
     // Start checking after a random delay to spread out requests.
     const std::chrono::seconds checkDelay{QRandomGenerator::global()->bounded(60, 300)};
-    qCDebug(GEOTIMEZONED_DEBUG) << "Scheduled update in" << checkDelay.count() << "s";
+    sonicDebug() << "Scheduled update in" << checkDelay.count() << "s";
     m_delayCheckTimer.start(checkDelay);
 }
 
@@ -146,20 +151,20 @@ void KdedGeoTimeZonePlugin::setGeoTimeZone(const QByteArray &geoTimeZoneId)
 
     const QByteArray currentTimeZoneId = timedateInterface.timezone().toLatin1();
     if (currentTimeZoneId.isEmpty()) {
-        qCWarning(GEOTIMEZONED_DEBUG) << "Failed to get current system time zone from timedated";
+        sonicWarning() << "Failed to get current system time zone from timedated";
         return;
     }
 
     // Not caching the current time zone as a member since it could have changed elsewhere (e.g. in the KCM).
     if (currentTimeZoneId == geoTimeZoneId) {
-        qCDebug(GEOTIMEZONED_DEBUG) << "Time zone" << geoTimeZoneId << "is the same as the current time zone";
+        sonicDebug() << "Time zone" << geoTimeZoneId << "is the same as the current time zone";
         rememberLastConnection();
         return;
     }
 
     const QTime oldTime = QTime::currentTime();
 
-    qCInfo(GEOTIMEZONED_DEBUG) << "Automatically changing time zone to" << geoTimeZoneId << "based on current location";
+    sonicInfo() << "Automatically changing time zone to" << geoTimeZoneId << "based on current location";
     // Not really ideal to allow interactive authorization as it will potentially cause an unsolicited
     // PolKit prompt, depending on distro configuration.
     // On the other hand the feature will not work at all otherwise.
@@ -170,7 +175,7 @@ void KdedGeoTimeZonePlugin::setGeoTimeZone(const QByteArray &geoTimeZoneId)
 
         QDBusPendingReply<> reply = *watcher;
         if (reply.isError()) {
-            qCWarning(GEOTIMEZONED_DEBUG) << "Failed to set time zone to" << geoTimeZoneId << reply.error().message();
+            sonicWarning() << "Failed to set time zone to" << geoTimeZoneId << reply.error().message();
             return;
         }
 
@@ -207,12 +212,12 @@ void KdedGeoTimeZonePlugin::refresh()
 {
     if (calledFromDBus()) {
         if (m_pendingRefresh) {
-            qCInfo(GEOTIMEZONED_DEBUG) << "Refresh already in progress";
+            sonicInfo() << "Refresh already in progress";
             sendErrorReply(QDBusError::LimitsExceeded, i18n("Refresh is already in progress."));
             return;
         }
 
-        qCInfo(GEOTIMEZONED_DEBUG) << "Refresh requested via DBus";
+        sonicInfo() << "Refresh requested via DBus";
     }
 
     // Only update last connection UUID when actually checking.
@@ -247,7 +252,7 @@ void KdedGeoTimeZonePlugin::refresh()
         });
 
         if (reply->error() != QNetworkReply::NoError) {
-            qCWarning(GEOTIMEZONED_DEBUG) << "Failed to load time zone from" << reply->url() << reply->errorString();
+            sonicWarning() << "Failed to load time zone from" << reply->url() << reply->errorString();
             if (m_pendingRefresh) {
                 auto dbusError = m_pendingRefresh->createErrorReply(QDBusError::Failed, reply->errorString());
                 QDBusConnection::sessionBus().send(dbusError);
@@ -258,7 +263,7 @@ void KdedGeoTimeZonePlugin::refresh()
         QJsonParseError parseError;
         const QJsonDocument replyDoc = QJsonDocument::fromJson(reply->readAll(), &parseError);
         if (parseError.error != QJsonParseError::NoError) {
-            qCWarning(GEOTIMEZONED_DEBUG) << "JSON parse error" << parseError.errorString();
+            sonicWarning() << "JSON parse error" << parseError.errorString();
             if (m_pendingRefresh) {
                 auto dbusError = m_pendingRefresh->createErrorReply(QDBusError::Failed, parseError.errorString());
                 QDBusConnection::sessionBus().send(dbusError);
@@ -269,7 +274,7 @@ void KdedGeoTimeZonePlugin::refresh()
         const QJsonObject replyObject = replyDoc.object();
         const QString timeZone = replyObject.value("time_zone"_L1).toString();
         if (timeZone.isEmpty()) {
-            qCWarning(GEOTIMEZONED_DEBUG) << "Received no or an invalid time zone object" << replyObject;
+            sonicWarning() << "Received no or an invalid time zone object" << replyObject;
             if (m_pendingRefresh) {
                 auto dbusError = m_pendingRefresh->createErrorReply(QDBusError::Failed, i18n("Received no or an invalid time zone."));
                 QDBusConnection::sessionBus().send(dbusError);
@@ -277,7 +282,7 @@ void KdedGeoTimeZonePlugin::refresh()
             return;
         }
 
-        qCInfo(GEOTIMEZONED_DEBUG) << "Received time zone" << timeZone;
+        sonicInfo() << "Received time zone" << timeZone;
         setGeoTimeZone(timeZone.toLatin1());
         m_graceTimer.restart();
 

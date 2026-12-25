@@ -20,6 +20,10 @@
 #include <QFile>
 #include <QTimer>
 
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.apply-cursortheme")
+
 using namespace Qt::StringLiterals;
 
 namespace
@@ -53,6 +57,7 @@ int main(int argc, char **argv)
 {
     // This is a CLI application, but we require at least a QGuiApplication for things
     // in Plasma::Theme, so let's just roll with one of these
+    Sonic::Logging::install({.mirrorToStderr = true});
     QApplication app(argc, argv);
     QCoreApplication::setApplicationName(QStringLiteral("plasma-apply-cursortheme"));
     QCoreApplication::setApplicationVersion(QStringLiteral("1.0"));

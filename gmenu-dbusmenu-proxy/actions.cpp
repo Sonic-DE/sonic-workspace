@@ -6,12 +6,11 @@
 
 #include "actions.h"
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QDBusConnection>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
-#include <QDebug>
 
 Actions::Actions(const QString &serviceName, const QString &objectPath, QObject *parent)
     : QObject(parent)
@@ -29,7 +28,7 @@ void Actions::load()
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *watcher) {
         QDBusPendingReply<GMenuActionMap> reply = *watcher;
         if (reply.isError()) {
-            qCWarning(DBUSMENUPROXY) << "Failed to get actions from" << m_interface->service() << "at" << m_interface->path() << reply.error();
+            sonicWarning() << "Failed to get actions from" << m_interface->service() << "at" << m_interface->path() << reply.error();
             Q_EMIT failedToLoad();
         } else {
             m_actions = reply.value();
@@ -58,7 +57,7 @@ GMenuActionMap Actions::getAll() const
 void Actions::trigger(const QString &name, const QVariant &target, uint timestamp)
 {
     if (!m_actions.contains(name)) {
-        qCWarning(DBUSMENUPROXY) << "Cannot invoke action" << name << "which doesn't exist";
+        sonicWarning() << "Cannot invoke action" << name << "which doesn't exist";
         return;
     }
 
@@ -81,7 +80,7 @@ void Actions::trigger(const QString &name, const QVariant &target, uint timestam
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, name](QDBusPendingCallWatcher *watcher) {
         QDBusPendingReply<void> reply = *watcher;
         if (reply.isError()) {
-            qCWarning(DBUSMENUPROXY) << "Failed to invoke action" << name << "on" << m_interface->service() << "at" << m_interface->path() << reply.error();
+            sonicWarning() << "Failed to invoke action" << name << "on" << m_interface->service() << "at" << m_interface->path() << reply.error();
         }
         watcher->deleteLater();
     });
@@ -111,7 +110,7 @@ void Actions::onActionsChanged(const QStringList &removed, const StringBoolMap &
 
         auto actionIt = m_actions.find(actionName);
         if (actionIt == m_actions.end()) {
-            qCInfo(DBUSMENUPROXY) << "Got enabled changed for action" << actionName << "which we don't know";
+            sonicInfo() << "Got enabled changed for action" << actionName << "which we don't know";
             continue;
         }
 
@@ -120,7 +119,7 @@ void Actions::onActionsChanged(const QStringList &removed, const StringBoolMap &
             action.enabled = enabled;
             dirtyActions.append(actionName);
         } else {
-            qCInfo(DBUSMENUPROXY) << "Got enabled change for action" << actionName << "which didn't change it";
+            sonicInfo() << "Got enabled change for action" << actionName << "which didn't change it";
         }
     }
 
@@ -130,14 +129,14 @@ void Actions::onActionsChanged(const QStringList &removed, const StringBoolMap &
 
         auto actionIt = m_actions.find(actionName);
         if (actionIt == m_actions.end()) {
-            qCInfo(DBUSMENUPROXY) << "Got state changed for action" << actionName << "which we don't know";
+            sonicInfo() << "Got state changed for action" << actionName << "which we don't know";
             continue;
         }
 
         GMenuAction &action = *actionIt;
 
         if (action.state.isEmpty()) {
-            qCDebug(DBUSMENUPROXY) << "Got new state for action" << actionName << "that didn't have any state before";
+            sonicDebug() << "Got new state for action" << actionName << "that didn't have any state before";
             action.state.append(state);
             dirtyActions.append(actionName);
         } else {
@@ -147,7 +146,7 @@ void Actions::onActionsChanged(const QStringList &removed, const StringBoolMap &
                 firstState = state;
                 dirtyActions.append(actionName);
             } else {
-                qCInfo(DBUSMENUPROXY) << "Got state change for action" << actionName << "which didn't change it";
+                sonicInfo() << "Got state change for action" << actionName << "which didn't change it";
             }
         }
     }
@@ -156,9 +155,9 @@ void Actions::onActionsChanged(const QStringList &removed, const StringBoolMap &
     for (auto it = added.constBegin(), end = added.constEnd(); it != end; ++it) {
         const QString &actionName = it.key();
 
-        if (DBUSMENUPROXY().isInfoEnabled()) {
+        if (sonicLoggingComponent().isInfoEnabled()) {
             if (m_actions.contains(actionName)) {
-                qCInfo(DBUSMENUPROXY) << "Got new action" << actionName << "that we already have, overwriting existing one";
+                sonicInfo() << "Got new action" << actionName << "that we already have, overwriting existing one";
             }
         }
 

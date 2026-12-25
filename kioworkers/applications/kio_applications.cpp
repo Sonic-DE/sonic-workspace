@@ -173,7 +173,7 @@ KIO::WorkerResult ApplicationsProtocol::listDir(const QUrl &url)
         if (e->isType(KST_KServiceGroup)) {
             KServiceGroup::Ptr g(static_cast<KServiceGroup *>(e.data()));
 
-            // qDebug() << "ADDING SERVICE GROUP WITH PATH " << g->relPath();
+            // sonicDebug() << "ADDING SERVICE GROUP WITH PATH " << g->relPath();
 
             // Avoid adding empty groups.
             KServiceGroup::Ptr subMenuRoot = KServiceGroup::group(g->relPath());
@@ -188,12 +188,12 @@ KIO::WorkerResult ApplicationsProtocol::listDir(const QUrl &url)
             QUrl dirUrl = url; // preserve protocol, whether that's programs:/ or applications:/
             dirUrl.setPath(u'/' + relPath);
             dirUrl = dirUrl.adjusted(QUrl::StripTrailingSlash);
-            // qDebug() << "ApplicationsProtocol: adding entry" << dirUrl;
+            // sonicDebug() << "ApplicationsProtocol: adding entry" << dirUrl;
             createDirEntry(entry, g->caption(), dirUrl.url(), QStringLiteral("inode/directory"), g->icon());
         } else {
             KService::Ptr service(static_cast<KService *>(e.data()));
 
-            // qDebug() << "the entry name is" << service->desktopEntryName()
+            // sonicDebug() << "the entry name is" << service->desktopEntryName()
             //         << "with path" << service->entryPath();
 
             if (!service->isApplication()) // how could this happen?

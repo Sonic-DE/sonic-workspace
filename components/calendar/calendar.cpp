@@ -5,7 +5,6 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#include <QDebug>
 
 #include <algorithm>
 
@@ -345,16 +344,16 @@ void Calendar::updateData()
     Q_EMIT weeksModelChanged();
     d->daysModel->update();
 
-    //    qDebug() << "---------------------------------------------------------------";
-    //    qDebug() << "Date obj: " << d->m_displayedDate;
-    //    qDebug() << "Month: " << d->m_displayedDate.month();
-    //    qDebug() << "m_days: " << d->m_days;
-    //    qDebug() << "m_weeks: " << d->m_weeks;
-    //    qDebug() << "Days before this month: " << daysBeforeCurrentMonth;
-    //    qDebug() << "Days after this month: " << daysAfterCurrentMonth;
-    //    qDebug() << "Days in current month: " << d->m_displayedDate.daysInMonth();
-    //    qDebug() << "d->m_dayList size: " << d->m_dayList.count();
-    //    qDebug() << "---------------------------------------------------------------";
+    //    sonicDebug() << "---------------------------------------------------------------";
+    //    sonicDebug() << "Date obj: " << d->m_displayedDate;
+    //    sonicDebug() << "Month: " << d->m_displayedDate.month();
+    //    sonicDebug() << "m_days: " << d->m_days;
+    //    sonicDebug() << "m_weeks: " << d->m_weeks;
+    //    sonicDebug() << "Days before this month: " << daysBeforeCurrentMonth;
+    //    sonicDebug() << "Days after this month: " << daysAfterCurrentMonth;
+    //    sonicDebug() << "Days in current month: " << d->m_displayedDate.daysInMonth();
+    //    sonicDebug() << "d->m_dayList size: " << d->m_dayList.count();
+    //    sonicDebug() << "---------------------------------------------------------------";
 }
 
 void Calendar::nextDecade()

@@ -36,14 +36,6 @@ set_source_files_properties(org.gtk.Menus.xml PROPERTIES
 )
 qt_add_dbus_interface(GMENU_DBUSMENU_PROXY_SRCS org.gtk.Menus.xml gtkmenus_interface)
 
-ecm_qt_declare_logging_category(GMENU_DBUSMENU_PROXY_SRCS HEADER debug.h
-                                               IDENTIFIER DBUSMENUPROXY
-                                               CATEGORY_NAME kde.dbusmenuproxy
-                                               DEFAULT_SEVERITY Info
-                                               DESCRIPTION "Gmenu dbusmenu proxy"
-                                               EXPORT PLASMAWORKSPACE
-                                           )
-
 add_executable(gmenudbusmenuproxy ${GMENU_DBUSMENU_PROXY_SRCS})
 
 set_package_properties(XCB PROPERTIES TYPE REQUIRED)
@@ -57,6 +49,7 @@ target_link_libraries(gmenudbusmenuproxy
     KF6::WindowSystem
     KF6::Crash
     XCB::XCB
+    Sonic::Logging
 )
 target_link_libraries(gmenudbusmenuproxy Qt::GuiPrivate)
 

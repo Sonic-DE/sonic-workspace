@@ -7,7 +7,6 @@
 */
 #include <QCommandLineParser>
 #include <QCoreApplication>
-#include <QDebug>
 #include <QFile>
 #include <QFutureWatcher>
 #include <QProcess>
@@ -17,6 +16,10 @@
 
 #include <config.h>
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.logout-greeter.tests")
+
 static void readFromPipe(int pipe)
 {
     QFile readPipe;
@@ -25,9 +28,9 @@ static void readFromPipe(int pipe)
         return;
     }
     QByteArray result = readPipe.readLine();
-    qDebug() << "!!!! Result from helper process: " << result;
+    sonicDebug() << "!!!! Result from helper process: " << result;
     if (result.isEmpty()) {
-        qDebug() << "!!!! Error";
+        sonicDebug() << "!!!! Error";
         QCoreApplication::exit(1);
     }
 }
@@ -82,7 +85,7 @@ int main(int argc, char *argv[])
     const int resultPipe = pipeFds[0];
     QObject::connect(&p, &QProcess::finished, &app, [resultPipe](int exitCode) {
         if (exitCode != 0) {
-            qDebug() << "!!!! finished with exit code: " << exitCode;
+            sonicDebug() << "!!!! finished with exit code: " << exitCode;
             close(resultPipe);
             QCoreApplication::exit(1);
             return;

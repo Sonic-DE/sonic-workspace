@@ -9,19 +9,11 @@ add_executable(fontinst_bin ${fontinst_bin_SRCS})
 add_executable(fontinst_helper ${fontinst_helper_SRCS})
 
 set_target_properties(fontinst_bin PROPERTIES OUTPUT_NAME fontinst)
-target_link_libraries(fontinst_bin 
-                      Qt::DBus Qt::Xml KF6::AuthCore KF6::KIOCore kfontinst)
+target_link_libraries(fontinst_bin
+                      Qt::DBus Qt::Xml KF6::AuthCore KF6::KIOCore kfontinst Sonic::Logging)
 
 set_target_properties(fontinst_helper PROPERTIES OUTPUT_NAME fontinst_helper)
 target_link_libraries(fontinst_helper Qt::DBus Qt::Xml KF6::AuthCore KF6::KIOCore kfontinst)
-
-ecm_qt_declare_logging_category(fontinst_bin
-    HEADER kfontinst_debug.h
-    IDENTIFIER KFONTINST_DEBUG
-    CATEGORY_NAME org.kde.plasma.kfontinst
-    DESCRIPTION "kcm kfontinst"
-    EXPORT PLASMAWORKSPACE
-)
 
 install(TARGETS fontinst_bin DESTINATION ${KAUTH_HELPER_INSTALL_DIR} )
 install(TARGETS fontinst_helper DESTINATION ${KAUTH_HELPER_INSTALL_DIR} )

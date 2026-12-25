@@ -9,8 +9,8 @@
 #include <sys/timerfd.h>
 #include <unistd.h>
 
-#include <QDebug>
 #include <QSocketNotifier>
+#include <Sonic/Logging/Log>
 
 #ifndef Q_OS_LINUX
 #include <QDBusConnection>
@@ -84,7 +84,7 @@ void AlignedTimer::initTimer()
 
     const int err = timerfd_settime(m_timerFd, flags, &timespec, nullptr);
     if (err) {
-        qWarning() << "Could not create timer. The clock will not function correctly. Error:" << QString::fromLatin1(strerror(err));
+        sonicWarning() << "Could not create timer. The clock will not function correctly. Error:" << QString::fromLatin1(strerror(err));
         return;
     }
 }

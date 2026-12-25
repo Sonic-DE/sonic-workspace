@@ -8,13 +8,12 @@
 
 #include "server_p.h" // for notificationServiceName
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
 #include <QDBusPendingCallWatcher>
 #include <QDBusServiceWatcher>
-#include <QDebug>
 
 using namespace NotificationManager;
 
@@ -95,7 +94,7 @@ void ServerInfo::Private::updateServerInformation()
         watcher->deleteLater();
 
         if (reply.isError()) {
-            qCWarning(NOTIFICATIONMANAGER) << "Failed to determine notification server information" << reply.error().message();
+            sonicWarning() << "Failed to determine notification server information" << reply.error().message();
             // Should this still be "Running" as technically it is?
             // But if it is not even responding to this properly, who knows what it'll to with an actual notification
             setStatus(Status::Unknown);

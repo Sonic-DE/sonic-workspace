@@ -7,7 +7,6 @@
 
 #include <netwm.h>
 
-#include "klipper_debug.h"
 #include <QFile>
 #include <QIcon>
 #include <QMenu>
@@ -15,6 +14,7 @@
 #include <QRegularExpression>
 #include <QTimer>
 #include <QUuid>
+#include <Sonic/Logging/Log>
 
 #include <KApplicationTrader>
 #include <KIO/ApplicationLauncherJob>
@@ -142,7 +142,7 @@ void URLGrabber::checkNewData(HistoryItemConstPtr item)
 void URLGrabber::actionMenu(HistoryItemConstPtr item, bool automatically_invoked)
 {
     if (!item) {
-        qCWarning(KLIPPER_LOG, "Attempt to invoke URLGrabber without an item");
+        sonicWarning().noquote() << QString::asprintf("Attempt to invoke URLGrabber without an item");
         return;
     }
     QString text(item->text());
@@ -212,7 +212,7 @@ void URLGrabber::slotItemSelected(QAction *action)
     QString id = action->data().toString();
 
     if (id.isEmpty()) {
-        qCDebug(KLIPPER_LOG) << "Klipper: no command associated";
+        sonicDebug() << "Klipper: no command associated";
         return;
     }
 
@@ -222,13 +222,13 @@ void URLGrabber::slotItemSelected(QAction *action)
     if (actionCommand.first)
         execute(actionCommand.first, actionCommand.second);
     else
-        qCDebug(KLIPPER_LOG) << "Klipper: cannot find associated action";
+        sonicDebug() << "Klipper: cannot find associated action";
 }
 
 void URLGrabber::execute(const ClipAction *action, int cmdIdx) const
 {
     if (!action) {
-        qCDebug(KLIPPER_LOG) << "Action object is null";
+        sonicDebug() << "Action object is null";
         return;
     }
 
@@ -375,7 +375,7 @@ void ClipAction::addCommand(const ClipCommand &cmd)
 void ClipAction::replaceCommand(int idx, const ClipCommand &cmd)
 {
     if (idx < 0 || idx >= m_myCommands.count()) {
-        qCDebug(KLIPPER_LOG) << "wrong command index given";
+        sonicDebug() << "wrong command index given";
         return;
     }
 

@@ -5,7 +5,7 @@
 */
 
 #include "appletcontainer.h"
-#include "containmentlayoutmanager_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QQmlContext>
 #include <QQmlEngine>
@@ -82,7 +82,7 @@ void AppletContainer::connectBusyIndicator()
             m_busyIndicatorItem = qobject_cast<QQuickItem *>(instance);
 
             if (!m_busyIndicatorItem) {
-                qCWarning(CONTAINMENTLAYOUTMANAGER_DEBUG) << "Error: busyIndicatorComponent not of Item type";
+                sonicWarning() << "Error: busyIndicatorComponent not of Item type";
                 if (instance) {
                     instance->deleteLater();
                 }
@@ -136,7 +136,7 @@ void AppletContainer::connectConfigurationRequired()
             m_configurationRequiredItem = qobject_cast<QQuickItem *>(instance);
 
             if (!m_configurationRequiredItem) {
-                qCWarning(CONTAINMENTLAYOUTMANAGER_DEBUG) << "Error: configurationRequiredComponent not of Item type";
+                sonicWarning() << "Error: configurationRequiredComponent not of Item type";
                 if (instance) {
                     instance->deleteLater();
                 }

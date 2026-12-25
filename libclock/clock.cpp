@@ -10,6 +10,10 @@
 
 #include "alignedtimer.h"
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.clock")
+
 class SystemTimeZone : public QObject
 {
     Q_OBJECT

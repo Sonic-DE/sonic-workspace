@@ -28,10 +28,10 @@
 
 #include "config-klipper.h"
 #include "historyitem.h"
-#include "klipper_debug.h"
 #include "klippersettings.h"
 #include "systemclipboard.h"
 #include "updateclipboardjob.h"
+#include <Sonic/Logging/Log>
 
 using namespace std::chrono_literals;
 using namespace Qt::StringLiterals;
@@ -44,7 +44,7 @@ struct TransactionGuard {
         , inited(db->transaction())
     {
         if (!inited) {
-            qCWarning(KLIPPER_LOG) << "A transaction didn't start:" << db->lastError().text();
+            sonicWarning() << "A transaction didn't start:" << db->lastError().text();
         }
     }
 
@@ -54,7 +54,7 @@ struct TransactionGuard {
             return;
         }
         if (!committed) {
-            qCWarning(KLIPPER_LOG) << "Transaction failed:" << db->lastError().text();
+            sonicWarning() << "Transaction failed:" << db->lastError().text();
             db->rollback();
         }
         db->commit();
@@ -67,7 +67,7 @@ struct TransactionGuard {
         }
         committed = query.exec();
         if (!committed) {
-            qCWarning(KLIPPER_LOG).nospace().noquote() << "Query \"" << query.lastQuery() << "\" failed: " << query.lastError().text();
+            sonicWarning().nospace().noquote() << "Query \"" << query.lastQuery() << "\" failed: " << query.lastError().text();
         }
         return committed;
     }
@@ -148,7 +148,7 @@ HistoryModel::HistoryModel()
     , m_clip(SystemClipboard::self())
 {
     if (!QSqlDatabase::isDriverAvailable(u"QSQLITE"_s)) {
-        qCCritical(KLIPPER_LOG) << "SQLITE driver isn't available";
+        sonicCritical() << "SQLITE driver isn't available";
         return;
     }
 
@@ -723,7 +723,7 @@ bool HistoryModel::loadHistory()
         }
     }
     if (!m_db.isOpen() && !m_db.open()) {
-        qCWarning(KLIPPER_LOG) << failedLoadWarning << m_db.lastError().text();
+        sonicWarning() << failedLoadWarning << m_db.lastError().text();
         return false;
     }
 
@@ -742,7 +742,7 @@ bool HistoryModel::loadHistory()
             return false;
         }
     } else if (!query.exec(u"INSERT INTO version (db_version) VALUES (%1)"_s.arg(QString::number(currentDBVersion)))) {
-        qCWarning(KLIPPER_LOG) << failedLoadWarning << m_db.lastError().text();
+        sonicWarning() << failedLoadWarning << m_db.lastError().text();
         return false;
     }
 
@@ -860,7 +860,7 @@ void HistoryModel::saveToFile(QStringView dbFolder, const QByteArray &data, QStr
     QDir().mkpath(folderPath);
     QSaveFile file(folderPath + u'/' + dataUuid);
     if (!file.open(QIODevice::WriteOnly)) {
-        qCWarning(KLIPPER_LOG) << file.errorString() << folderPath;
+        sonicWarning() << file.errorString() << folderPath;
         return;
     }
     file.write(data);
@@ -920,7 +920,7 @@ void HistoryModel::checkClipData(QClipboard::Mode mode, const QMimeData *data)
     }
 
     if (changed && insert(data)) [[likely]] {
-        qCDebug(KLIPPER_LOG) << "Synchronize?" << m_bSynchronize;
+        sonicDebug() << "Synchronize?" << m_bSynchronize;
         if (m_bSynchronize) { // applyClipChanges can return nullptr
             m_clip->setMimeData(data, mode == QClipboard::Selection ? SystemClipboard::Clipboard : SystemClipboard::Selection);
         }
@@ -944,7 +944,7 @@ void HistoryModel::slotReceivedEmptyClipboard(QClipboard::Mode mode)
     Q_ASSERT(m_bNoNullClipboard);
     if (auto top = first()) {
         // keep old clipboard after someone set it to null
-        qCDebug(KLIPPER_LOG) << "Resetting clipboard (Prevent empty clipboard)";
+        sonicDebug() << "Resetting clipboard (Prevent empty clipboard)";
         m_clip->setMimeData(top,
                             mode == QClipboard::Selection ? SystemClipboard::Selection : SystemClipboard::Clipboard,
                             SystemClipboard::ClipboardUpdateReason::PreventEmptyClipboard);

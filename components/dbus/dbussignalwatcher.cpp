@@ -12,7 +12,7 @@
 #include <QQmlEngine>
 
 #include "dbusdecoder.h"
-#include "dbusplugin_debug.h"
+#include <Sonic/Logging/Log>
 
 using namespace Qt::StringLiterals;
 
@@ -170,7 +170,7 @@ void DBusSignalWatcher::onReceivedSignal(const QDBusMessage &message)
     const QString name = dbusSignalHandlerPrefix + message.member();
     const QJSValue value = engine->toScriptValue(this).property(name);
     if (!value.isCallable()) {
-        qCWarning(DBUSPLUGIN_DEBUG) << "No signal handler for" << name;
+        sonicWarning() << "No signal handler for" << name;
         return;
     }
 
@@ -181,7 +181,7 @@ void DBusSignalWatcher::onReceivedSignal(const QDBusMessage &message)
     }
     const QJSValue ret = value.call(args);
     if (ret.isError()) {
-        qCWarning(DBUSPLUGIN_DEBUG) << ret.toString();
+        sonicWarning() << ret.toString();
     }
 }
 

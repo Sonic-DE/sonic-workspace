@@ -9,16 +9,15 @@
 #include <chrono>
 
 #include "autohidescreenedge.h"
-#include "debug.h"
 #include "desktopview.h"
 #include "panelconfigview.h"
 #include "panelshadows_p.h"
 #include "panelview.h"
 #include "shellcorona.h"
+#include <Sonic/Logging/Log>
 
 #include <QAction>
 #include <QApplication>
-#include <QDebug>
 #include <QGuiApplication>
 #include <QOffscreenSurface>
 #include <QOpenGLContext>
@@ -107,7 +106,7 @@ PanelView::PanelView(ShellCorona *corona, QScreen *targetScreen, QWindow *parent
     });
 
     if (!m_corona->kPackage().isValid()) {
-        qCWarning(PLASMASHELL) << "Invalid home screen package";
+        sonicWarning() << "Invalid home screen package";
     }
 
     m_strutsTimer.setSingleShot(true);
@@ -1494,7 +1493,7 @@ void PanelView::updateExclusiveZone()
             top_width = thickness() + topOffset;
             top_start = x() / devicePixelRatio;
             top_end = top_start + width() - offset;
-            //                 qDebug() << "setting top edge to" << top_width << top_start << top_end;
+            //                 sonicDebug() << "setting top edge to" << top_width << top_start << top_end;
             break;
         }
 
@@ -1503,7 +1502,7 @@ void PanelView::updateExclusiveZone()
             bottom_width = thickness() + bottomOffset;
             bottom_start = x() / devicePixelRatio;
             bottom_end = bottom_start + width() - offset;
-            //                 qDebug() << "setting bottom edge to" << bottom_width << bottom_start << bottom_end;
+            //                 sonicDebug() << "setting bottom edge to" << bottom_width << bottom_start << bottom_end;
             break;
         }
 
@@ -1512,7 +1511,7 @@ void PanelView::updateExclusiveZone()
             right_width = thickness() + rightOffset;
             right_start = y() / devicePixelRatio;
             right_end = right_start + height() - offset;
-            //                 qDebug() << "setting right edge to" << right_width << right_start << right_end;
+            //                 sonicDebug() << "setting right edge to" << right_width << right_start << right_end;
             break;
         }
 
@@ -1521,12 +1520,12 @@ void PanelView::updateExclusiveZone()
             left_width = thickness() + leftOffset;
             left_start = y() / devicePixelRatio;
             left_end = left_start + height() - offset;
-            //                 qDebug() << "setting left edge to" << left_width << left_start << left_end;
+            //                 sonicDebug() << "setting left edge to" << left_width << left_start << left_end;
             break;
         }
 
         default:
-            // qDebug() << "where are we?";
+            // sonicDebug() << "where are we?";
             break;
         }
     }
@@ -1571,7 +1570,7 @@ void PanelView::refreshContainment()
             KConfigGroup views(m_corona->applicationConfig(), u"PlasmaViews"_s);
             for (auto grp : views.groupList()) {
                 if (grp.contains(QRegularExpression(QStringLiteral("Panel %1$").arg(QString::number(cont->id()))))) {
-                    qDebug() << "Panel" << cont->id() << "removed by user";
+                    sonicDebug() << "Panel" << cont->id() << "removed by user";
                     views.deleteGroup(grp);
                 }
                 views.sync();

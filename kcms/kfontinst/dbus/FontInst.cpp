@@ -9,13 +9,12 @@
 #include "Utils.h"
 #include "WritingSystems.h"
 #include "fontinstadaptor.h"
-#include "kfontinst_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <KAuth/Action>
 #include <KAuth/ActionReply>
 #include <KAuth/ExecuteJob>
 #include <KAuth/HelperSupport>
-#include <QDebug>
 #include <QTimer>
 #include <fontconfig/fontconfig.h>
 #include <kio/global.h>
@@ -91,13 +90,13 @@ FontInst::FontInst()
     new FontinstAdaptor(this);
     QDBusConnection bus = QDBusConnection::sessionBus();
 
-    // qDebug() << "Connecting to session bus";
+    // sonicDebug() << "Connecting to session bus";
     if (!bus.registerService(QLatin1String(OrgKdeFontinstInterface::staticInterfaceName()))) {
-        // qDebug() << "Failed to register service!";
+        // sonicDebug() << "Failed to register service!";
         ::exit(-1);
     }
     if (!bus.registerObject(FONTINST_PATH, this)) {
-        // qDebug() << "Failed to register object!";
+        // sonicDebug() << "Failed to register object!";
         ::exit(-1);
     }
 
@@ -125,7 +124,7 @@ FontInst::~FontInst()
 
 void FontInst::list(int folders, int pid)
 {
-    // qDebug() << folders << pid;
+    // sonicDebug() << folders << pid;
 
     m_connections.insert(pid);
     updateFontList(false);
@@ -144,7 +143,7 @@ void FontInst::list(int folders, int pid)
 
 void FontInst::statFont(const QString &name, int folders, int pid)
 {
-    // qDebug() << name << folders << pid;
+    // sonicDebug() << name << folders << pid;
 
     bool checkSystem = 0 == folders || folders & SYS_MASK || isSystem, checkUser = 0 == folders || (folders & USR_MASK && !isSystem);
     FamilyCont::ConstIterator fam;
@@ -154,17 +153,17 @@ void FontInst::statFont(const QString &name, int folders, int pid)
     if ((checkSystem && findFont(name, FOLDER_SYS, fam, st)) || (checkUser && findFont(name, FOLDER_USER, fam, st, !checkSystem))) {
         Family rv((*fam).name());
         rv.add(*st);
-        // qDebug() << "Found font, Q_EMIT details...";
+        // sonicDebug() << "Found font, Q_EMIT details...";
         Q_EMIT fontStat(pid, rv);
     } else {
-        // qDebug() << "Font not found, Q_EMIT empty details...";
+        // sonicDebug() << "Font not found, Q_EMIT empty details...";
         Q_EMIT fontStat(pid, Family(name));
     }
 }
 
 void FontInst::install(const QString &file, bool createAfm, bool toSystem, int pid, bool checkConfig)
 {
-    // qDebug() << file << createAfm << toSystem << pid << checkConfig;
+    // sonicDebug() << file << createAfm << toSystem << pid << checkConfig;
 
     m_connections.insert(pid);
 
@@ -193,7 +192,7 @@ void FontInst::install(const QString &file, bool createAfm, bool toSystem, int p
             result = Utils::FILE_AFM != type && Utils::FILE_PFM != type && Misc::fExists(destFolder + name) ? (int)KIO::ERR_FILE_ALREADY_EXIST : (int)STATUS_OK;
             if (STATUS_OK == result) {
                 if (toSystem && !isSystem) {
-                    // qDebug() << "Send request to system helper" << file << destFolder << name;
+                    // sonicDebug() << "Send request to system helper" << file << destFolder << name;
                     QVariantMap args;
                     args[u"method"_s] = u"install"_s;
                     args[u"file"_s] = file;
@@ -241,7 +240,7 @@ void FontInst::install(const QString &file, bool createAfm, bool toSystem, int p
 
 void FontInst::uninstall(const QString &family, quint32 style, bool fromSystem, int pid, bool checkConfig)
 {
-    // qDebug() << family << style << fromSystem << pid << checkConfig;
+    // sonicDebug() << family << style << fromSystem << pid << checkConfig;
 
     m_connections.insert(pid);
 
@@ -318,7 +317,7 @@ void FontInst::uninstall(const QString &family, quint32 style, bool fromSystem, 
         }
         Q_EMIT fontsRemoved(Families(del, FOLDER_SYS == folder));
     }
-    // qDebug() << "status" << result;
+    // sonicDebug() << "status" << result;
     Q_EMIT status(pid, result);
 
     m_connectionsTimer->start(constConnectionsTimeout);
@@ -327,7 +326,7 @@ void FontInst::uninstall(const QString &family, quint32 style, bool fromSystem, 
 
 void FontInst::uninstall(const QString &name, bool fromSystem, int pid, bool checkConfig)
 {
-    // qDebug() << name << fromSystem << pid << checkConfig;
+    // sonicDebug() << name << fromSystem << pid << checkConfig;
 
     FamilyCont::ConstIterator fam;
     StyleCont::ConstIterator st;
@@ -340,7 +339,7 @@ void FontInst::uninstall(const QString &name, bool fromSystem, int pid, bool che
 
 void FontInst::move(const QString &family, quint32 style, bool toSystem, int pid, bool checkConfig)
 {
-    // qDebug() << family << style << toSystem << pid << checkConfig;
+    // sonicDebug() << family << style << toSystem << pid << checkConfig;
 
     m_connections.insert(pid);
     if (checkConfig) {
@@ -380,7 +379,7 @@ void FontInst::move(const QString &family, quint32 style, bool toSystem, int pid
             }
             Q_EMIT status(pid, result);
         } else {
-            // qDebug() << "does not exist";
+            // sonicDebug() << "does not exist";
             Q_EMIT status(pid, KIO::ERR_DOES_NOT_EXIST);
         }
     }
@@ -405,19 +404,19 @@ static bool renameFontFile(const QString &from, const QString &to, int uid = -1,
 
 void FontInst::enable(const QString &family, quint32 style, bool inSystem, int pid, bool checkConfig)
 {
-    // qDebug() << family << style << inSystem << pid << checkConfig;
+    // sonicDebug() << family << style << inSystem << pid << checkConfig;
     toggle(true, family, style, inSystem, pid, checkConfig);
 }
 
 void FontInst::disable(const QString &family, quint32 style, bool inSystem, int pid, bool checkConfig)
 {
-    // qDebug() << family << style << inSystem << pid << checkConfig;
+    // sonicDebug() << family << style << inSystem << pid << checkConfig;
     toggle(false, family, style, inSystem, pid, checkConfig);
 }
 
 void FontInst::removeFile(const QString &family, quint32 style, const QString &file, bool fromSystem, int pid, bool checkConfig)
 {
-    // qDebug() << family << style << file << fromSystem << pid << checkConfig;
+    // sonicDebug() << family << style << file << fromSystem << pid << checkConfig;
 
     m_connections.insert(pid);
 
@@ -467,12 +466,12 @@ void FontInst::removeFile(const QString &family, quint32 style, const QString &f
 
 void FontInst::reconfigure(int pid, bool force)
 {
-    // qDebug() << pid << force;
+    // sonicDebug() << pid << force;
     bool sysModified(theFolders[FOLDER_SYS].isModified());
 
     saveDisabled();
 
-    // qDebug() << theFolders[FOLDER_USER].isModified() << sysModified;
+    // sonicDebug() << theFolders[FOLDER_USER].isModified() << sysModified;
     if (!isSystem && (force || theFolders[FOLDER_USER].isModified())) {
         theFolders[FOLDER_USER].configure(force);
     }
@@ -524,7 +523,7 @@ void FontInst::connectionsTimeout()
 {
     bool canExit(true);
 
-    // qDebug() << "exiting";
+    // sonicDebug() << "exiting";
     checkConnections();
 
     for (int i = 0; i < (isSystem ? 1 : FOLDER_COUNT); ++i) {
@@ -556,18 +555,18 @@ void FontInst::updateFontList(bool emitChanges)
 
     if (fcModified || theFolders[FOLDER_SYS].fonts().isEmpty() || (!isSystem && theFolders[FOLDER_USER].fonts().isEmpty())
         || theFolders[FOLDER_SYS].disabledDirty() || (!isSystem && theFolders[FOLDER_USER].disabledDirty())) {
-        // qDebug() << "Need to refresh font lists";
+        // sonicDebug() << "Need to refresh font lists";
         if (fcModified) {
-            // qDebug() << "Re-init FC";
+            // sonicDebug() << "Re-init FC";
             if (!FcInitReinitialize()) {
-                // qDebug() << "Re-init failed????";
+                // sonicDebug() << "Re-init failed????";
             }
         }
 
         Folder::Flat old[FOLDER_COUNT];
 
         if (emitChanges) {
-            // qDebug() << "Flatten existing font lists";
+            // sonicDebug() << "Flatten existing font lists";
             for (int i = 0; i < (isSystem ? 1 : FOLDER_COUNT); ++i) {
                 old[i] = theFolders[i].flatten();
             }
@@ -579,7 +578,7 @@ void FontInst::updateFontList(bool emitChanges)
             theFolders[i].clearFonts();
         }
 
-        // qDebug() << "update list of fonts";
+        // sonicDebug() << "update list of fonts";
 
         FcPattern *pat = FcPatternCreate();
         FcObjectSet *os = FcObjectSetBuild(FC_FILE,
@@ -642,16 +641,16 @@ void FontInst::updateFontList(bool emitChanges)
         }
 
         if (emitChanges) {
-            // qDebug() << "Look for differences";
+            // sonicDebug() << "Look for differences";
             for (int i = 0; i < (isSystem ? 1 : FOLDER_COUNT); ++i) {
-                // qDebug() << "Flatten, and take copies...";
+                // sonicDebug() << "Flatten, and take copies...";
                 Folder::Flat newList = theFolders[i].flatten(), onlyNew = newList;
 
-                // qDebug() << "Determine differences...";
+                // sonicDebug() << "Determine differences...";
                 onlyNew.subtract(old[i]);
                 old[i].subtract(newList);
 
-                // qDebug() << "Emit changes...";
+                // sonicDebug() << "Emit changes...";
                 Families families = onlyNew.build(isSystem || i == FOLDER_SYS);
 
                 if (!families.items.isEmpty()) {
@@ -664,7 +663,7 @@ void FontInst::updateFontList(bool emitChanges)
                 }
             }
         }
-        // qDebug() << "updated list of fonts";
+        // sonicDebug() << "updated list of fonts";
     }
 }
 
@@ -691,7 +690,7 @@ void FontInst::toggle(bool enable, const QString &family, quint32 style, bool in
         for (; it != end && STATUS_OK == result; ++it) {
             QString to = Misc::getDir((*it).path()) + QString(enable ? Misc::unhide(Misc::getFile((*it).path())) : Misc::hide(Misc::getFile((*it).path())));
             if (to != (*it).path()) {
-                // qDebug() << "MOVE:" << (*it).path() << " to " << to;
+                // sonicDebug() << "MOVE:" << (*it).path() << " to " << to;
                 // If the font is a system font, and we're not root, then just go through the actions here - so
                 // that we can build the list of changes that would happen...
                 if ((inSystem && !isSystem) || renameFontFile((*it).path(), to)) {
@@ -866,14 +865,14 @@ int FontInst::performAction(const QVariantMap &args)
 
     action.setHelperId(u"org.kde.fontinst"_s);
     action.setArguments(args);
-    // qDebug() << "Call " << args["method"].toString() << " on helper";
+    // sonicDebug() << "Call " << args["method"].toString() << " on helper";
     m_fontListTimer->stop();
     m_connectionsTimer->stop();
 
     KAuth::ExecuteJob *j = action.execute();
     j->exec();
     if (j->error()) {
-        qCWarning(KFONTINST_DEBUG) << "kauth action failed" << j->errorString() << j->errorText();
+        sonicWarning() << "kauth action failed" << j->errorString() << j->errorText();
         // error is a KAuth::ActionReply::Error rest of this code expects KIO error codes which are extended by EStatus
         switch (j->error()) {
         case KAuth::ActionReply::Error::UserCancelledError:
@@ -887,7 +886,7 @@ int FontInst::performAction(const QVariantMap &args)
         }
         return KIO::ERR_INTERNAL;
     }
-    // qDebug() << "Success!";
+    // sonicDebug() << "Success!";
     return STATUS_OK;
 }
 

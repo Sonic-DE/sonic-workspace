@@ -6,13 +6,12 @@
 */
 
 #include "osd.h"
-#include "debug.h"
 #include "shellcorona.h"
+#include <Sonic/Logging/Log>
 
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusReply>
-#include <QDebug>
 #include <QTimer>
 #include <QWindow>
 
@@ -250,7 +249,7 @@ bool Osd::init()
     m_osdObject->setSourceFromModule("org.sonicde.sonicshell.osd", "Osd");
 
     if (m_osdObject->status() != QQmlComponent::Ready) {
-        qCWarning(PLASMASHELL) << "Failed to load OSD QML file";
+        sonicWarning() << "Failed to load OSD QML file";
         return false;
     }
 

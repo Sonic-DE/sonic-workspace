@@ -13,7 +13,7 @@
 
 #include <KLocalizedString>
 
-#include <devicenotifier_debug.h>
+#include <Sonic/Logging/Log>
 
 MountAndOpenAction::MountAndOpenAction(const std::shared_ptr<StorageInfo> &storageInfo, const std::shared_ptr<StateInfo> &stateInfo, QObject *parent)
     : ActionInterface(storageInfo, stateInfo, parent)
@@ -45,20 +45,20 @@ MountAndOpenAction::MountAndOpenAction(const std::shared_ptr<StorageInfo> &stora
     if (device.is<Solid::PortableMediaPlayer>()) {
         auto *mediaplayer = device.as<Solid::PortableMediaPlayer>();
         if (mediaplayer) {
-            qCDebug(APPLETS::DEVICENOTIFIER) << "MountAndOpenAction: Device " << m_storageInfo->device().udi() << " has a media player";
+            sonicDebug() << "MountAndOpenAction: Device " << m_storageInfo->device().udi() << " has a media player";
             m_hasPortableMediaPlayer = true;
             m_supportedProtocols.append(mediaplayer->supportedProtocols());
-            qCDebug(APPLETS::DEVICENOTIFIER) << "MountAndOpenAction: Supported protocols: " << m_supportedProtocols;
+            sonicDebug() << "MountAndOpenAction: Supported protocols: " << m_supportedProtocols;
         }
     }
 
     if (device.is<Solid::Camera>()) {
         auto *camera = device.as<Solid::Camera>();
         if (camera) {
-            qCDebug(APPLETS::DEVICENOTIFIER) << "MountAndOpenAction: Device " << m_storageInfo->device().udi() << " has a camera";
+            sonicDebug() << "MountAndOpenAction: Device " << m_storageInfo->device().udi() << " has a camera";
             m_hasCamera = true;
             m_supportedProtocols.append(camera->supportedProtocols());
-            qCDebug(APPLETS::DEVICENOTIFIER) << "MountAndOpenAction: Supported protocols: " << m_supportedProtocols;
+            sonicDebug() << "MountAndOpenAction: Supported protocols: " << m_supportedProtocols;
         }
     }
 
@@ -126,7 +126,7 @@ QString MountAndOpenAction::text() const
 
 void MountAndOpenAction::triggered()
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Mount And Open action triggered";
+    sonicDebug() << "Mount And Open action triggered";
 
     Solid::Device device = m_storageInfo->device();
     if (!m_hasStorageAccess || !m_storageInfo->isRemovable() || m_isRoot || !m_stateInfo->isMounted()) {
@@ -159,7 +159,7 @@ void MountAndOpenAction::triggered()
 
 void MountAndOpenAction::updateAction()
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Mount and open action: begin updating action";
+    sonicDebug() << "Mount and open action: begin updating action";
 
     if (m_storageInfo->isRemovable()) {
         if (m_stateInfo->isMounted()) {
@@ -184,7 +184,7 @@ void MountAndOpenAction::updateAction()
             m_text = i18n("Safely remove");
         }
     }
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Mount and open action: action updated! Icon: " << m_icon << ", Text: " << m_text;
+    sonicDebug() << "Mount and open action: action updated! Icon: " << m_icon << ", Text: " << m_text;
 
     Q_EMIT iconChanged(m_icon);
     Q_EMIT textChanged(m_text);
@@ -197,8 +197,7 @@ void MountAndOpenAction::deviceStateChanged()
         return;
     }
 
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Mount And Open action check done, need repair: " << m_stateInfo->needRepair()
-                                     << " Is mounted: " << m_stateInfo->isMounted();
+    sonicDebug() << "Mount And Open action check done, need repair: " << m_stateInfo->needRepair() << " Is mounted: " << m_stateInfo->isMounted();
     disconnect(m_stateInfo.get(), &StateInfo::stateChanged, this, &MountAndOpenAction::deviceStateChanged);
 
     if (!m_stateInfo->needRepair() && !m_stateInfo->isMounted()) {

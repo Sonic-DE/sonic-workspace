@@ -11,7 +11,6 @@
 #pragma once
 
 #include <KQuickManagedConfigModule>
-#include <QLoggingCategory>
 #include <QPointer>
 
 #include "desktopthemesettings.h"
@@ -89,5 +88,3 @@ private:
     std::unique_ptr<QTemporaryFile> m_tempInstallFile;
     QPointer<KIO::FileCopyJob> m_tempCopyJob;
 };
-
-Q_DECLARE_LOGGING_CATEGORY(KCM_DESKTOP_THEME)

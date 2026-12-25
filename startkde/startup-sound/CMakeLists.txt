@@ -3,8 +3,6 @@
 
 set(startup_sound_SRCS main.cpp)
 
-ecm_qt_declare_logging_category(startup_sound_SRCS HEADER debug.h IDENTIFIER PLASMA_STARTUP_SOUND CATEGORY_NAME org.kde.startup.sound)
-
 add_executable(plasma-startup-sound ${startup_sound_SRCS})
 
 target_link_libraries(plasma-startup-sound
@@ -12,6 +10,7 @@ target_link_libraries(plasma-startup-sound
     KF6::ConfigCore
     KF6::Notifications
     Canberra::Canberra
+    Sonic::Logging
 )
 
 install(TARGETS plasma-startup-sound DESTINATION ${KDE_INSTALL_FULL_LIBEXECDIR})

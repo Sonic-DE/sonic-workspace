@@ -40,7 +40,7 @@
 #include <X11/Xutil.h>
 #include <fixx11h.h>
 
-#include <debug.h>
+#include <Sonic/Logging/Log>
 
 using namespace Qt::StringLiterals;
 
@@ -245,8 +245,7 @@ void KSMShutdownDlg::init(const KPackage::Package &package)
         // The configured package (and its fallback chain) provides no logout
         // screen. Try the default look-and-feel package explicitly so that
         // session actions never dead-end into an invisible greeter.
-        qCWarning(LOGOUT_GREETER) << "Couldn't find a theme for the Shutdown dialog in" << package.metadata().pluginId()
-                                  << "; trying the default look-and-feel package";
+        sonicWarning() << "Couldn't find a theme for the Shutdown dialog in" << package.metadata().pluginId() << "; trying the default look-and-feel package";
         const KPackage::Package defaultPackage = KPackage::PackageLoader::self()->loadPackage(QStringLiteral("Plasma/LookAndFeel"), QString());
         fileName = defaultPackage.filePath("logoutmainscript");
         sourceUrl = defaultPackage.fileUrl("logoutmainscript");
@@ -255,14 +254,14 @@ void KSMShutdownDlg::init(const KPackage::Package &package)
     if (QFile::exists(fileName)) {
         setSource(sourceUrl);
     } else {
-        qCWarning(LOGOUT_GREETER) << "Couldn't find a theme for the Shutdown dialog" << fileName;
+        sonicWarning() << "Couldn't find a theme for the Shutdown dialog" << fileName;
         return;
     }
 
     if (!errors().isEmpty()) {
-        qCWarning(LOGOUT_GREETER) << errors();
+        sonicWarning() << errors();
         if (package.fallbackPackage().isValid()) {
-            qCWarning(LOGOUT_GREETER) << "Trying default theme";
+            sonicWarning() << "Trying default theme";
             init(package.fallbackPackage());
         }
         return;

@@ -13,6 +13,10 @@
 
 #include "timezonesi18n_generated.h"
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.digitalclock")
+
 TimeZonesI18n::TimeZonesI18n(QObject *parent)
     : QObject(parent)
     , m_isInitialized(false)
@@ -66,7 +70,7 @@ void TimeZonesI18n::init()
     UErrorCode error = U_ZERO_ERROR;
     m_tzNames.reset(icu::TimeZoneNames::createInstance(locale, error));
     if (!U_SUCCESS(error)) {
-        qWarning() << "failed to create timezone names:" << u_errorName(error);
+        sonicWarning() << "failed to create timezone names:" << u_errorName(error);
     }
 
     m_isInitialized = true;

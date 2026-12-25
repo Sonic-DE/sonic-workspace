@@ -7,6 +7,7 @@
 
 #include "konqueror.h"
 #include "bookmarkmatch.h"
+#include <Sonic/Logging/Log>
 
 #include <QIcon>
 #include <QStack>
@@ -57,7 +58,7 @@ QList<BookmarkMatch> Konqueror::match(const QString &term, bool addEverything)
         }
 
         if (bookmark.isGroup()) { // descend
-            // qDebug(kdbg_code) << "descending into" << bookmark.text();
+            // sonicDebug() << "descending into" << bookmark.text();
             groups.push(bookmarkGroup);
             bookmarkGroup = bookmark.toGroup();
             bookmark = bookmarkGroup.first();
@@ -90,7 +91,7 @@ QList<BookmarkMatch> Konqueror::match(const QString &term, bool addEverything)
 
             bookmark = bookmarkGroup;
             bookmarkGroup = groups.pop();
-            ////qDebug() << "ascending from" << bookmark.text() << "to" << bookmarkGroup.text();
+            ////sonicDebug() << "ascending from" << bookmark.text() << "to" << bookmarkGroup.text();
             bookmark = bookmarkGroup.next(bookmark);
         }
     }

@@ -6,6 +6,8 @@
 
 #include "screenshotmaker.h"
 
+#include <Sonic/Logging/Log>
+
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
@@ -58,7 +60,7 @@ void ScreenshotMaker::take()
 
         QDBusPendingReply<QDBusObjectPath> reply = *watcher;
         if (reply.isError()) {
-            qWarning() << "Failed to take a screenshot:" << reply.error();
+            sonicWarning() << "Failed to take a screenshot:" << reply.error();
             return;
         }
 

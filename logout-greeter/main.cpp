@@ -18,10 +18,14 @@
 #include <QQuickWindow>
 #include <QSurfaceFormat>
 
-#include "debug.h"
 #include "greeter.h"
 
 #include <sessionmanagement.h>
+
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.logout-greeter")
 
 using namespace Qt::StringLiterals;
 
@@ -33,6 +37,7 @@ static bool graphicsDriverIsBroken()
 
 int main(int argc, char *argv[])
 {
+    Sonic::Logging::install();
     QCoreApplication::setAttribute(Qt::AA_DisableSessionManager);
 
     auto format = QSurfaceFormat::defaultFormat();
@@ -43,7 +48,7 @@ int main(int argc, char *argv[])
     QGuiApplication app(argc, argv);
 
     if (graphicsDriverIsBroken()) {
-        qCWarning(LOGOUT_GREETER) << "Graphics driver is broken, falling back to software rendering";
+        sonicWarning() << "Graphics driver is broken, falling back to software rendering";
         QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
     }
 
@@ -80,7 +85,7 @@ int main(int argc, char *argv[])
     auto pkg = KPackage::PackageLoader::self()->loadPackage(QStringLiteral("Plasma/LookAndFeel"), packageName);
 
     if (!pkg.isValid()) {
-        qCWarning(LOGOUT_GREETER) << "Failed to load lookandfeel package" << packageName << "; falling back to the default package";
+        sonicWarning() << "Failed to load lookandfeel package" << packageName << "; falling back to the default package";
         pkg = KPackage::PackageLoader::self()->loadPackage(QStringLiteral("Plasma/LookAndFeel"), QString());
     }
 

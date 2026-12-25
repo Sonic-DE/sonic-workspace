@@ -7,7 +7,6 @@
 #include <config-plasma.h>
 
 #include "autohidescreenedge.h"
-#include "debug.h"
 #include "panelview.h"
 
 #include <KWindowSystem>

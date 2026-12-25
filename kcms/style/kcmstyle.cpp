@@ -16,7 +16,6 @@
 */
 
 #include "kcmstyle.h"
-#include "kcm_style_debug.h"
 
 #include "../kcms-common_p.h"
 #include "styleconfdialog.h"
@@ -43,6 +42,12 @@
 
 #include "previewitem.h"
 #include "styledata.h"
+
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.kcm.style")
+SONIC_LOGGING_AUTO_INSTALL()
 
 using namespace Qt::StringLiterals;
 
@@ -159,14 +164,14 @@ void KCMStyle::configure(const QString &title, const QString &styleName, QQuickI
 
     QLibrary library(QPluginLoader(configPage).fileName());
     if (!library.load()) {
-        qCWarning(KCM_STYLE_DEBUG) << "Failed to load style config page" << configPage << library.errorString();
+        sonicWarning() << "Failed to load style config page" << configPage << library.errorString();
         Q_EMIT showErrorMessage(i18n("There was an error loading the configuration dialog for this style."));
         return;
     }
 
     auto allocPtr = library.resolve("allocate_kstyle_config");
     if (!allocPtr) {
-        qCWarning(KCM_STYLE_DEBUG) << "Failed to resolve allocate_kstyle_config in" << configPage;
+        sonicWarning() << "Failed to resolve allocate_kstyle_config in" << configPage;
         Q_EMIT showErrorMessage(i18n("There was an error loading the configuration dialog for this style."));
         return;
     }
@@ -232,7 +237,7 @@ void KCMStyle::checkGtkConfigKdedModuleLoaded()
         watcher->deleteLater();
 
         if (reply.isError()) {
-            qCWarning(KCM_STYLE_DEBUG) << "Failed to check whether GTK Config KDED module is loaded" << reply.error().message();
+            sonicWarning() << "Failed to check whether GTK Config KDED module is loaded" << reply.error().message();
             return;
         }
 

@@ -10,8 +10,8 @@ ecm_add_qml_module(loginlockscreen
 
 find_package(Qt6VirtualKeyboard REQUIRED)
 find_package(Qt6GuiPrivate REQUIRED)
-target_sources(loginlockscreen PRIVATE virtualkeyboardcontroller.cpp virtualkeyboardcontroller.h)
-target_link_libraries(loginlockscreen PRIVATE Qt6::VirtualKeyboard Qt6::GuiPrivate)
+target_sources(loginlockscreen PRIVATE virtualkeyboardcontroller.cpp virtualkeyboardcontroller.h sonic_logging_component.cpp)
+target_link_libraries(loginlockscreen PRIVATE Qt6::VirtualKeyboard Qt6::GuiPrivate Sonic::Logging)
 
 ecm_target_qml_sources(loginlockscreen
     SOURCES
@@ -23,12 +23,12 @@ ecm_finalize_qml_module(loginlockscreen)
 if(BUILD_TESTING)
     add_executable(virtualkeyboardcontrollertest autotests/virtualkeyboardcontrollertest.cpp virtualkeyboardcontroller.cpp)
     target_include_directories(virtualkeyboardcontrollertest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-    target_link_libraries(virtualkeyboardcontrollertest PRIVATE Qt6::Test Qt6::Qml Qt6::GuiPrivate)
+    target_link_libraries(virtualkeyboardcontrollertest PRIVATE Qt6::Test Qt6::Qml Qt6::GuiPrivate Sonic::Logging)
     add_test(NAME virtualkeyboardcontrollertest COMMAND virtualkeyboardcontrollertest)
     add_executable(virtualkeyboardbackendtest
         autotests/virtualkeyboardbackendtest.cpp virtualkeyboardcontroller.cpp virtualkeyboardcontroller.h)
     target_include_directories(virtualkeyboardbackendtest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-    target_link_libraries(virtualkeyboardbackendtest PRIVATE Qt::Test Qt::Quick Qt::GuiPrivate)
+    target_link_libraries(virtualkeyboardbackendtest PRIVATE Qt::Test Qt::Quick Qt::GuiPrivate Sonic::Logging)
     find_program(XVFB_RUN_EXECUTABLE xvfb-run)
     if(XVFB_RUN_EXECUTABLE)
         add_test(NAME virtualkeyboardbackendtest COMMAND ${XVFB_RUN_EXECUTABLE} -a -s "-screen 0 1280x900x24"

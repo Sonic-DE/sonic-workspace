@@ -8,8 +8,8 @@
 #include "kastatsfavoritesmodel.h"
 #include "actionlist.h"
 #include "appentry.h"
-#include "debug.h"
 #include "fileentry.h"
+#include <Sonic/Logging/Log>
 
 #include <QFileInfo>
 #include <QSortFilterProxyModel>
@@ -85,14 +85,14 @@ public:
             }
 
             if (!entry || !entry->isValid()) {
-                qCDebug(KICKER_DEBUG) << "Entry is not valid" << id << entry.get();
+                sonicDebug() << "Entry is not valid" << id << entry.get();
                 m_id = id;
                 return;
             }
 
             const auto url = entry->url();
 
-            qCDebug(KICKER_DEBUG) << "Original id is: " << id << ", and the url is" << url;
+            sonicDebug() << "Original id is: " << id << ", and the url is" << url;
 
             // Preferred applications need special handling
             if (entry->id().startsWith(QLatin1String("preferred:"))) {
@@ -205,20 +205,20 @@ public:
             return normalizedId(item).value();
         });
 
-        qCDebug(KICKER_DEBUG) << "Loading the ordering " << ordering;
+        sonicDebug() << "Loading the ordering " << ordering;
 
         // Loading the results without emitting any model signals
-        qCDebug(KICKER_DEBUG) << "Query is" << m_query;
+        sonicDebug() << "Query is" << m_query;
         ResultSet results(m_query);
 
         for (const auto &result : results) {
-            qCDebug(KICKER_DEBUG) << "Got " << result.resource() << " -->";
+            sonicDebug() << "Got " << result.resource() << " -->";
             addResult(result.resource(), -1, false, result.mimetype());
         }
 
         if (ordering.length() == 0) {
             // try again with other applets with highest instance number which has the matching apps
-            qCDebug(KICKER_DEBUG) << "No ordering for this applet found, trying others";
+            sonicDebug() << "No ordering for this applet found, trying others";
             const auto allGroups = cfg->groupList();
             int instanceHighest = -1;
             for (const QStringView groupName : allGroups) {
@@ -251,11 +251,11 @@ public:
                             } else {
                                 ordering = groupOrdering + ordering;
                             }
-                            qCDebug(KICKER_DEBUG) << "adding ordering from: " << groupName;
+                            sonicDebug() << "adding ordering from: " << groupName;
                         } else if (instanceN > instanceHighest) {
                             instanceHighest = instanceN;
                             ordering = (groupOrdering.length() != 0) ? groupOrdering : ordering;
-                            qCDebug(KICKER_DEBUG) << "taking ordering from: " << groupName;
+                            sonicDebug() << "taking ordering from: " << groupName;
                         }
                     }
                 }
@@ -289,7 +289,7 @@ public:
         std::ranges::transform(m_items, itemStrings.begin(), [](const NormalizedId &item) {
             return item.value();
         });
-        qCDebug(KICKER_DEBUG) << "After ordering: " << itemStrings;
+        sonicDebug() << "After ordering: " << itemStrings;
     }
 
     void addResult(const QString &_resource, int index, bool notifyModel = true, const QString &mimeType = QString())
@@ -297,7 +297,7 @@ public:
         // We want even files to have a proper URL
         const auto resource = _resource.startsWith(QLatin1Char('/')) ? QUrl::fromLocalFile(_resource).toString() : _resource;
 
-        qCDebug(KICKER_DEBUG) << "Adding result" << resource << "already present?" << m_itemEntries.contains(resource);
+        sonicDebug() << "Adding result" << resource << "already present?" << m_itemEntries.contains(resource);
 
         if (m_itemEntries.contains(resource))
             return;
@@ -305,7 +305,7 @@ public:
         auto entry = entryForResource(resource, mimeType);
 
         if (!entry || !entry->isValid()) {
-            qCDebug(KICKER_DEBUG) << "Entry is not valid!" << resource;
+            sonicDebug() << "Entry is not valid!" << resource;
             return;
         }
 
@@ -366,7 +366,7 @@ public:
             return;
         }
 
-        qCDebug(KICKER_DEBUG) << "Removing result" << resource;
+        sonicDebug() << "Removing result" << resource;
 
         auto index = m_items.indexOf(normalized);
 
@@ -461,7 +461,7 @@ public:
             m_items.move(from, to);
             q->endMoveRows();
 
-            qCDebug(KICKER_DEBUG) << "Save ordering (from Private::move) -->";
+            sonicDebug() << "Save ordering (from Private::move) -->";
             saveOrdering();
         }
     }
@@ -474,7 +474,7 @@ public:
             ids << item.value();
         }
 
-        qCDebug(KICKER_DEBUG) << "Save ordering (from Private::saveOrdering) -->";
+        sonicDebug() << "Save ordering (from Private::saveOrdering) -->";
         saveOrdering(ids, m_clientId, m_activities.currentActivity());
     }
 
@@ -484,7 +484,7 @@ public:
 
         QStringList activities{currentActivity, QStringLiteral("global")};
 
-        qCDebug(KICKER_DEBUG) << "Saving ordering for" << currentActivity << "and global" << ids;
+        sonicDebug() << "Saving ordering for" << currentActivity << "and global" << ids;
 
         for (const auto &activity : activities) {
             const QString groupName = u"Favorites-" + clientId + u'-' + activity;
@@ -516,7 +516,7 @@ KAStatsFavoritesModel::KAStatsFavoritesModel(QObject *parent)
     , m_activities(new KActivities::Consumer(this))
 {
     connect(m_activities, &KActivities::Consumer::currentActivityChanged, this, [&](const QString &currentActivity) {
-        qCDebug(KICKER_DEBUG) << "Activity just got changed to" << currentActivity;
+        sonicDebug() << "Activity just got changed to" << currentActivity;
         Q_UNUSED(currentActivity);
         if (d && m_activities->serviceStatus() == KActivities::Consumer::Running /*PLASMA-WORKSPACE-125Z*/) {
             auto clientId = d->m_clientId;
@@ -544,7 +544,7 @@ KAStatsFavoritesModel::~KAStatsFavoritesModel()
 
 void KAStatsFavoritesModel::initForClient(const QString &clientId)
 {
-    qCDebug(KICKER_DEBUG) << "initForClient" << clientId;
+    sonicDebug() << "initForClient" << clientId;
 
     setSourceModel(nullptr);
     delete d;
@@ -589,14 +589,14 @@ void KAStatsFavoritesModel::setEnabled(bool enable)
 
 QStringList KAStatsFavoritesModel::favorites() const
 {
-    qCWarning(KICKER_DEBUG) << "KAStatsFavoritesModel::favorites returns nothing, it is here just to keep the API backwards-compatible";
+    sonicWarning() << "KAStatsFavoritesModel::favorites returns nothing, it is here just to keep the API backwards-compatible";
     return {};
 }
 
 void KAStatsFavoritesModel::setFavorites(const QStringList &favorites)
 {
     Q_UNUSED(favorites);
-    qCWarning(KICKER_DEBUG) << "KAStatsFavoritesModel::setFavorites is ignored";
+    sonicWarning() << "KAStatsFavoritesModel::setFavorites is ignored";
 }
 
 bool KAStatsFavoritesModel::isFavorite(const QString &id) const
@@ -629,7 +629,7 @@ void KAStatsFavoritesModel::portOldFavorites(const QStringList &_ids)
 
     const auto ids = prepend + (ignoreDefaults ? QStringList() : _ids) + append;
 
-    qCDebug(KICKER_DEBUG) << "portOldFavorites" << ids;
+    sonicDebug() << "portOldFavorites" << ids;
 
     const QString activityId = QStringLiteral(":global");
     std::ranges::for_each(ids, [&](const QString &id) {
@@ -641,7 +641,7 @@ void KAStatsFavoritesModel::portOldFavorites(const QStringList &_ids)
     setSourceModel(nullptr);
     delete std::exchange(d, nullptr);
 
-    qCDebug(KICKER_DEBUG) << "Save ordering (from portOldFavorites) -->";
+    sonicDebug() << "Save ordering (from portOldFavorites) -->";
     Private::saveOrdering(ids, clientId, m_activities->currentActivity());
 
     QTimer::singleShot(500, this, std::bind(&KAStatsFavoritesModel::initForClient, this, clientId));
@@ -649,25 +649,25 @@ void KAStatsFavoritesModel::portOldFavorites(const QStringList &_ids)
 
 void KAStatsFavoritesModel::addFavorite(const QString &id, int index)
 {
-    qCDebug(KICKER_DEBUG) << "addFavorite" << id << index << " -->";
+    sonicDebug() << "addFavorite" << id << index << " -->";
     addFavoriteTo(id, QStringLiteral(":global"), index);
 }
 
 void KAStatsFavoritesModel::removeFavorite(const QString &id)
 {
-    qCDebug(KICKER_DEBUG) << "removeFavorite" << id << " -->";
+    sonicDebug() << "removeFavorite" << id << " -->";
     removeFavoriteFrom(id, QStringLiteral(":any"));
 }
 
 void KAStatsFavoritesModel::addFavoriteTo(const QString &id, const QString &activityId, int index)
 {
-    qCDebug(KICKER_DEBUG) << "addFavoriteTo" << id << activityId << index << " -->";
+    sonicDebug() << "addFavoriteTo" << id << activityId << index << " -->";
     addFavoriteTo(id, Activity(activityId), index);
 }
 
 void KAStatsFavoritesModel::removeFavoriteFrom(const QString &id, const QString &activityId)
 {
-    qCDebug(KICKER_DEBUG) << "removeFavoriteFrom" << id << activityId << " -->";
+    sonicDebug() << "removeFavoriteFrom" << id << activityId << " -->";
     removeFavoriteFrom(id, Activity(activityId));
 }
 
@@ -688,7 +688,7 @@ void KAStatsFavoritesModel::addFavoriteTo(const QString &id, const Activity &act
 
     const auto url = d->normalizedId(id).value();
 
-    qCDebug(KICKER_DEBUG) << "addFavoriteTo" << id << activity << index << url << " (actual)";
+    sonicDebug() << "addFavoriteTo" << id << activity << index << url << " (actual)";
 
     if (url.isEmpty())
         return;
@@ -703,7 +703,7 @@ void KAStatsFavoritesModel::removeFavoriteFrom(const QString &id, const Activity
 
     Q_ASSERT(!activity.values.isEmpty());
 
-    qCDebug(KICKER_DEBUG) << "removeFavoriteFrom" << id << activity;
+    sonicDebug() << "removeFavoriteFrom" << id << activity;
 
     if (!isFavorite(id)) {
         return;
@@ -737,9 +737,9 @@ void KAStatsFavoritesModel::setFavoriteOn(const QString &id, const QString &acti
 
     const auto url = d->normalizedId(id).value();
 
-    qCDebug(KICKER_DEBUG) << "setFavoriteOn" << id << activityId << url << " (actual)";
+    sonicDebug() << "setFavoriteOn" << id << activityId << url << " (actual)";
 
-    qCDebug(KICKER_DEBUG) << "%%%%%%%%%%% Activity is" << activityId;
+    sonicDebug() << "%%%%%%%%%%% Activity is" << activityId;
     if (activityId.isEmpty() || activityId == QLatin1String(":any") || activityId == QLatin1String(":global")
         || activityId == m_activities->currentActivity()) {
         d->m_ignoredItems << url;
@@ -791,7 +791,7 @@ QString KAStatsFavoritesModel::activityNameForId(const QString &activityId) cons
 QStringList KAStatsFavoritesModel::linkedActivitiesFor(const QString &id) const
 {
     if (!d) {
-        qCDebug(KICKER_DEBUG) << "Linked for" << id << "is empty, no Private instance";
+        sonicDebug() << "Linked for" << id << "is empty, no Private instance";
         return {};
     }
 
@@ -802,7 +802,7 @@ QStringList KAStatsFavoritesModel::linkedActivitiesFor(const QString &id) const
     }
 
     if (url.isEmpty()) {
-        qCDebug(KICKER_DEBUG) << "The url for" << id << "is empty";
+        sonicDebug() << "The url for" << id << "is empty";
         return {};
     }
 
@@ -811,11 +811,11 @@ QStringList KAStatsFavoritesModel::linkedActivitiesFor(const QString &id) const
     ResultSet results(query);
 
     for (const auto &result : results) {
-        qCDebug(KICKER_DEBUG) << "Returning" << result.linkedActivities() << "for" << id << url;
+        sonicDebug() << "Returning" << result.linkedActivities() << "for" << id << url;
         return result.linkedActivities();
     }
 
-    qCDebug(KICKER_DEBUG) << "Returning empty list of activities for" << id << url;
+    sonicDebug() << "Returning empty list of activities for" << id << url;
     return {};
 }
 

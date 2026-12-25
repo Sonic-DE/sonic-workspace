@@ -32,14 +32,6 @@ if(GLIBC_LOCALE_GEN)
         ${kcm_regionandlang_PART_SRCS}
         localegeneratorglibc.cpp localegeneratorglibc.h)
 endif()
-ecm_qt_declare_logging_category(
-    kcm_regionandlang_PART_SRCS
-    HEADER kcm_regionandlang_debug.h
-    IDENTIFIER KCM_REGIONANDLANG
-    CATEGORY_NAME org.kde.kcm_regionandlang
-    DESCRIPTION "Region and Language KCM"
-    EXPORT kcm_regionandlang
-)
 
 ################ Build helper and add additional source files #############
 if(REGION_LANG_GENERATE_LOCALE_HELPER)
@@ -55,11 +47,6 @@ endif()
 #################### Declare target #######################
 kcmutils_add_qml_kcm(kcm_regionandlang SOURCES ${kcm_regionandlang_PART_SRCS})
 
-ecm_qt_install_logging_categories(
-    EXPORT kcm_regionandlang
-    DESTINATION "${KDE_INSTALL_LOGGINGCATEGORIESDIR}"
-)
-
 ################# Link libraries ####################
 target_link_libraries(kcm_regionandlang PRIVATE
     kcm_regionandlang_example_static
@@ -71,6 +58,7 @@ target_link_libraries(kcm_regionandlang PRIVATE
     KF6::ItemModels
     KF6::GuiAddons
     Qt::Quick
+    Sonic::Logging
 )
 
 ########### unit tests ##############

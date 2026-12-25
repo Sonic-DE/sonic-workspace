@@ -14,6 +14,7 @@ target_sources(containmentlayoutmanagerplugin PRIVATE
     itemcontainer.cpp itemcontainer.h
     resizehandle.cpp resizehandle.h
     plasmabackground.cpp plasmabackground.h
+    sonic_logging_component.cpp
 )
 
 ecm_target_qml_sources(containmentlayoutmanagerplugin
@@ -35,14 +36,7 @@ target_link_libraries(containmentlayoutmanagerplugin
         PRIVATE
             Qt::Qml Qt::Quick
             Plasma::Plasma Plasma::PlasmaQuick
+            Sonic::Logging
     )
-
-ecm_qt_declare_logging_category(containmentlayoutmanagerplugin
-    HEADER containmentlayoutmanager_debug.h
-    IDENTIFIER CONTAINMENTLAYOUTMANAGER_DEBUG
-    CATEGORY_NAME org.kde.plasma.containmentlayoutmanager
-    DESCRIPTION "plasma container layout manager"
-    EXPORT PLASMAWORKSPACE
-)
 
 ecm_finalize_qml_module(containmentlayoutmanagerplugin)

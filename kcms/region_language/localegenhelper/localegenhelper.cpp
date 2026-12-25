@@ -10,9 +10,13 @@
 #include <KLocalizedString>
 
 #include <QDBusConnection>
-#include <QDebug>
+
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
 
 #include <chrono>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.localegen-helper")
 
 using namespace Qt::StringLiterals;
 
@@ -21,11 +25,11 @@ LocaleGenHelper::LocaleGenHelper()
 {
     new LocaleGenHelperAdaptor(this);
     if (!QDBusConnection::systemBus().registerService(QStringLiteral("org.kde.localegenhelper"))) {
-        qWarning() << "another helper is already running";
+        sonicWarning() << "another helper is already running";
         QCoreApplication::instance()->exit();
     }
     if (!QDBusConnection::systemBus().registerObject(QStringLiteral("/LocaleGenHelper"), this)) {
-        qWarning() << "unable to register service interface to dbus";
+        sonicWarning() << "unable to register service interface to dbus";
         QCoreApplication::instance()->exit();
     }
     connect(m_authority, &PolkitQt1::Authority::checkAuthorizationFinished, this, &LocaleGenHelper::enableLocalesPrivate);
@@ -37,7 +41,7 @@ LocaleGenHelper::LocaleGenHelper()
 
 void LocaleGenHelper::enableLocales(const QStringList &locales)
 {
-    qDebug() << locales;
+    sonicDebug() << locales;
     if (m_timer.isActive()) {
         m_timer.stop();
     }
@@ -60,7 +64,7 @@ void LocaleGenHelper::enableLocales(const QStringList &locales)
 
 void LocaleGenHelper::enableLocalesPrivate(PolkitQt1::Authority::Result result)
 {
-    qDebug() << result;
+    sonicDebug() << result;
     if (result != PolkitQt1::Authority::Result::Yes) {
         Q_EMIT error(i18n("Unauthorized to edit locale configuration file"));
         exitAfterTimeOut();
@@ -189,6 +193,7 @@ void LocaleGenHelper::processLocales(const QStringList &locales)
 
 int main(int argc, char *argv[])
 {
+    Sonic::Logging::install();
     QCoreApplication app(argc, argv);
     LocaleGenHelper generator;
     return app.exec();

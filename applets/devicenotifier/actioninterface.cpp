@@ -9,7 +9,7 @@
 #include "actioninterface.h"
 
 #include <QStandardPaths>
-#include <devicenotifier_debug.h>
+#include <Sonic/Logging/Log>
 
 #include <KApplicationTrader>
 #include <KConfigGroup>
@@ -50,7 +50,7 @@ int MacroExpander::expandEscapedMacro(const QString &str, int pos, QStringList &
         if (device.is<Solid::StorageAccess>()) {
             ret << device.as<Solid::StorageAccess>()->filePath();
         } else {
-            qCWarning(APPLETS::DEVICENOTIFIER) << "DeviceServiceAction::execute: " << device.udi() << " is not a StorageAccess device";
+            sonicWarning() << "DeviceServiceAction::execute: " << device.udi() << " is not a StorageAccess device";
         }
         break;
     case 'd': // Device node
@@ -58,7 +58,7 @@ int MacroExpander::expandEscapedMacro(const QString &str, int pos, QStringList &
         if (device.is<Solid::Block>()) {
             ret << device.as<Solid::Block>()->device();
         } else {
-            qCWarning(APPLETS::DEVICENOTIFIER) << "DeviceServiceAction::execute: " << device.udi() << " is not a Block device";
+            sonicWarning() << "DeviceServiceAction::execute: " << device.udi() << " is not a Block device";
         }
         break;
     case 'i': // UDI
@@ -94,12 +94,12 @@ QString ActionInterface::predicate() const
 
 void ActionInterface::triggered()
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Default action triggered: " << predicate();
+    sonicDebug() << "Default action triggered: " << predicate();
     const QString filePath = QStandardPaths::locate(QStandardPaths::GenericDataLocation, u"solid/actions/" + predicate());
 
     auto services = KService(filePath).actions();
     if (services.size() < 1) {
-        qWarning() << "Failed to resolve hotplugjob action" << predicate() << filePath;
+        sonicWarning() << "Failed to resolve hotplugjob action" << predicate() << filePath;
         return;
     }
     // Cannot be > 1, we only have one filePath, and < 1 was handled as error.
@@ -113,20 +113,20 @@ void ActionInterface::triggered()
     // Skip mounting for actions that explicitly request we don't do that (e.g. editing partitions)
     const bool mountingRequired = !m_service->service()->property<bool>(QStringLiteral("X-KDE-SkipMount"));
     if (storageIsAccessible && mountingRequired) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "DelayedExecutor " << m_storageInfo->device().udi() << " : Device is not mounted. Mounting";
+        sonicDebug() << "DelayedExecutor " << m_storageInfo->device().udi() << " : Device is not mounted. Mounting";
 
         connect(m_stateInfo.get(), &StateInfo::stateChanged, this, &ActionInterface::storageSetupDone);
 
         device.as<Solid::StorageAccess>()->setup();
     } else {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "DelayedExecutor " << m_storageInfo->device().udi() << " : Triggering action";
+        sonicDebug() << "DelayedExecutor " << m_storageInfo->device().udi() << " : Triggering action";
         delayedExecute();
     }
 }
 
 bool ActionInterface::isValid() const
 {
-    qCWarning(APPLETS::DEVICENOTIFIER) << "Action: " << predicate() << " not valid";
+    sonicWarning() << "Action: " << predicate() << " not valid";
     return false;
 }
 
@@ -138,9 +138,9 @@ void ActionInterface::storageSetupDone(const QString &udi)
         // Disconnect to prevent multiple invocations
         disconnect(m_stateInfo.get(), &StateInfo::stateChanged, this, &ActionInterface::storageSetupDone);
 
-        qCDebug(APPLETS::DEVICENOTIFIER) << "DelayedExecutor " << m_storageInfo->device().udi() << " : Mounting finished";
+        sonicDebug() << "DelayedExecutor " << m_storageInfo->device().udi() << " : Mounting finished";
         if (m_stateInfo->isMounted()) {
-            qCDebug(APPLETS::DEVICENOTIFIER) << "DelayedExecutor " << m_storageInfo->device().udi() << " : Mounting successful. Triggering action";
+            sonicDebug() << "DelayedExecutor " << m_storageInfo->device().udi() << " : Mounting successful. Triggering action";
             delayedExecute();
         }
         m_service.reset();

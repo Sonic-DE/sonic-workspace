@@ -7,4 +7,5 @@ kcoreaddons_add_plugin(wallpaperfileitemaction
 target_link_libraries(wallpaperfileitemaction
     KF6::KIOWidgets
     KF6::I18n
+    Sonic::Logging
 )

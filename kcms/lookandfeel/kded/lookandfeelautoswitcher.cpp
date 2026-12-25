@@ -7,7 +7,6 @@
 #include "lookandfeelautoswitcher.h"
 #include "idletimeout.h"
 #include "klookandfeelmanager.h"
-#include "logging.h"
 #include "lookandfeelautoswitcherstate.h"
 #include "lookandfeelsettings.h"
 
@@ -15,8 +14,13 @@
 #include <KPluginFactory>
 
 #include <QDateTime>
-#include <QDebug>
 #include <algorithm>
+
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.lookandfeelautoswitcher")
+SONIC_LOGGING_AUTO_INSTALL()
 
 K_PLUGIN_CLASS_WITH_JSON(LookAndFeelAutoSwitcher, "lookandfeelautoswitcher.json")
 
@@ -62,12 +66,12 @@ void LookAndFeelAutoSwitcher::onConfigChanged(const KConfigGroup &group, const Q
 void LookAndFeelAutoSwitcher::reconfigure()
 {
     if (!m_settings->automaticLookAndFeel()) {
-        qCDebug(LOOKANDFEELAUTOSWITCHER) << "Disabling automatic theme switching";
+        sonicDebug() << "Disabling automatic theme switching";
         m_scheduleTimer.reset();
         m_scheduleProvider.reset();
         m_skewMonitor.reset();
     } else {
-        qCDebug(LOOKANDFEELAUTOSWITCHER) << "Enabling automatic theme switching";
+        sonicDebug() << "Enabling automatic theme switching";
 
         if (!m_skewMonitor) {
             m_skewMonitor = std::make_unique<KSystemClockSkewNotifier>();
@@ -120,7 +124,7 @@ QString LookAndFeelAutoSwitcher::lookAndFeelAtDateTime(const QDateTime &dateTime
 
 void LookAndFeelAutoSwitcher::applyLookAndFeel(const QString &id)
 {
-    qCDebug(LOOKANDFEELAUTOSWITCHER) << "Applying" << id << "global theme";
+    sonicDebug() << "Applying" << id << "global theme";
 
     if (m_settings->lookAndFeelPackage() == id) {
         return;
@@ -152,7 +156,7 @@ void LookAndFeelAutoSwitcher::reschedule()
 
     m_scheduleTimer->start(rescheduleDateTime - now);
 
-    qCDebug(LOOKANDFEELAUTOSWITCHER) << "Next transition will occur at" << rescheduleDateTime << "in" << (rescheduleDateTime - now).count() << "milliseconds";
+    sonicDebug() << "Next transition will occur at" << rescheduleDateTime << "in" << (rescheduleDateTime - now).count() << "milliseconds";
 }
 
 void LookAndFeelAutoSwitcher::rescheduleAndUpdateAuto()
@@ -178,14 +182,14 @@ void LookAndFeelAutoSwitcher::rescheduleAndUpdateIdle()
 
 void LookAndFeelAutoSwitcher::updateNow()
 {
-    qCDebug(LOOKANDFEELAUTOSWITCHER) << "Attempting to update the global theme now";
+    sonicDebug() << "Attempting to update the global theme now";
     m_idleTimeout.reset();
     applyLookAndFeel(lookAndFeelAtDateTime(QDateTime::currentDateTime()));
 }
 
 void LookAndFeelAutoSwitcher::updateIdle()
 {
-    qCDebug(LOOKANDFEELAUTOSWITCHER) << "Attempting to update the global theme on idleness";
+    sonicDebug() << "Attempting to update the global theme on idleness";
     const std::chrono::seconds idleInterval(m_settings->automaticLookAndFeelIdleInterval());
     m_idleTimeout = std::make_unique<IdleTimeout>(idleInterval);
     connect(m_idleTimeout.get(), &IdleTimeout::timeout, this, [this]() {

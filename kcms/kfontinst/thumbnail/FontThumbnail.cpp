@@ -11,7 +11,6 @@
 #include <KZip>
 
 #include <QApplication>
-#include <QDebug>
 #include <QDir>
 #include <QFile>
 #include <QImage>
@@ -19,7 +18,9 @@
 #include <QPalette>
 #include <QTemporaryDir>
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.fontthumbnail")
 
 CFontThumbnail::CFontThumbnail(QObject *parent, const QVariantList &args)
     : KIO::ThumbnailCreator(parent, args)
@@ -34,7 +35,7 @@ KIO::ThumbnailResult CFontThumbnail::create(const KIO::ThumbnailRequest &request
     QString realPath(path);
     QTemporaryDir *tempDir = nullptr;
 
-    qCDebug(KCM_KFONTINST_THUMBNAIL) << "Create font thumbnail for:" << path << Qt::endl;
+    sonicDebug() << "Create font thumbnail for:" << path << Qt::endl;
 
     // Is this an application/vnd.kde.fontspackage file? If so, extract 1 scalable font...
     QMimeDatabase db;

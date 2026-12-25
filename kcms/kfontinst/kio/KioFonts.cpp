@@ -12,10 +12,8 @@
 #include "KfiConstants.h"
 #include "Misc.h"
 #include "Style.h"
-#include "debug.h"
 #include <KZip>
 #include <QCoreApplication>
-#include <QDebug>
 #include <QFile>
 #include <QMimeDatabase>
 #include <QTemporaryDir>
@@ -27,6 +25,10 @@
 #include <pwd.h>
 #include <sys/stat.h>
 #include <unistd.h>
+
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.kio-fonts")
 
 using namespace Qt::StringLiterals;
 
@@ -160,7 +162,7 @@ CKioFonts::~CKioFonts()
 
 KIO::WorkerResult CKioFonts::listDir(const QUrl &url)
 {
-    qCDebug(KCM_KFONTINST_KIO) << url;
+    sonicDebug() << url;
 
     KIO::UDSEntry ownRootEntry;
     ownRootEntry.reserve(4);
@@ -176,7 +178,7 @@ KIO::WorkerResult CKioFonts::listDir(const QUrl &url)
 
     switch (folder) {
     case FOLDER_ROOT:
-        qCDebug(KCM_KFONTINST_KIO) << "List root folder";
+        sonicDebug() << "List root folder";
         totalSize(2);
         createUDSEntry(entry, FOLDER_SYS);
         listEntry(entry);
@@ -200,7 +202,7 @@ KIO::WorkerResult CKioFonts::listDir(const QUrl &url)
 
 KIO::WorkerResult CKioFonts::put(const QUrl &url, int /*permissions*/, KIO::JobFlags /*flags*/)
 {
-    qCDebug(KCM_KFONTINST_KIO) << url;
+    sonicDebug() << url;
     QStringList pathList(url.adjusted(QUrl::StripTrailingSlash).path().split(QLatin1Char('/'), Qt::SkipEmptyParts));
     EFolder folder(getFolder(pathList));
 
@@ -251,7 +253,7 @@ KIO::WorkerResult CKioFonts::put(const QUrl &url, int /*permissions*/, KIO::JobF
 
 KIO::WorkerResult CKioFonts::get(const QUrl &url)
 {
-    qCDebug(KCM_KFONTINST_KIO) << url;
+    sonicDebug() << url;
     QStringList pathList(url.adjusted(QUrl::StripTrailingSlash).path().split(QLatin1Char('/'), Qt::SkipEmptyParts));
     EFolder folder(getFolder(pathList));
     Family family(getFont(url, folder));
@@ -289,7 +291,7 @@ KIO::WorkerResult CKioFonts::get(const QUrl &url)
                 end = (*style).files().end();
                 for (; it != end && hidden; ++it) {
                     if (isScalable((*it).path())) {
-                        qCDebug(KCM_KFONTINST_KIO) << "hasMetaData(\"thumbnail\"), so return FILE: " << (*it).path() << " / " << (*it).index();
+                        sonicDebug() << "hasMetaData(\"thumbnail\"), so return FILE: " << (*it).path() << " / " << (*it).index();
                         stream << KFI_PATH_KEY << (*it).path() << Qt::endl << KFI_FACE_KEY << (*it).index() << Qt::endl;
                         found = true;
                         break;
@@ -297,11 +299,11 @@ KIO::WorkerResult CKioFonts::get(const QUrl &url)
                 }
 
                 if (!found) {
-                    qCDebug(KCM_KFONTINST_KIO) << "hasMetaData(\"thumbnail\"), so return Url: " << url;
+                    sonicDebug() << "hasMetaData(\"thumbnail\"), so return Url: " << url;
                     stream << url.toDisplayString();
                 }
             } else {
-                qCDebug(KCM_KFONTINST_KIO) << "hasMetaData(\"thumbnail\"), so return DETAILS: " << family.name() << " / " << (*style).value();
+                sonicDebug() << "hasMetaData(\"thumbnail\"), so return DETAILS: " << family.name() << " / " << (*style).value();
 
                 stream << KFI_NAME_KEY << family.name() << Qt::endl << KFI_STYLE_KEY << (*style).value() << Qt::endl;
             }
@@ -311,7 +313,7 @@ KIO::WorkerResult CKioFonts::get(const QUrl &url)
             processedSize(array.size());
             data(QByteArray());
             processedSize(array.size());
-            qCDebug(KCM_KFONTINST_KIO) << "Finished thumbnail...";
+            sonicDebug() << "Finished thumbnail...";
             return KIO::WorkerResult::pass();
         }
 
@@ -361,7 +363,7 @@ KIO::WorkerResult CKioFonts::get(const QUrl &url)
         }
 
         QByteArray realPathC(QFile::encodeName(realPath));
-        qCDebug(KCM_KFONTINST_KIO) << "real: " << realPathC;
+        sonicDebug() << "real: " << realPathC;
 
         if (-2 == QT_STAT(realPathC.constData(), &buff)) {
             return KIO::WorkerResult::fail(EACCES == errno ? KIO::ERR_ACCESS_DENIED : KIO::ERR_DOES_NOT_EXIST, url.toDisplayString());
@@ -441,7 +443,7 @@ KIO::WorkerResult CKioFonts::rename(const QUrl &, const QUrl &, KIO::JobFlags)
 
 KIO::WorkerResult CKioFonts::del(const QUrl &url, bool isFile)
 {
-    qCDebug(KCM_KFONTINST_KIO) << url;
+    sonicDebug() << url;
     QStringList pathList(url.adjusted(QUrl::StripTrailingSlash).path().split(QLatin1Char('/'), Qt::SkipEmptyParts));
     EFolder folder(getFolder(pathList));
     QString name(removeKnownExtension(url));
@@ -463,7 +465,7 @@ KIO::WorkerResult CKioFonts::del(const QUrl &url, bool isFile)
 
 KIO::WorkerResult CKioFonts::stat(const QUrl &url)
 {
-    qCDebug(KCM_KFONTINST_KIO) << url;
+    sonicDebug() << url;
 
     QStringList pathList(url.adjusted(QUrl::StripTrailingSlash).path().split(QLatin1Char('/'), Qt::SkipEmptyParts));
     EFolder folder = getFolder(pathList);
@@ -509,13 +511,13 @@ KIO::WorkerResult CKioFonts::special(const QByteArray &a)
 
 void CKioFonts::listFolder(KIO::UDSEntry &entry, EFolder folder)
 {
-    qCDebug(KCM_KFONTINST_KIO) << folder;
+    sonicDebug() << folder;
 
     int styleCount(0);
     KFI::Families families(m_interface->list(FOLDER_SYS == folder));
     FamilyCont::ConstIterator family(families.items.begin()), end(families.items.end());
 
-    qCDebug(KCM_KFONTINST_KIO) << "Num families:" << families.items.count();
+    sonicDebug() << "Num families:" << families.items.count();
 
     for (; family != end; ++family) {
         StyleCont::ConstIterator styleIt((*family).styles().begin()), styleEnd((*family).styles().end());
@@ -570,7 +572,7 @@ bool CKioFonts::createStatEntry(KIO::UDSEntry &entry, const QUrl &url, EFolder f
 
 void CKioFonts::createUDSEntry(KIO::UDSEntry &entry, EFolder folder)
 {
-    qCDebug(KCM_KFONTINST_KIO) << QString(FOLDER_SYS == folder ? KFI_KIO_FONTS_SYS.toString() : KFI_KIO_FONTS_USER.toString());
+    sonicDebug() << QString(FOLDER_SYS == folder ? KFI_KIO_FONTS_SYS.toString() : KFI_KIO_FONTS_USER.toString());
     entry.clear();
     entry.fastInsert(KIO::UDSEntry::UDS_NAME,
                      FOLDER_ROOT == folder || Misc::root() ? i18n("Fonts")
@@ -591,7 +593,7 @@ bool CKioFonts::createUDSEntry(KIO::UDSEntry &entry, const Family &family, const
     QList<File> files;
     bool hidden = true, haveExtraFiles = false;
 
-    qCDebug(KCM_KFONTINST_KIO) << name;
+    sonicDebug() << name;
 
     for (; file != fileEnd; ++file) {
         size += getSize((*file).path());
@@ -693,7 +695,7 @@ Family CKioFonts::getFont(const QUrl &url, EFolder folder)
 {
     QString name(removeKnownExtension(url));
 
-    qCDebug(KCM_KFONTINST_KIO) << url << name;
+    sonicDebug() << url << name;
 
     return m_interface->statFont(name, FOLDER_SYS == folder);
 }

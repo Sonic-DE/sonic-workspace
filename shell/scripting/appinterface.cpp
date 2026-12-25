@@ -25,8 +25,8 @@
 #include <X11/Xlib.h>
 #include <fixx11h.h>
 
-#include "debug.h"
 #include "scriptengine.h"
+#include <Sonic/Logging/Log>
 
 using namespace Qt::StringLiterals;
 
@@ -73,7 +73,7 @@ QList<int> AppInterface::panelIds() const
     QList<int> panels;
 
     for (const auto conts = m_env->corona()->containments(); Plasma::Containment *c : conts) {
-        // qDebug() << "checking" << (QObject*)c << isPanel(c);
+        // sonicDebug() << "checking" << (QObject*)c << isPanel(c);
         if (ScriptEngine::isPanel(c)) {
             panels.append(c->id());
         }
@@ -151,7 +151,7 @@ void AppInterface::sleep(int ms)
     // event processing from QML and offer a wide array of sources for
     // segfaulting. There isn't really a need to sleep from the scripting API,
     // so it was turned no-op.
-    qCWarning(PLASMASHELL) << "Plasma scripting sleep() is deprecated and does nothing!";
+    sonicWarning() << "Plasma scripting sleep() is deprecated and does nothing!";
 }
 
 bool AppInterface::hasBattery() const

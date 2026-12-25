@@ -9,4 +9,5 @@ target_link_libraries(ktimezoned
    KF6::CoreAddons # KDirWatch
    KF6::DBusAddons # kdedmodule
    KF6::ConfigCore # KConfig[Group]
+   Sonic::Logging
 )

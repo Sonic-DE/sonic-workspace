@@ -29,15 +29,7 @@ target_link_libraries(appmenu
     dbusmenuqt
 )
 
-target_link_libraries(appmenu XCB::XCB)
-
-ecm_qt_declare_logging_category(appmenu
-    HEADER appmenu_debug.h
-    IDENTIFIER APPMENU_DEBUG
-    CATEGORY_NAME org.kde.plasma.appmenu
-    DESCRIPTION "appmenu"
-    EXPORT PLASMAWORKSPACE
-)
+target_link_libraries(appmenu XCB::XCB Sonic::Logging)
 
 ########### install files ###############
 

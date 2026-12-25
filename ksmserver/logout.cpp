@@ -15,7 +15,7 @@
 #include <config-ksmserver.h>
 #include <config-workspace.h>
 
-#include <ksmserver_debug.h>
+#include <Sonic/Logging/Log>
 
 #include <pwd.h>
 #include <sys/param.h>
@@ -63,7 +63,7 @@ enum KWinSessionState {
 
 bool KSMServer::closeSession()
 {
-    qCDebug(KSMSERVER) << "Close session called. Current state is:" << state;
+    sonicDebug() << "Close session called. Current state is:" << state;
 
     Q_ASSERT(calledFromDBus());
     setDelayedReply(true);
@@ -103,7 +103,7 @@ void KSMServer::performLogout()
     KConfigGroup cg(KSharedConfig::openConfig(), QStringLiteral("General"));
     saveSession = (cg.readEntry("loginMode", QStringLiteral("restorePreviousLogout")) == QLatin1String("restorePreviousLogout"));
 
-    qCDebug(KSMSERVER) << "saveSession is " << saveSession;
+    sonicDebug() << "saveSession is " << saveSession;
 
     if (saveSession) {
         sessionGroup = SESSION_PREFIX + SESSION_PREVIOUS_LOGOUT;
@@ -120,7 +120,7 @@ void KSMServer::performLogout()
     if (saveSession) {
         setStateReply.waitForFinished(); // do we have to wait for this to finish?
 
-        qCDebug(KSMSERVER) << "Telling KWin we're about to save session" << currentSession();
+        sonicDebug() << "Telling KWin we're about to save session" << currentSession();
 
         auto saveSessionCall = m_kwinInterface->aboutToSaveSession(currentSession());
         // We need to wait for KWin to save the initial state, e.g. active client and
@@ -138,7 +138,7 @@ void KSMServer::performLogout()
         SmsSaveYourself(c->connection(), saveType, true, SmInteractStyleAny, false);
     }
 
-    qCDebug(KSMSERVER) << "clients should be empty, " << clients.count();
+    sonicDebug() << "clients should be empty, " << clients.count();
 
     if (clients.isEmpty()) {
         completeShutdownOrCheckpoint();
@@ -263,9 +263,9 @@ void KSMServer::handlePendingInteractions()
 void KSMServer::cancelShutdown(KSMClient *c)
 {
     clientInteracting = nullptr;
-    qCDebug(KSMSERVER) << state;
+    sonicDebug() << state;
     {
-        qCDebug(KSMSERVER) << "Client " << c->program() << " (" << c->clientId() << ") canceled shutdown.";
+        sonicDebug() << "Client " << c->program() << " (" << c->clientId() << ") canceled shutdown.";
         KNotification::event(QStringLiteral("cancellogout"), i18n("Logout canceled by '%1'", c->program()), QPixmap(), KNotification::DefaultEvent);
         for (KSMClient *c : std::as_const(clients)) {
             SmsShutdownCancelled(c->connection());
@@ -315,7 +315,7 @@ void KSMServer::protectionTimeout()
 
     for (KSMClient *c : std::as_const(clients)) {
         if (!c->saveYourselfDone && !c->waitForPhase2) {
-            qCDebug(KSMSERVER) << "protectionTimeout: client " << c->program() << "(" << c->clientId() << ")";
+            sonicDebug() << "protectionTimeout: client " << c->program() << "(" << c->clientId() << ")";
             c->saveYourselfDone = true;
         }
     }
@@ -325,7 +325,7 @@ void KSMServer::protectionTimeout()
 
 void KSMServer::completeShutdownOrCheckpoint()
 {
-    qCDebug(KSMSERVER) << "completeShutdownOrCheckpoint called";
+    sonicDebug() << "completeShutdownOrCheckpoint called";
     if (state != Shutdown && state != Checkpoint)
         return;
 
@@ -357,7 +357,7 @@ void KSMServer::completeShutdownOrCheckpoint()
         discardSession();
     }
 
-    qCDebug(KSMSERVER) << "state is " << state;
+    sonicDebug() << "state is " << state;
     if (state == Shutdown) {
         KNotification *n = KNotification::event(QStringLiteral("exitkde"),
                                                 i18nc("@info:status", "Session is exiting"),
@@ -385,7 +385,7 @@ void KSMServer::completeShutdownOrCheckpoint()
 
 void KSMServer::startKilling()
 {
-    qCDebug(KSMSERVER) << "Starting killing clients";
+    sonicDebug() << "Starting killing clients";
     if (state == Killing) {
         // we are already killing
         return;
@@ -396,18 +396,18 @@ void KSMServer::startKilling()
     m_kwinInterface->setState(KWinSessionState::Quitting);
 
     for (KSMClient *c : std::as_const(clients)) {
-        qCDebug(KSMSERVER) << "startKilling: client " << c->program() << "(" << c->clientId() << ")";
+        sonicDebug() << "startKilling: client " << c->program() << "(" << c->clientId() << ")";
         SmsDie(c->connection());
     }
 
-    qCDebug(KSMSERVER) << " We killed all clients. We have now clients.count()=" << clients.count() << Qt::endl;
+    sonicDebug() << " We killed all clients. We have now clients.count()=" << clients.count() << Qt::endl;
     completeKilling();
     QTimer::singleShot(10000, this, &KSMServer::timeoutQuit);
 }
 
 void KSMServer::completeKilling()
 {
-    qCDebug(KSMSERVER) << "KSMServer::completeKilling clients.count()=" << clients.count() << Qt::endl;
+    sonicDebug() << "KSMServer::completeKilling clients.count()=" << clients.count() << Qt::endl;
     if (state == Killing) {
         if (!clients.isEmpty()) // still waiting for clients to go away
             return;
@@ -424,7 +424,7 @@ void KSMServer::killingCompleted()
 void KSMServer::timeoutQuit()
 {
     for (KSMClient *c : std::as_const(clients)) {
-        qCWarning(KSMSERVER) << "SmsDie timeout, client " << c->program() << "(" << c->clientId() << ")";
+        sonicWarning() << "SmsDie timeout, client " << c->program() << "(" << c->clientId() << ")";
     }
     killingCompleted();
 }

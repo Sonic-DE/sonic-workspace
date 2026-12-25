@@ -21,14 +21,6 @@ kconfig_target_kcfg_file(geotimezoned
     MUTATORS
 )
 
-ecm_qt_declare_logging_category(geotimezoned
-    HEADER geotimezoned_debug.h
-    IDENTIFIER GEOTIMEZONED_DEBUG
-    CATEGORY_NAME org.kde.plasma.geotimezoned
-    DESCRIPTION "Location-based System Time Zone"
-    EXPORT PLASMAWORKSPACE
-)
-
 target_link_libraries(geotimezoned
     Qt6::DBus
     Qt6::Network
@@ -37,4 +29,5 @@ target_link_libraries(geotimezoned
     KF6::CoreAddons
     KF6::I18n
     KF6::NetworkManagerQt
+    Sonic::Logging
 )

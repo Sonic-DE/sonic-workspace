@@ -7,7 +7,7 @@
 
 #include "placeholdermodel.h"
 #include "actionlist.h"
-#include "debug.h"
+#include <Sonic/Logging/Log>
 #include <chrono>
 
 using namespace std::chrono_literals;
@@ -18,7 +18,7 @@ PlaceholderModel::PlaceholderModel(QObject *parent)
     , m_isTriggerInhibited(false)
 {
     connect(&m_triggerInhibitor, &QTimer::timeout, this, [&] {
-        qCDebug(KICKER_DEBUG) << "%%% Inhibit stopped";
+        sonicDebug() << "%%% Inhibit stopped";
         m_isTriggerInhibited = false;
     });
 
@@ -28,7 +28,7 @@ PlaceholderModel::PlaceholderModel(QObject *parent)
 
 void PlaceholderModel::inhibitTriggering()
 {
-    qCDebug(KICKER_DEBUG) << "%%% Inhibit started";
+    sonicDebug() << "%%% Inhibit started";
     m_isTriggerInhibited = true;
     m_triggerInhibitor.start();
 }
@@ -249,7 +249,7 @@ void PlaceholderModel::connectSignals()
 
     connect(sourceModelPtr, &QAbstractItemModel::rowsAboutToBeInserted, this, [this](const QModelIndex &parent, int from, int to) {
         if (parent.isValid()) {
-            qCWarning(KICKER_DEBUG) << "We do not support tree models";
+            sonicWarning() << "We do not support tree models";
 
         } else {
             beginInsertRows(QModelIndex(), sourceRowToRow(from), sourceRowToRow(to));
@@ -266,7 +266,7 @@ void PlaceholderModel::connectSignals()
             this,
             [this](const QModelIndex &source, int from, int to, const QModelIndex &dest, int destRow) {
                 if (source.isValid() || dest.isValid()) {
-                    qCWarning(KICKER_DEBUG) << "We do not support tree models";
+                    sonicWarning() << "We do not support tree models";
 
                 } else {
                     beginMoveRows(QModelIndex(), sourceRowToRow(from), sourceRowToRow(to), QModelIndex(), sourceRowToRow(destRow));
@@ -279,7 +279,7 @@ void PlaceholderModel::connectSignals()
 
     connect(sourceModelPtr, &QAbstractItemModel::rowsAboutToBeRemoved, this, [this](const QModelIndex &parent, int from, int to) {
         if (parent.isValid()) {
-            qCWarning(KICKER_DEBUG) << "We do not support tree models";
+            sonicWarning() << "We do not support tree models";
 
         } else {
             beginRemoveRows(QModelIndex(), sourceRowToRow(from), sourceRowToRow(to));

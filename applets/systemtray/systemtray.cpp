@@ -7,8 +7,8 @@
 #include <optional>
 
 #include "config-X11.h"
-#include "debug.h"
 #include "systemtray.h"
+#include <Sonic/Logging/Log>
 
 #include "plasmoidregistry.h"
 #include "sortedsystemtraymodel.h"
@@ -156,9 +156,8 @@ void SystemTray::migrateFromSystrayContainer() {
 
 void SystemTray::restoreContents(KConfigGroup &group) {
   if (!isContainment()) {
-    qCWarning(SYSTEM_TRAY)
-        << "Loaded as an applet, this shouldn't have happened";
-    return;
+      sonicWarning() << "Loaded as an applet, this shouldn't have happened";
+      return;
   }
 
   KConfigGroup shortcutConfig(&group, u"Shortcuts"_s);
@@ -382,7 +381,7 @@ void SystemTray::startApplet(const QString &pluginId) {
     }
   }
 
-  qCDebug(SYSTEM_TRAY) << "Adding applet:" << pluginId;
+  sonicDebug() << "Adding applet:" << pluginId;
 
   // known one, recycle the id to reuse old config
   if (m_configGroupIds.contains(pluginId)) {
@@ -392,8 +391,8 @@ void SystemTray::startApplet(const QString &pluginId) {
     // or
     //(more likely) a previously added applet is uninstalled
     if (!applet) {
-      qCWarning(SYSTEM_TRAY) << "Unable to find applet" << pluginId;
-      return;
+        sonicWarning() << "Unable to find applet" << pluginId;
+        return;
     }
     applet->setProperty("org.kde.plasma:force-create", true);
     addApplet(applet);
@@ -436,9 +435,8 @@ void SystemTray::activate(const QString &service, QPoint pos,
   const auto source = StatusNotifierItemHost::self()->itemForService(service);
 
   if (!source) {
-    qCWarning(SYSTEM_TRAY) << "activate: Could not find item for service"
-                           << service;
-    return;
+      sonicWarning() << "activate: Could not find item for service" << service;
+      return;
   }
 
   connect(
@@ -459,9 +457,8 @@ void SystemTray::secondaryActivate(const QString &service, QPoint pos) {
   const auto source = StatusNotifierItemHost::self()->itemForService(service);
 
   if (!source) {
-    qCWarning(SYSTEM_TRAY)
-        << "secondaryActivate: Could not find item for service" << service;
-    return;
+      sonicWarning() << "secondaryActivate: Could not find item for service" << service;
+      return;
   }
 
   source->secondaryActivate(pos.x(), pos.y());
@@ -472,9 +469,8 @@ void SystemTray::openContextMenu(const QString &service, QPoint pos,
   const auto source = StatusNotifierItemHost::self()->itemForService(service);
 
   if (!source) {
-    qCWarning(SYSTEM_TRAY) << "openContextMenu: Could not find item for service"
-                           << service;
-    return;
+      sonicWarning() << "openContextMenu: Could not find item for service" << service;
+      return;
   }
 
   connect(
@@ -547,9 +543,8 @@ void SystemTray::scroll(const QString &service, int delta,
   const auto source = StatusNotifierItemHost::self()->itemForService(service);
 
   if (!source) {
-    qCWarning(SYSTEM_TRAY) << "scroll: Could not find item for service"
-                           << service;
-    return;
+      sonicWarning() << "scroll: Could not find item for service" << service;
+      return;
   }
 
   source->scroll(delta, direction);

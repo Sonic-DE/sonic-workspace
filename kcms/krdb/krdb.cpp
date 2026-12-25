@@ -35,7 +35,6 @@
 #include <QByteArray>
 #include <QDBusConnection>
 #include <QDateTime>
-#include <QDebug>
 #include <QPixmap>
 #include <QSaveFile>
 #include <QTemporaryFile>
@@ -57,6 +56,8 @@
 #include <xcb/xcb_cursor.h>
 
 #include <filesystem>
+
+#include <Sonic/Logging/Log>
 
 using namespace Qt::StringLiterals;
 
@@ -348,7 +349,7 @@ void runRdb(unsigned int flags)
 
     QTemporaryFile tmpFile;
     if (!tmpFile.open()) {
-        qDebug() << "Couldn't open temp file";
+        sonicDebug() << "Couldn't open temp file";
         exit(0);
     }
 
@@ -461,19 +462,19 @@ void runRdb(unsigned int flags)
         // Needed for applications that don't set their own cursor.
         xcb_cursor_context_t *context = nullptr;
         if (xcb_cursor_context_new(connection, screen, &context) < 0) {
-            qWarning() << "xcb_cursor_context_new() failed";
+            sonicWarning() << "xcb_cursor_context_new() failed";
         } else {
             xcb_cursor_t cursor = xcb_cursor_load_cursor(context, "left_ptr");
             auto cookie = xcb_change_window_attributes_checked(connection, screen->root, XCB_CW_CURSOR, &cursor);
             if (auto error = xcb_request_check(connection, cookie)) {
-                qWarning() << "Failed to set root window cursor, error code:" << error->error_code;
+                sonicWarning() << "Failed to set root window cursor, error code:" << error->error_code;
                 free(error);
             }
             xcb_free_cursor(connection, cursor);
             xcb_cursor_context_free(context);
         }
     } else {
-        qWarning() << "xcb_connect() failed";
+        sonicWarning() << "xcb_connect() failed";
     }
 
     xcb_disconnect(connection);

@@ -6,7 +6,6 @@
 
 #include "batterycontrol.h"
 
-#include "batterycontrol_debug.h"
 
 #include <QDBusConnectionInterface>
 #include <QDBusInterface>
@@ -21,6 +20,10 @@
 #include <solid/devicenotifier.h>
 
 #include "batteriesnamesmonitor_p.h"
+
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.batterycontrol")
 
 static const QString SOLID_POWERMANAGEMENT_SERVICE = QStringLiteral("org.kde.Solid.PowerManagement");
 static const QString SOLID_POWERMANAGEMENT_PATH = QStringLiteral("/org/kde/Solid/PowerManagement");
@@ -79,7 +82,7 @@ void BatteryControlModel::onServiceRegistered(const QString &serviceName)
             if (reply.isValid()) {
                 m_remainingMsec = reply.value();
             } else {
-                qCDebug(COMPONENTS::BATTERYCONTROL) << "error getting battery remaining time";
+                sonicDebug() << "error getting battery remaining time";
             }
             watcher->deleteLater();
         });
@@ -95,7 +98,7 @@ void BatteryControlModel::onServiceRegistered(const QString &serviceName)
             if (reply.isValid()) {
                 m_smoothedRemainingMsec = reply.value();
             } else {
-                qCDebug(COMPONENTS::BATTERYCONTROL) << "error getting smoothed battery remaining time";
+                sonicDebug() << "error getting smoothed battery remaining time";
             }
             watcher->deleteLater();
         });
@@ -111,7 +114,7 @@ void BatteryControlModel::onServiceRegistered(const QString &serviceName)
             if (reply.isValid()) {
                 m_chargeStopThreshold = reply.value();
             } else {
-                qCDebug(COMPONENTS::BATTERYCONTROL) << "error getting charge stop threshold";
+                sonicDebug() << "error getting charge stop threshold";
             }
             watcher->deleteLater();
         });
@@ -122,7 +125,7 @@ void BatteryControlModel::onServiceRegistered(const QString &serviceName)
                                                    QStringLiteral("batteryRemainingTimeChanged"),
                                                    this,
                                                    SLOT(batteryRemainingTimeChanged(qulonglong)))) {
-            qCDebug(COMPONENTS::BATTERYCONTROL) << "error connecting to remaining time changes";
+            sonicDebug() << "error connecting to remaining time changes";
         }
 
         if (!QDBusConnection::sessionBus().connect(SOLID_POWERMANAGEMENT_SERVICE,
@@ -131,7 +134,7 @@ void BatteryControlModel::onServiceRegistered(const QString &serviceName)
                                                    QStringLiteral("smoothedBatteryRemainingTimeChanged"),
                                                    this,
                                                    SLOT(smoothedBatteryRemainingTimeChanged(qulonglong)))) {
-            qCDebug(COMPONENTS::BATTERYCONTROL) << "error connecting to smoothed remaining time changes";
+            sonicDebug() << "error connecting to smoothed remaining time changes";
         }
 
         if (!QDBusConnection::sessionBus().connect(SOLID_POWERMANAGEMENT_SERVICE,
@@ -140,7 +143,7 @@ void BatteryControlModel::onServiceRegistered(const QString &serviceName)
                                                    QStringLiteral("chargeStopThresholdChanged"),
                                                    this,
                                                    SLOT(updateBatteryChargeStopThreshold(int)))) {
-            qCDebug(COMPONENTS::BATTERYCONTROL) << "error connecting to charge stop threshold changes via dbus";
+            sonicDebug() << "error connecting to charge stop threshold changes via dbus";
         }
 
         QDBusMessage PowerSaveStatusMessage = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.PowerManagement"),
@@ -154,7 +157,7 @@ void BatteryControlModel::onServiceRegistered(const QString &serviceName)
             if (reply.isValid()) {
                 updateAcPlugState(reply.value());
             } else {
-                qCDebug(COMPONENTS::BATTERYCONTROL) << "Fail to retrieve power save status";
+                sonicDebug() << "Fail to retrieve power save status";
             }
             watcher->deleteLater();
         });
@@ -165,7 +168,7 @@ void BatteryControlModel::onServiceRegistered(const QString &serviceName)
                                                    QStringLiteral("PowerSaveStatusChanged"),
                                                    this,
                                                    SLOT(updateAcPlugState(bool)))) {
-            qCDebug(COMPONENTS::BATTERYCONTROL) << "error connecting to power save status changes via dbus";
+            sonicDebug() << "error connecting to power save status changes via dbus";
         }
     }
 }
@@ -254,7 +257,7 @@ QHash<int, QByteArray> BatteryControlModel::roleNames() const
 
 void BatteryControlModel::deviceAdded(const QString &udi)
 {
-    qCDebug(COMPONENTS::BATTERYCONTROL) << "Device add signal arrived. Udi: " << udi;
+    sonicDebug() << "Device add signal arrived. Udi: " << udi;
 
     Solid::Device deviceBattery(udi);
     if (!deviceBattery.isValid()) {
@@ -275,7 +278,7 @@ void BatteryControlModel::deviceAdded(const QString &udi)
 
         m_hasInternalBatteries = true;
 
-        qCDebug(COMPONENTS::BATTERYCONTROL) << "Is have internal batteries: true";
+        sonicDebug() << "Is have internal batteries: true";
 
         connect(battery, &Solid::Battery::presentStateChanged, this, &BatteryControlModel::updateOverallBattery);
         connect(battery, &Solid::Battery::energyChanged, this, &BatteryControlModel::updateOverallBattery);
@@ -293,11 +296,11 @@ void BatteryControlModel::deviceAdded(const QString &udi)
     connect(battery, &Solid::Battery::powerSupplyStateChanged, this, &BatteryControlModel::updateBatteryPowerSupplyState);
     connect(battery, &Solid::Battery::capacityChanged, this, &BatteryControlModel::updateBatteryCapacity);
 
-    qCDebug(COMPONENTS::BATTERYCONTROL) << "Position for battery with udi : " << udi << "initialized : " << position;
+    sonicDebug() << "Position for battery with udi : " << udi << "initialized : " << position;
 
     m_batteryPositions[udi] = position;
 
-    qCDebug(COMPONENTS::BATTERYCONTROL) << "Update Battery Position. Udi: " << udi << "Position: " << m_batteryPositions[udi];
+    sonicDebug() << "Update Battery Position. Udi: " << udi << "Position: " << m_batteryPositions[udi];
 
     beginInsertRows(QModelIndex(), position, position);
 
@@ -309,14 +312,14 @@ void BatteryControlModel::deviceAdded(const QString &udi)
 
     endInsertRows();
 
-    qCDebug(COMPONENTS::BATTERYCONTROL) << "Battery with udi: " << udi << " is added";
+    sonicDebug() << "Battery with udi: " << udi << " is added";
 
     m_hasBatteries = true;
 }
 
 void BatteryControlModel::deviceRemoved(const QString &udi)
 {
-    qCDebug(COMPONENTS::BATTERYCONTROL) << "Device remove signal arrived. Udi: " << udi;
+    sonicDebug() << "Device remove signal arrived. Udi: " << udi;
     if (m_batterySources.isEmpty()) {
         return;
     }
@@ -330,10 +333,10 @@ void BatteryControlModel::deviceRemoved(const QString &udi)
 
     if (m_internalBatteries.removeOne(udi)) {
         m_hasInternalBatteries = !m_internalBatteries.isEmpty();
-        qCDebug(COMPONENTS::BATTERYCONTROL) << "Is have internal batteries: " << m_hasInternalBatteries;
+        sonicDebug() << "Is have internal batteries: " << m_hasInternalBatteries;
     }
 
-    qCDebug(COMPONENTS::BATTERYCONTROL) << "battery with udi: " << udi << "at index: " << *position << "is removed";
+    sonicDebug() << "battery with udi: " << udi << "at index: " << *position << "is removed";
 
     beginRemoveRows(QModelIndex(), *position, *position);
 
@@ -494,15 +497,15 @@ void BatteryControlModel::updateOverallBattery()
 
     m_hasCumulative = hasCumulative;
 
-    qCDebug(COMPONENTS::BATTERYCONTROL) << "____ Overall battery updated ____ \n"
-                                        << "Has cumulative          : " << (hasCumulative ? "Yes" : "No") << "\n"
-                                        << "Has battery             : " << (m_hasBatteries ? "Yes" : "No") << "\n"
-                                        << "Plugged In              : " << (m_pluggedIn ? "Yes" : "No") << "\n"
-                                        << "State                   : " << m_state << "\n"
-                                        << "Charge Stop Threshold   : " << m_chargeStopThreshold << "\n"
-                                        << "Remaining Msec          : " << m_remainingMsec << "\n"
-                                        << "Smoothed Remaining Msec : " << m_smoothedRemainingMsec << "\n"
-                                        << "Percent                 : " << m_percent << "\n";
+    sonicDebug() << "____ Overall battery updated ____ \n"
+                 << "Has cumulative          : " << (hasCumulative ? "Yes" : "No") << "\n"
+                 << "Has battery             : " << (m_hasBatteries ? "Yes" : "No") << "\n"
+                 << "Plugged In              : " << (m_pluggedIn ? "Yes" : "No") << "\n"
+                 << "State                   : " << m_state << "\n"
+                 << "Charge Stop Threshold   : " << m_chargeStopThreshold << "\n"
+                 << "Remaining Msec          : " << m_remainingMsec << "\n"
+                 << "Smoothed Remaining Msec : " << m_smoothedRemainingMsec << "\n"
+                 << "Percent                 : " << m_percent << "\n";
 }
 
 QBindable<bool> BatteryControlModel::bindableHasCumulative()

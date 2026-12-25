@@ -4,9 +4,12 @@
     SPDX-License-Identifier: LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL
 */
 
-#include <QDebug>
 #include <QObject>
 #include <QtDBus>
+
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.sonicshell.tests.setwallpaper")
 
 #define SERVICE_NAME "org.sonicde.sonicshell"
 
@@ -35,7 +38,7 @@ void SetWallPaperTest::printCurrentWallpaper()
     request.setArguments({uint(0)});
 
     const QDBusReply<QVariantMap> response = QDBusConnection::sessionBus().call(request);
-    qDebug() << "Current wallpaper:" << response.value();
+    sonicDebug() << "Current wallpaper:" << response.value();
 }
 
 SetWallPaperTest::SetWallPaperTest(QObject *parent)
@@ -45,7 +48,7 @@ SetWallPaperTest::SetWallPaperTest(QObject *parent)
 
 void SetWallPaperTest::onWallpaperChanged(uint screenNum)
 {
-    qDebug() << "WallpaperChanged on screen:" << screenNum;
+    sonicDebug() << "WallpaperChanged on screen:" << screenNum;
     QCoreApplication::quit();
 }
 
@@ -67,7 +70,7 @@ void SetWallPaperTest::setWallpaper(const QString &wallpaperPath)
                                                                  this,
                                                                  SLOT(onWallpaperChanged(uint)));
     if (!connected) {
-        qDebug() << "Could not connect to interface";
+        sonicDebug() << "Could not connect to interface";
         return;
     }
 
@@ -75,7 +78,7 @@ void SetWallPaperTest::setWallpaper(const QString &wallpaperPath)
     params.insert(QStringLiteral("Image"), wallpaperPath);
     const QDBusReply<void> response = iface->call(QStringLiteral("setWallpaper"), QStringLiteral("org.kde.image"), params, uint(0));
     if (!response.isValid()) {
-        qDebug() << "failed to set wallpaper:" << response.error();
+        sonicDebug() << "failed to set wallpaper:" << response.error();
     }
 }
 
@@ -90,7 +93,7 @@ int main(int argc, char *argv[])
         wallpaperPath = QString::fromLocal8Bit(argv[1]);
     }
 
-    qDebug() << "Setting wallpaper to" << wallpaperPath;
+    sonicDebug() << "Setting wallpaper to" << wallpaperPath;
 
     SetWallPaperTest setWallpaperTest;
     setWallpaperTest.setWallpaper(wallpaperPath);

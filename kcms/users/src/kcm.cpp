@@ -26,8 +26,6 @@
 #include "maskmousearea.h"
 #include "user.h"
 
-Q_LOGGING_CATEGORY(kcm_users, "kcm_users")
-
 K_PLUGIN_CLASS_WITH_JSON(KCMUser, "kcm_users.json")
 
 using namespace Qt::StringLiterals;

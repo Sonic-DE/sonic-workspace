@@ -11,6 +11,10 @@
 #include <signal.h>
 #include <unistd.h>
 
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.startplasma")
+
 void sighupHandler(int)
 {
     out << "GOT SIGHUP\n";
@@ -22,6 +26,7 @@ int main(int argc, char **argv)
     // because we still need to do some cleanup.
     signal(SIGHUP, sighupHandler);
     qputenv("QT_NO_XDG_DESKTOP_PORTAL", QByteArrayView("1"));
+    Sonic::Logging::install();
 
     QCoreApplication app(argc, argv);
 

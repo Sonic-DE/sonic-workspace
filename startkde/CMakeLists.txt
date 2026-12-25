@@ -12,8 +12,6 @@ qt_add_dbus_interface(
     ${CMAKE_SOURCE_DIR}/ksplash/ksplashqml/org.kde.KSplash.xml
     ksplashinterface
 )
-ecm_qt_declare_logging_category(startplasma_SRCS HEADER debug.h IDENTIFIER PLASMA_STARTUP CATEGORY_NAME org.kde.startup)
-
 add_library(startplasma OBJECT startplasma.cpp ${startplasma_SRCS})
 target_link_libraries(startplasma PUBLIC
     Qt::Core
@@ -25,6 +23,7 @@ target_link_libraries(startplasma PUBLIC
     PW::KLookAndFeel
     PW::KWorkspace
     KNightTime
+    Sonic::Logging
 )
 
 kconfig_target_kcfg_file(startplasma

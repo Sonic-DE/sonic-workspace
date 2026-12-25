@@ -6,13 +6,12 @@
 
 #include "window.h"
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
-#include <QDebug>
 #include <QMutableListIterator>
 #include <QVariantList>
 
@@ -34,7 +33,7 @@ Window::Window(const QString &serviceName)
     : QObject()
     , m_serviceName(serviceName)
 {
-    qCDebug(DBUSMENUPROXY) << "Created menu on" << serviceName;
+    sonicDebug() << "Created menu on" << serviceName;
 
     Q_ASSERT(!serviceName.isEmpty());
 
@@ -46,8 +45,8 @@ Window::~Window() = default;
 
 void Window::init()
 {
-    qCDebug(DBUSMENUPROXY) << "Inited window with menu for" << m_winId << "on" << m_serviceName << "at app" << m_applicationObjectPath << "win"
-                           << m_windowObjectPath << "unity" << m_unityObjectPath;
+    sonicDebug() << "Inited window with menu for" << m_winId << "on" << m_serviceName << "at app" << m_applicationObjectPath << "win" << m_windowObjectPath
+                 << "unity" << m_unityObjectPath;
 
     if (!m_applicationMenuObjectPath.isEmpty()) {
         m_applicationMenu = new Menu(m_serviceName, m_applicationMenuObjectPath, this);
@@ -328,10 +327,10 @@ bool Window::registerDBusObject()
     new DbusmenuAdaptor(this);
 
     const QString objectPath = QStringLiteral("/MenuBar/%1").arg(QString::number(menus));
-    qCDebug(DBUSMENUPROXY) << "Registering DBus object path" << objectPath;
+    sonicDebug() << "Registering DBus object path" << objectPath;
 
     if (!QDBusConnection::sessionBus().registerObject(objectPath, this)) {
-        qCWarning(DBUSMENUPROXY) << "Failed to register object";
+        sonicWarning() << "Failed to register object";
         return false;
     }
 
@@ -356,7 +355,7 @@ void Window::updateWindowProperties()
         m_currentMenu = newMenu;
         // Menu Bar takes precedence over application menu
     } else if (m_currentMenu == m_applicationMenu && newMenu == m_menuBar) {
-        qCDebug(DBUSMENUPROXY) << "Switching from application menu to menu bar";
+        sonicDebug() << "Switching from application menu to menu bar";
         m_currentMenu = newMenu;
         // TODO update layout
     }
@@ -432,7 +431,7 @@ uint Window::GetLayout(int parentId, int recursionDepth, const QStringList &prop
     const GMenuItem section = m_currentMenu->getSection(subscription, sectionId, &ok);
 
     if (!ok) {
-        qCDebug(DBUSMENUPROXY) << "There is no section on" << subscription << "at" << sectionId << "with" << parentId;
+        sonicDebug() << "There is no section on" << subscription << "at" << sectionId << "with" << parentId;
         return 1;
     }
 
@@ -442,7 +441,7 @@ uint Window::GetLayout(int parentId, int recursionDepth, const QStringList &prop
     if (index > 0) {
         // non-zero index indicates item within a menu but the index in the list still starts at zero
         if (section.items.count() < index) {
-            qCDebug(DBUSMENUPROXY) << "Requested index" << index << "on" << subscription << "at" << sectionId << "with" << parentId << "is out of bounds";
+            sonicDebug() << "Requested index" << index << "on" << subscription << "at" << sectionId << "with" << parentId << "is out of bounds";
             return 0;
         }
 

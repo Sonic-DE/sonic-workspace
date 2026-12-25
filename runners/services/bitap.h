@@ -7,15 +7,12 @@
 #include <memory>
 #include <optional>
 
-#include <QDebug>
-#include <QLoggingCategory>
 #include <QString>
+
+#include <Sonic/Logging/Log>
 
 namespace Bitap
 {
-
-Q_DECLARE_LOGGING_CATEGORY(BITAP)
-Q_LOGGING_CATEGORY(BITAP, "org.kde.plasma.runner.services.bitap", QtWarningMsg)
 
 constexpr auto MaxLength = 63;
 
@@ -40,7 +37,7 @@ inline QDebug operator<<(QDebug dbg, const Bitap::Match &match)
 // Matching happens within a hamming distance, meaning up to `hammingDistance` characters can be out of place.
 inline std::optional<Match> bitap(const QStringView &name, const QStringView &pattern, int hammingDistance)
 {
-    qCDebug(BITAP) << "Bitap called with name:" << name << "and pattern:" << pattern << "with hamming distance:" << hammingDistance;
+    sonicDebug() << "Bitap called with name:" << name << "and pattern:" << pattern << "with hamming distance:" << hammingDistance;
     if (name == pattern) {
         return Match{.size = pattern.size(), .distance = 0}; // Perfect match
     }
@@ -57,7 +54,7 @@ inline std::optional<Match> bitap(const QStringView &name, const QStringView &pa
     // The way bitap works is that each bit of the Mask represents a character position. Because of this we cannot match
     // more characters than we have bits for.
     if (pattern.size() > MaxLength) {
-        qCWarning(BITAP) << "Pattern is too long for bitap algorithm, max length is" << Mask().size() - 1;
+        sonicWarning() << "Pattern is too long for bitap algorithm, max length is" << Mask().size() - 1;
         return std::nullopt;
     }
 
@@ -81,10 +78,10 @@ inline std::optional<Match> bitap(const QStringView &name, const QStringView &pa
             patternMask->at(char_).reset(i); // unset the relevant index bits
         }
 
-        if (BITAP().isDebugEnabled()) {
+        if (sonicLoggingComponent().isDebugEnabled()) {
             for (const auto &i : pattern) {
                 const auto char_ = i.unicode();
-                qCDebug(BITAP) << "Pattern mask for" << char_ << "is" << patternMask->at(char_).to_string();
+                sonicDebug() << "Pattern mask for" << char_ << "is" << patternMask->at(char_).to_string();
             }
         }
 
@@ -118,10 +115,10 @@ inline std::optional<Match> bitap(const QStringView &name, const QStringView &pa
             previousBit = bit;
         }
 
-        if (BITAP().isDebugEnabled()) {
-            qCDebug(BITAP) << "After processing character" << char_ << "at index" << i;
+        if (sonicLoggingComponent().isDebugEnabled()) {
+            sonicDebug() << "After processing character" << char_ << "at index" << i;
             for (const auto &bit : bits) {
-                qCDebug(BITAP) << "bit" << bit.to_string();
+                sonicDebug() << "bit" << bit.to_string();
             }
         }
 
@@ -130,8 +127,8 @@ inline std::optional<Match> bitap(const QStringView &name, const QStringView &pa
             if (0 == (bits[k] & Mask().set(pattern.size()))) {
                 const int newSize = std::min(qsizetype(i + 1), pattern.size());
                 if (k < match.distance && match.size <= newSize) {
-                    qCDebug(BITAP) << "Match found at index" << i << "with hamming distance" << k << "better than previous match with distance"
-                                   << match.distance << "with size" << match.size;
+                    sonicDebug() << "Match found at index" << i << "with hamming distance" << k << "better than previous match with distance" << match.distance
+                                 << "with size" << match.size;
 
                     match = {
                         .size = newSize,
@@ -152,7 +149,7 @@ inline std::optional<Match> bitap(const QStringView &name, const QStringView &pa
         return match;
     }
 
-    qCDebug(BITAP) << "No match found for pattern" << pattern << "in name" << name;
+    sonicDebug() << "No match found for pattern" << pattern << "in name" << name;
     return std::nullopt;
 }
 

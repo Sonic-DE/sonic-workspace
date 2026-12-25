@@ -10,7 +10,7 @@
 #include <QRect>
 #include <QScreen>
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
 using namespace NotificationManager;
 
@@ -66,8 +66,8 @@ void MirroredScreensTracker::checkScreensMirrored()
                 continue;
             }
             if (screen->geometry().contains(checkScreen->geometry()) || checkScreen->geometry().contains(screen->geometry())) {
-                qCDebug(NOTIFICATIONMANAGER) << "Screen geometry" << checkScreen->geometry() << "and" << screen->geometry()
-                                             << "are completely overlapping - considering them to be mirrored";
+                sonicDebug() << "Screen geometry" << checkScreen->geometry() << "and" << screen->geometry()
+                             << "are completely overlapping - considering them to be mirrored";
                 setScreensMirrored(true);
                 return;
             }

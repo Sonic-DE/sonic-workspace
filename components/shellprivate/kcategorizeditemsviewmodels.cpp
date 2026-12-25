@@ -7,7 +7,7 @@
 #include "kcategorizeditemsviewmodels_p.h"
 #include "plasmaappletitemmodel_p.h"
 #include <KLocalizedString>
-#include <QDebug>
+#include <Sonic/Logging/Log>
 #include <algorithm>
 
 #define COLUMN_COUNT 4
@@ -133,7 +133,7 @@ void DefaultItemFilterProxyModel::setSourceModel(QAbstractItemModel *sourceModel
     auto *model = qobject_cast<QStandardItemModel *>(sourceModel);
 
     if (!model) {
-        qWarning() << "Expecting a QStandardItemModel!";
+        sonicWarning() << "Expecting a QStandardItemModel!";
         return;
     }
 
@@ -166,7 +166,7 @@ bool DefaultItemFilterProxyModel::filterAcceptsRow(int sourceRow, const QModelIn
     QModelIndex index = sourceModel()->index(sourceRow, 0, sourceParent);
 
     auto *item = (AbstractItem *)model->itemFromIndex(index);
-    // qDebug() << "ITEM " << (item ? "IS NOT " : "IS") << " NULL\n";
+    // sonicDebug() << "ITEM " << (item ? "IS NOT " : "IS") << " NULL\n";
 
     if (item && item->data(PlasmaAppletItemModel::HiddenRole).toBool()) {
         return false;

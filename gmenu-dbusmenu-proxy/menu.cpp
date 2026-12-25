@@ -6,12 +6,11 @@
 
 #include "menu.h"
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QDBusConnection>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
-#include <QDebug>
 #include <QVariantList>
 
 #include <algorithm>
@@ -49,8 +48,7 @@ void Menu::start(uint id)
 
         QDBusPendingReply<GMenuItemList> reply = *watcherPtr;
         if (reply.isError()) {
-            qCWarning(DBUSMENUPROXY) << "Failed to start subscription to" << id << "on" << m_interface->service() << "at" << m_interface->path()
-                                     << reply.error();
+            sonicWarning() << "Failed to start subscription to" << id << "on" << m_interface->service() << "at" << m_interface->path() << reply.error();
             Q_EMIT failedToSubscribe(id);
         } else {
             const bool hadMenu = !m_menus.isEmpty();
@@ -62,7 +60,7 @@ void Menu::start(uint id)
 
             // LibreOffice on startup fails to give us some menus right away, we'll also subscribe in onMenuChanged() if necessary
             if (menus.isEmpty()) {
-                qCWarning(DBUSMENUPROXY) << "Got an empty menu for" << id << "on" << m_interface->service() << "at" << m_interface->path();
+                sonicWarning() << "Got an empty menu for" << id << "on" << m_interface->service() << "at" << m_interface->path();
                 return;
             }
 
@@ -86,8 +84,7 @@ void Menu::stop(const QList<uint> &ids)
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, ids](QDBusPendingCallWatcher *watcher) {
         QDBusPendingReply<void> reply = *watcher;
         if (reply.isError()) {
-            qCWarning(DBUSMENUPROXY) << "Failed to stop subscription to" << ids << "on" << m_interface->service() << "at" << m_interface->path()
-                                     << reply.error();
+            sonicWarning() << "Failed to stop subscription to" << ids << "on" << m_interface->service() << "at" << m_interface->path() << reply.error();
         } else {
             // remove all subscriptions that we unsubscribed from
             // TODO is there a nicer algorithm for that?
@@ -165,7 +162,7 @@ QVariantMap Menu::getItem(int subscription, int sectionId, int index) const
     const auto items = section.items;
 
     if (items.count() < index) {
-        qCWarning(DBUSMENUPROXY) << "Cannot get action" << subscription << sectionId << index << "which is out of bounds";
+        sonicWarning() << "Cannot get action" << subscription << sectionId << index << "which is out of bounds";
         return {};
     }
 
@@ -209,7 +206,7 @@ void Menu::onMenuChanged(const GMenuChangeList &changes)
 
         // shouldn't happen, it says only Start() subscribes to changes
         if (!m_subscriptions.contains(change.subscription)) {
-            qCDebug(DBUSMENUPROXY) << "Got menu change for menu" << change.subscription << "that we are not subscribed to, subscribing now";
+            sonicDebug() << "Got menu change for menu" << change.subscription << "that we are not subscribed to, subscribing now";
             // LibreOffice doesn't give us a menu right away but takes a while and then signals us a change
             start(change.subscription);
             continue;
@@ -224,7 +221,7 @@ void Menu::onMenuChanged(const GMenuChangeList &changes)
                 continue;
             }
 
-            qCInfo(DBUSMENUPROXY) << "Updating existing section" << change.menu << "in subscription" << change.subscription;
+            sonicInfo() << "Updating existing section" << change.menu << "in subscription" << change.subscription;
 
             sectionFound = true;
             updateSection(section);
@@ -233,10 +230,10 @@ void Menu::onMenuChanged(const GMenuChangeList &changes)
 
         // Insert new section
         if (!sectionFound) {
-            qCInfo(DBUSMENUPROXY) << "Creating new section" << change.menu << "in subscription" << change.subscription;
+            sonicInfo() << "Creating new section" << change.menu << "in subscription" << change.subscription;
 
             if (change.itemsToRemoveCount > 0) {
-                qCWarning(DBUSMENUPROXY) << "Menu change requested to remove items from a new (and as such empty) section";
+                sonicWarning() << "Menu change requested to remove items from a new (and as such empty) section";
             }
 
             GMenuItem newSection;

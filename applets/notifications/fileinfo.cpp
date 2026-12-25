@@ -5,7 +5,6 @@
 */
 
 #include "fileinfo.h"
-#include "notifications_debug.h"
 
 #include <QAction>
 #include <QMimeDatabase>
@@ -18,6 +17,10 @@
 #include <KIO/OpenUrlJob>
 #include <KLocalizedString>
 #include <KNotificationJobUiDelegate>
+
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.applet.notifications")
 
 FileInfo::FileInfo(QObject *parent)
     : QObject(parent)
@@ -117,7 +120,7 @@ void FileInfo::reload()
     connect(m_job, &KIO::MimeTypeFinderJob::result, this, [this, url] {
         setError(m_job->error());
         if (m_job->error()) {
-            qCWarning(PLASMA_APPLET_NOTIFICATIONS_DEBUG) << "Failed to determine mime type for" << url << m_job->errorString();
+            sonicWarning() << "Failed to determine mime type for" << url << m_job->errorString();
         } else {
             mimeTypeFound(m_job->mimeType());
         }

@@ -6,7 +6,6 @@
 #include "FcConfig.h"
 #include "Misc.h"
 #include <QByteArray>
-#include <QDebug>
 #include <QDir>
 #include <QDomDocument>
 #include <QDomElement>
@@ -89,7 +88,7 @@ void addDir(const QString &dir, bool system)
     QFile f(fileName);
     bool hasDir(false);
 
-    // qDebug() << "Using fontconfig file:" << fileName;
+    // sonicDebug() << "Using fontconfig file:" << fileName;
 
     // Load existing file - and check to see whether it has the dir...
     if (f.open(QIODevice::ReadOnly)) {

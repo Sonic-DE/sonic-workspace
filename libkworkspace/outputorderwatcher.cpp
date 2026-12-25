@@ -20,6 +20,8 @@
 
 #include <KWindowSystem>
 
+#include <Sonic/Logging/Log>
+
 #include <X11/Xlib.h>
 #include <xcb/randr.h>
 #include <xcb/xcb.h>
@@ -62,8 +64,7 @@ void OutputOrderWatcher::useFallback(bool fallback, const char *reason) {
   m_orderProtocolPresent = !fallback;
   if (fallback) {
     if (reason) {
-      qCritical() << "OutputOrderWatcher may not work as expected. Reason:"
-                  << reason;
+        sonicCritical() << "OutputOrderWatcher may not work as expected. Reason:" << reason;
     }
     connect(qGuiApp, &QGuiApplication::primaryScreenChanged, this,
             &OutputOrderWatcher::refresh, Qt::UniqueConnection);

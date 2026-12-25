@@ -7,8 +7,13 @@
 #include "Misc.h"
 #include <QCoreApplication>
 
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.fontinst")
+
 int main(int argc, char *argv[])
 {
+    Sonic::Logging::install();
     // KJob uses a QEventLoopLocker which causes kfontinst to quit
     // after the job is done, prevent this by disabling quit lock.
     QCoreApplication::setQuitLockEnabled(false);

@@ -6,7 +6,7 @@
 
 #include "portal_p.h"
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
 #include "portalnotificationsadaptor.h"
 
@@ -64,12 +64,12 @@ bool Portal::init()
     }
 
     if (!m_dbusObjectValid) {
-        qCWarning(NOTIFICATIONMANAGER) << "Failed to register Portal Notification DBus object";
+        sonicWarning() << "Failed to register Portal Notification DBus object";
         return false;
     }
 
     if (!sessionBus.interface()->registerService(u"org.freedesktop.impl.portal.desktop.plasmanotify"_s)) {
-        qCWarning(NOTIFICATIONMANAGER) << "Failed to register Portal Notification service on DBus";
+        sonicWarning() << "Failed to register Portal Notification service on DBus";
         return false;
     }
 
@@ -88,14 +88,14 @@ void Portal::invokeAction(uint notificationId, const QString &actionId, const QV
 
     const auto [appId, portalNotificationId] = idPair;
     if (appId.isEmpty() || portalNotificationId.isEmpty()) {
-        qCWarning(NOTIFICATIONMANAGER) << "Trying to invoke action" << actionId << "on notification that doesn't exist";
+        sonicWarning() << "Trying to invoke action" << actionId << "on notification that doesn't exist";
         return;
     }
 
     auto activateWithPlatformData = [this, appId, portalNotificationId, actionId, target, response](const QVariantMap &platformData) {
         if (constexpr QLatin1String appPrefix{"app."}; actionId.startsWith(appPrefix)) {
             const QString dbusActionId = actionId.mid(appPrefix.size());
-            qCDebug(NOTIFICATIONMANAGER) << "Invoking exported action" << dbusActionId << "on" << appId;
+            sonicDebug() << "Invoking exported action" << dbusActionId << "on" << appId;
 
             QString appPath = appId;
             appPath.replace('.'_L1, '/'_L1);
@@ -114,7 +114,7 @@ void Portal::invokeAction(uint notificationId, const QString &actionId, const QV
             message.setArguments({dbusActionId, params, platformData});
             QDBusConnection::sessionBus().call(message, QDBus::NoBlock);
         } else {
-            qCDebug(NOTIFICATIONMANAGER) << "Emitting action invoked for" << actionId << "on" << appId;
+            sonicDebug() << "Emitting action invoked for" << actionId << "on" << appId;
 
             QVariantList params;
             if (target.isValid()) {

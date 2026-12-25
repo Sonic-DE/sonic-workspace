@@ -12,7 +12,6 @@
 #include "Utils.h"
 #include <KAuth/HelperSupport>
 #include <QCoreApplication>
-#include <QDebug>
 #include <QDomDocument>
 #include <kio/global.h>
 #include <signal.h>
@@ -93,7 +92,7 @@ ActionReply Helper::manage(const QVariantMap &args)
     int result = KIO::ERR_UNSUPPORTED_ACTION;
     QString method = args[u"method"_s].toString();
 
-    // qDebug() << method;
+    // sonicDebug() << method;
 
     if (u"install" == method) {
         result = install(args);
@@ -110,7 +109,7 @@ ActionReply Helper::manage(const QVariantMap &args)
     } else if (u"saveDisabled" == method) {
         result = saveDisabled();
     } else {
-        // qDebug() << "Unknown action";
+        // sonicDebug() << "Unknown action";
     }
 
     if (FontInst::STATUS_OK == result) {
@@ -128,7 +127,7 @@ int Helper::install(const QVariantMap &args)
     bool createAfm(args[u"createAfm"_s].toBool());
     int type(args[u"type"_s].toInt());
 
-    // qDebug() << file << destFolder << name << createAfm;
+    // sonicDebug() << file << destFolder << name << createAfm;
 
     int result = FontInst::STATUS_OK;
 
@@ -199,7 +198,7 @@ int Helper::move(const QVariantMap &args)
     QString dest(args[u"dest"_s].toString());
     int uid(args[u"uid"_s].toInt()), gid(args[u"gid"_s].toInt());
 
-    // qDebug() << files << dest << toSystem;
+    // sonicDebug() << files << dest << toSystem;
 
     int result = FontInst::STATUS_OK;
     QStringList::ConstIterator it(files.constBegin()), end(files.constEnd());
@@ -271,7 +270,7 @@ int Helper::toggle(const QVariantMap &args)
     Family font(doc.documentElement(), true);
     bool enable(args[u"enable"_s].toBool());
 
-    // qDebug() << font.name() << enable;
+    // sonicDebug() << font.name() << enable;
 
     if (1 != font.styles().count()) {
         return KIO::ERR_WRITE_ACCESS_DENIED;
@@ -288,7 +287,7 @@ int Helper::toggle(const QVariantMap &args)
         QString to = Misc::getDir((*it).path()) + QString(enable ? Misc::unhide(Misc::getFile((*it).path())) : Misc::hide(Misc::getFile((*it).path())));
 
         if (to != (*it).path()) {
-            // qDebug() << "MOVE:" << (*it).path() << " to " << to;
+            // sonicDebug() << "MOVE:" << (*it).path() << " to " << to;
             if (renameFontFile((*it).path(), to)) {
                 modifiedDirs.insert(Misc::getDir(enable ? to : (*it).path()));
                 toggledFiles.insert(File(to, (*it).foundry(), (*it).index()));
@@ -363,7 +362,7 @@ int Helper::removeFile(const QVariantMap &args)
 {
     QString file(args[u"file"_s].toString());
 
-    // qDebug() << file;
+    // sonicDebug() << file;
 
     QString dir(Misc::getDir(file));
     int result = Misc::fExists(file) ? QFile::remove(file) ? (int)FontInst::STATUS_OK : (int)KIO::ERR_WRITE_ACCESS_DENIED : (int)KIO::ERR_DOES_NOT_EXIST;
@@ -378,7 +377,7 @@ int Helper::removeFile(const QVariantMap &args)
 int Helper::reconfigure()
 {
     saveDisabled();
-    // qDebug() << theFontFolder.isModified();
+    // sonicDebug() << theFontFolder.isModified();
     if (theFontFolder.isModified()) {
         theFontFolder.configure();
     }

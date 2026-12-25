@@ -21,15 +21,8 @@ set(image_SRCS
     utils/maximizedwindowmonitor.cpp utils/maximizedwindowmonitor.h
     utils/mediaproxy.cpp utils/mediaproxy.h
     transientimage.cpp transientimage.h
+    sonic_logging_component.cpp
 )
-
-ecm_qt_declare_logging_category(image_SRCS HEADER debug.h
-                                           IDENTIFIER IMAGEWALLPAPER
-                                           CATEGORY_NAME kde.wallpapers.image
-                                           DEFAULT_SEVERITY Info
-                                           DESCRIPTION "plasma wallpapers image"
-                                           EXPORT PLASMAWORKSPACE
-                                       )
 
 add_library(plasma_wallpaper_imageplugin_static STATIC ${image_SRCS})
 
@@ -52,6 +45,7 @@ target_link_libraries(plasma_wallpaper_imageplugin_static
     PW::LibTaskManager
     PW::KWorkspace
     KNightTime
+    Sonic::Logging
     )
 
 if(HAVE_KExiv2)

@@ -5,7 +5,6 @@
 */
 
 #include "paste.h"
-#include "containmentactions_paste_debug.h"
 
 #include <QClipboard>
 #include <QGuiApplication>
@@ -15,7 +14,10 @@
 #include <PlasmaQuick/AppletQuickItem>
 
 #include <QAction>
-#include <QDebug>
+
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.containmentactions.paste")
 
 Paste::Paste(QObject *parent, const QVariantList &args)
     : Plasma::ContainmentActions(parent, args)
@@ -33,7 +35,7 @@ QList<QAction *> Paste::contextualActions()
 
 void Paste::doPaste()
 {
-    qCWarning(CONTAINMENTACTIONS_PASTE_DEBUG) << "Paste at" << m_action->data();
+    sonicWarning() << "Paste at" << m_action->data();
 
     if (!m_action->data().canConvert<QPoint>()) {
         return;

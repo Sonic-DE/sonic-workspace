@@ -10,7 +10,6 @@
 
 #include "klipper.h"
 
-#include "klipper_debug.h"
 #include <QDBusConnection>
 #include <QMenu>
 #include <QMimeData>

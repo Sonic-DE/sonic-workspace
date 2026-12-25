@@ -19,7 +19,6 @@
 #include <kstandardguiitem.h>
 #include <kwindowconfig.h>
 
-#include "klipper_debug.h"
 
 #include "configdialog.h"
 

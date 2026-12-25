@@ -6,6 +6,7 @@
 
 #include "promptertest.h"
 #include "request.h"
+#include <Sonic/Logging/Log>
 
 #include <QDBusConnection>
 #include <QDBusError>
@@ -31,7 +32,7 @@ PrompterTest::PrompterTest(QObject *parent)
     // give time to reposition the window manually to check if modality is working correctly
     QTimer::singleShot(4s, this, [this, path, widget]() {
         auto createCollectionPrompt = [path](const QString &windowId) {
-            qDebug() << "Creating collection prompt with window id:" << windowId;
+            sonicDebug() << "Creating collection prompt with window id:" << windowId;
             QDBusInterface iface(u"org.kde.secretprompter"_s, u"/SecretPrompter"_s, u"org.kde.secretprompter"_s, QDBusConnection::sessionBus());
             iface.asyncCall(u"CreateCollectionPrompt"_s, path, windowId, /* activation token */ u""_s, /* collection name */ u"password"_s);
         };
@@ -46,7 +47,7 @@ PrompterTest::PrompterTest(QObject *parent)
             break;
         }
         case KWindowSystem::Platform::Unknown:
-            qWarning() << "Unknown windowing system, cannot create prompt with valid window id";
+            sonicWarning() << "Unknown windowing system, cannot create prompt with valid window id";
             QMetaObject::invokeMethod(this, [=] {
                 createCollectionPrompt({});
             });

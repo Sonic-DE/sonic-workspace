@@ -6,7 +6,6 @@
 #include "Viewer.h"
 #include "KfiConstants.h"
 #include "config-workspace.h"
-#include "kfontview_debug.h"
 
 #include <KAboutData>
 #include <KActionCollection>
@@ -24,6 +23,11 @@
 #include <QFileDialog>
 #include <QUrl>
 
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.kfontview")
+
 using namespace Qt::StringLiterals;
 
 namespace KFI
@@ -33,7 +37,7 @@ CViewer::CViewer()
     const auto result = KPluginFactory::instantiatePlugin<KParts::ReadOnlyPart>(KPluginMetaData(QStringLiteral("kf6/parts/kfontviewpart")), this);
 
     if (!result) {
-        qCWarning(KFONTVIEW_DEBUG) << "Error loading kfontviewpart:" << result.errorString;
+        sonicWarning() << "Error loading kfontviewpart:" << result.errorString;
         exit(1);
     }
 
@@ -143,6 +147,7 @@ private:
 
 int main(int argc, char **argv)
 {
+    Sonic::Logging::install();
     KFI::ViewerApplication app(argc, argv);
 
     KLocalizedString::setApplicationDomain(KFI_CATALOGUE);

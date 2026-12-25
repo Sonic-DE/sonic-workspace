@@ -5,7 +5,7 @@
 */
 
 #include "systemtraymodel.h"
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
 #include "plasmoidregistry.h"
 #include "statusnotifieritemhost.h"
@@ -301,7 +301,7 @@ QVariant StatusNotifierModel::data(const QModelIndex &index, int role) const
     StatusNotifierItemSource *sniData = m_sniHost->itemForService(source);
 
     if (!sniData) {
-        qCWarning(SYSTEM_TRAY) << "Could not find sniData for source" << source;
+        sonicWarning() << "Could not find sniData for source" << source;
         return {};
     }
 

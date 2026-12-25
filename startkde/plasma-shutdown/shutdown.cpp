@@ -7,7 +7,8 @@
 #include <QProcess>
 #include <QStandardPaths>
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
+
 #include "ksmserver_interface.h"
 #include "kwin_interface.h"
 #include "sessionmanagementbackend.h"
@@ -42,7 +43,7 @@ void Shutdown::startLogout(KWorkSpace::ShutdownType shutdownType)
     // Ignore a second concurrent request instead of racing a duplicate flow
     // against the first one (BUG: 525911).
     if (m_shutdownType != KWorkSpace::ShutdownTypeNone) {
-        qCWarning(PLASMA_SESSION) << "Logout already in progress, ignoring duplicate request";
+        sonicWarning() << "Logout already in progress, ignoring duplicate request";
         return;
     }
 
@@ -57,7 +58,7 @@ void Shutdown::startLogout(KWorkSpace::ShutdownType shutdownType)
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [closeSessionReply, watcher, this]() {
         watcher->deleteLater();
         if (closeSessionReply.isError()) {
-            qCInfo(PLASMA_SESSION) << "ksmserver failed to complete logout with error" << closeSessionReply.error().name() << " continuining with shutdown";
+            sonicInfo() << "ksmserver failed to complete logout with error" << closeSessionReply.error().name() << " continuining with shutdown";
             ksmServerComplete();
             return;
         }
@@ -74,7 +75,7 @@ void Shutdown::saveSession()
     const KConfigGroup c(KSharedConfig::openConfig(QStringLiteral("ksmserverrc")), QStringLiteral("General"));
 
     if (c.readEntry("loginMode", "restorePreviousLogout") != QLatin1String("restoreSavedSession")) {
-        qCWarning(PLASMA_SESSION) << "Manual save requested, but this does not match ksmserverrc settings. Ignoring";
+        sonicWarning() << "Manual save requested, but this does not match ksmserverrc settings. Ignoring";
         return;
     }
 
@@ -83,7 +84,7 @@ void Shutdown::saveSession()
 
     int ret = QProcess::execute(QStringLiteral(PLASMA_FALLBACK_SESSION_SAVE_BIN));
     if (ret) {
-        qCWarning(PLASMA_SESSION) << "plasma-fallback-session-save failed with return code" << ret;
+        sonicWarning() << "plasma-fallback-session-save failed with return code" << ret;
     }
     qApp->quit();
 }
@@ -96,7 +97,7 @@ void Shutdown::ksmServerComplete()
         // Now record windows that are not session managed
         int ret = QProcess::execute(QStringLiteral(PLASMA_FALLBACK_SESSION_SAVE_BIN));
         if (ret) {
-            qCWarning(PLASMA_SESSION) << "plasma-fallback-session-save failed with return code" << ret;
+            sonicWarning() << "plasma-fallback-session-save failed with return code" << ret;
         }
     }
 
@@ -178,7 +179,7 @@ void Shutdown::runShutdownScripts()
                 && (file[0] != QLatin1Char('#') || !file.endsWith(QLatin1Char('#')))) {
                 const QString fullPath = dir.absolutePath() + QLatin1Char('/') + file;
 
-                qCDebug(PLASMA_SESSION) << "running shutdown script" << fullPath;
+                sonicDebug() << "running shutdown script" << fullPath;
                 QProcess::execute(fullPath, QStringList());
             }
         }

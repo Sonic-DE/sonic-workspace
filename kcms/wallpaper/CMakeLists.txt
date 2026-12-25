@@ -9,14 +9,6 @@ target_sources(kcm_wallpaper PRIVATE
     ${CMAKE_CURRENT_BINARY_DIR}/../../config-workspace.h
     )
 
-ecm_qt_declare_logging_category(kcm_wallpaper
-    HEADER kcm_wallpaper_debug.h
-    IDENTIFIER KCM_WALLPAPER_DEBUG
-    CATEGORY_NAME kcm_wallpaper
-    DESCRIPTION "kcm wallpaper"
-    EXPORT PLASMAWORKSPACE
-)
-
 target_link_libraries(kcm_wallpaper PRIVATE
     Qt6::Quick
     Qt6::DBus
@@ -32,5 +24,6 @@ target_link_libraries(kcm_wallpaper PRIVATE
     Plasma::PlasmaQuick
     Plasma::Activities
     PW::KWorkspace
+    Sonic::Logging
 )
 

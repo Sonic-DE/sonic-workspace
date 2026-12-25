@@ -8,10 +8,9 @@ target_link_libraries(kcminit
     KF6::I18n
     KF6::ConfigCore
     PW::KWorkspace
+    Sonic::Logging
 )
 install(TARGETS kcminit ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
-
-ecm_qt_declare_logging_category(kcminit HEADER debug.h IDENTIFIER KCMINIT CATEGORY_NAME org.kde.kcminit)
 
 add_custom_command(TARGET kcminit POST_BUILD
                    COMMAND ${CMAKE_COMMAND} -E create_symlink kcminit kcminit_startup)

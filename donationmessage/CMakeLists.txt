@@ -17,14 +17,7 @@ target_link_libraries(donationmessage
     KF6::I18n
     KF6::KIOGui
     KF6::Notifications
-)
-
-ecm_qt_declare_logging_category(donationmessage
-    HEADER donationmessage_debug.h
-    IDENTIFIER DONATION_MESSAGE
-    CATEGORY_NAME org.kde.donationmessage
-    DESCRIPTION "KDED module showing yearly request to donate to KDE"
-    EXPORT PLASMAWORKSPACE
+    Sonic::Logging
 )
 
 install(

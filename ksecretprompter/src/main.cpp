@@ -14,10 +14,15 @@
 #include <QApplication>
 #include <QCommandLineParser>
 
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.ksecretprompter")
+
 using namespace Qt::StringLiterals;
 
 int main(int argc, char **argv)
 {
+    Sonic::Logging::install();
     QApplication application(argc, argv);
     application.setQuitLockEnabled(false);
     application.setQuitOnLastWindowClosed(false);

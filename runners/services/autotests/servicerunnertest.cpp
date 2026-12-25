@@ -5,7 +5,6 @@
     SPDX-License-Identifier: LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL
 */
 
-#include <QDebug>
 #include <QDir>
 #include <QFile>
 #include <QObject>
@@ -15,6 +14,10 @@
 
 #include <KRunner/AbstractRunnerTest>
 #include <KSycoca>
+
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.runner.services.tests")
 
 #include <clocale>
 #include <sys/types.h>
@@ -333,7 +336,7 @@ void ServiceRunnerTest::testDiscover()
         texts.push_back(match.text());
     }
 
-    qDebug() << texts;
+    sonicDebug() << texts;
     QCOMPARE(texts,
              QStringList({
                  u"Discover ServiceRunnerTest"_s,
@@ -385,7 +388,7 @@ void ServiceRunnerTest::testTerm()
         texts.push_back(match.text());
     }
 
-    qDebug() << texts;
+    sonicDebug() << texts;
 
     QCOMPARE(texts,
              QStringList({u"Alacritty ServiceRunnerTest"_s,

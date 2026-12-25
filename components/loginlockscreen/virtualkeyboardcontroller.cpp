@@ -4,8 +4,9 @@
 
 #include "virtualkeyboardcontroller.h"
 
+#include <Sonic/Logging/Log>
+
 #include <QCoreApplication>
-#include <QDebug>
 #include <QGuiApplication>
 #include <QInputMethod>
 #include <QPointer>
@@ -24,7 +25,7 @@ public:
         auto *context = integration ? integration->inputContext() : nullptr;
         m_available = context && context->isValid() && QByteArray(context->metaObject()->className()).contains("QtVirtualKeyboard");
         if (!m_available) {
-            qWarning() << "Qt Virtual Keyboard input context is unavailable; install the matching Qt Virtual Keyboard runtime";
+            sonicWarning() << "Qt Virtual Keyboard input context is unavailable; install the matching Qt Virtual Keyboard runtime";
         }
         connect(m_inputMethod, &QInputMethod::visibleChanged, this, &VirtualKeyboardBackend::visibleChanged);
     }

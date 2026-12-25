@@ -30,7 +30,7 @@
 #include <kmessagewidget.h>
 #include <kwindowconfig.h>
 
-#include "klipper_debug.h"
+#include <Sonic/Logging/Log>
 
 #include "actionstreewidget.h"
 #include "editactiondialog.h"
@@ -269,7 +269,7 @@ which can be configured on the <interface>Action Menu</interface> page."),
     oldConfig.moveValuesTo(state);
     QByteArray hdrState = state.readEntry("ColumnState", QByteArray());
     if (!hdrState.isEmpty()) {
-        qCDebug(KLIPPER_LOG) << "Restoring column state";
+        sonicDebug() << "Restoring column state";
         m_actionsTree->header()->restoreState(QByteArray::fromBase64(hdrState));
     } else {
         m_actionsTree->header()->resizeSection(0, 250);
@@ -289,7 +289,7 @@ void ActionsWidget::setActionList(const ActionList &list)
 
     for (const ClipAction *action : list) {
         if (!action) {
-            qCDebug(KLIPPER_LOG) << "action is null!";
+            sonicDebug() << "action is null!";
             continue;
         }
 
@@ -306,7 +306,7 @@ void ActionsWidget::updateActionListView()
 
     for (const ClipAction *action : m_actionList) {
         if (!action) {
-            qCDebug(KLIPPER_LOG) << "action is null!";
+            sonicDebug() << "action is null!";
             continue;
         }
 
@@ -326,7 +326,7 @@ void ActionsWidget::updateActionListView()
 void ActionsWidget::updateActionItem(QTreeWidgetItem *item, const ClipAction *action)
 {
     if (!item || !action) {
-        qCDebug(KLIPPER_LOG) << "null pointer passed to function, nothing done";
+        sonicDebug() << "null pointer passed to function, nothing done";
         return;
     }
 
@@ -356,7 +356,7 @@ ActionList ActionsWidget::actionList() const
     ActionList list;
     for (const ClipAction *action : m_actionList) {
         if (!action) {
-            qCDebug(KLIPPER_LOG) << "action is null";
+            sonicDebug() << "action is null";
             continue;
         }
 
@@ -370,7 +370,7 @@ void ActionsWidget::resetModifiedState()
 {
     m_actionsTree->resetModifiedState();
 
-    qCDebug(KLIPPER_LOG) << "Saving column state";
+    sonicDebug() << "Saving column state";
     KConfigGroup grp = KSharedConfig::openStateConfig()->group(u"klipper"_s).group(u"ActionsWidget"_s);
     grp.writeEntry("ColumnState", m_actionsTree->header()->saveState().toBase64());
 }
@@ -415,7 +415,7 @@ void ActionsWidget::onEditAction()
     ClipAction *action = m_actionList.at(idx);
 
     if (!action) {
-        qCDebug(KLIPPER_LOG) << "action is null";
+        sonicDebug() << "action is null";
         return;
     }
 
@@ -530,7 +530,7 @@ void ConfigDialog::updateSettings()
     // to the application settings.
 
     if (!m_klipper) {
-        qCDebug(KLIPPER_LOG) << "Klipper object is null";
+        sonicDebug() << "Klipper object is null";
         return;
     }
 
@@ -555,7 +555,7 @@ void ConfigDialog::updateWidgets()
     if (m_klipper && m_klipper->urlGrabber()) {
         m_actionsPage->setActionList(m_klipper->urlGrabber()->actionList());
     } else {
-        qCDebug(KLIPPER_LOG) << "Klipper or grabber object is null";
+        sonicDebug() << "Klipper or grabber object is null";
         return;
     }
 }

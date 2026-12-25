@@ -10,12 +10,11 @@
 #include "greeter.h"
 
 #include <QApplication>
-#include <QDebug>
 #include <QScreen>
 
-#include "debug.h"
 #include "logoutpromptadaptor.h"
 #include "shutdowndlg.h"
+#include <Sonic/Logging/Log>
 
 #include <KWindowSystem>
 #include <algorithm>
@@ -42,7 +41,7 @@ void Greeter::init()
     // If we're already shutting down we don't need another prompt,
     // just reply to the dbus message and exit
     if (QDBusConnection::sessionBus().interface()->isServiceRegistered(u"org.kde.Shutdown"_s)) {
-        qCWarning(LOGOUT_GREETER) << "org.kde.Shutdown D-Bus service is already registered; quitting";
+        sonicWarning() << "org.kde.Shutdown D-Bus service is already registered; quitting";
         QApplication::quit();
         return;
     }
@@ -51,7 +50,7 @@ void Greeter::init()
         // Quit if we lost focus or failed to gain it after 3 seconds
         auto *quitTimer = new QTimer(this);
         QObject::connect(quitTimer, &QTimer::timeout, this, [this] {
-            qCWarning(LOGOUT_GREETER) << "Failed to get focus after 3 seconds, quitting";
+            sonicWarning() << "Failed to get focus after 3 seconds, quitting";
             quit();
         });
         quitTimer->setInterval(3s);
@@ -66,7 +65,7 @@ void Greeter::init()
                 }
                 break;
             case Qt::ApplicationInactive:
-                qCWarning(LOGOUT_GREETER) << "Lost focus, quitting";
+                sonicWarning() << "Lost focus, quitting";
                 quit();
                 break;
             default:
@@ -138,7 +137,7 @@ bool Greeter::eventFilter(QObject *watched, QEvent *event)
 void Greeter::promptLogout()
 {
     if (m_running) {
-        qCWarning(LOGOUT_GREETER) << "promptLogout was called but we were already showing the logout screen; doing nothing";
+        sonicWarning() << "promptLogout was called but we were already showing the logout screen; doing nothing";
         return;
     }
     m_shutdownType = KWorkSpace::ShutdownTypeNone;
@@ -148,7 +147,7 @@ void Greeter::promptLogout()
 void Greeter::promptShutDown()
 {
     if (m_running) {
-        qCWarning(LOGOUT_GREETER) << "promptShutDown was called but we were already showing the logout screen; doing nothing";
+        sonicWarning() << "promptShutDown was called but we were already showing the logout screen; doing nothing";
         return;
     }
     m_shutdownType = KWorkSpace::ShutdownTypeHalt;
@@ -158,7 +157,7 @@ void Greeter::promptShutDown()
 void Greeter::promptReboot()
 {
     if (m_running) {
-        qCWarning(LOGOUT_GREETER) << "promptReboot was called but we were already showing the logout screen; doing nothing";
+        sonicWarning() << "promptReboot was called but we were already showing the logout screen; doing nothing";
         return;
     }
     m_shutdownType = KWorkSpace::ShutdownTypeReboot;
@@ -168,7 +167,7 @@ void Greeter::promptReboot()
 void Greeter::promptAll()
 {
     if (m_running) {
-        qCWarning(LOGOUT_GREETER) << "promptAll was called but we were already showing the logout screen; doing nothing";
+        sonicWarning() << "promptAll was called but we were already showing the logout screen; doing nothing";
         return;
     }
     m_shutdownType = KWorkSpace::ShutdownTypeDefault;

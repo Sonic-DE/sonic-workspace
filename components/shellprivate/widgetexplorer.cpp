@@ -7,8 +7,8 @@
 */
 
 #include "widgetexplorer.h"
+#include <Sonic/Logging/Log>
 
-#include <QDebug>
 #include <QFileDialog>
 #include <QQmlContext>
 #include <QQmlEngine>
@@ -155,7 +155,7 @@ QString readTranslatedCategory(const QString &category, const QString &plugin)
         return category == QLatin1String(str.untranslatedText());
     });
     if (it == possibleTranslatslations.cend()) {
-        qDebug() << category << "from" << plugin << "is not a known category that can be translated ";
+        sonicDebug() << category << "from" << plugin << "is not a known category that can be translated ";
         return category;
     }
     return it->toString();
@@ -281,7 +281,7 @@ void WidgetExplorerPrivate::initRunningApplets()
     // we've tried our best to get a corona
     // we don't want just one containment, we want them all
     if (!c) {
-        qWarning() << "WidgetExplorer failed to find corona";
+        sonicWarning() << "WidgetExplorer failed to find corona";
         return;
     }
     appletNames.clear();
@@ -304,7 +304,7 @@ void WidgetExplorerPrivate::initRunningApplets()
         }
     }
 
-    // qDebug() << runningApplets;
+    // sonicDebug() << runningApplets;
     itemModel.setRunningApplets(runningApplets);
     refreshPlaced();
 }
@@ -395,7 +395,7 @@ void WidgetExplorerPrivate::addContainment(Containment *containment)
         if (applet->pluginMetaData().isValid()) {
             runningApplets[applet->pluginMetaData().pluginId()]++;
         } else {
-            qDebug() << "Invalid plugin metadata. :(";
+            sonicDebug() << "Invalid plugin metadata. :(";
         }
     }
 }
@@ -578,7 +578,7 @@ void WidgetExplorer::openWidgetFile()
     connect(dialog, &QFileDialog::fileSelected, [](const QString &packageFilePath) {
         if (packageFilePath.isEmpty()) {
             // TODO: user visible error handling
-            qDebug() << "hm. no file path?";
+            sonicDebug() << "hm. no file path?";
             return;
         }
 

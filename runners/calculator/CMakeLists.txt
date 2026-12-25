@@ -22,6 +22,7 @@ target_link_libraries(calculator
     KF6::I18n
     Qt::Network
     Qt::Widgets
+    Sonic::Logging
 )
 
 if(BUILD_TESTING)

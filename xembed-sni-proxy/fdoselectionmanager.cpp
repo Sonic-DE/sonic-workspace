@@ -7,7 +7,7 @@
 */
 #include "fdoselectionmanager.h"
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QTimer>
 
@@ -31,7 +31,7 @@ FdoSelectionManager::FdoSelectionManager()
     , m_x11Interface(qGuiApp->nativeInterface<QNativeInterface::QX11Application>())
     , m_selectionOwner(new KSelectionOwner(Xcb::atoms->selectionAtom, -1, this))
 {
-    qCDebug(SNIPROXY) << "starting";
+    sonicDebug() << "starting";
 
     // we may end up calling QCoreApplication::quit() in this method, at which point we need the event loop running
     QTimer::singleShot(0, this, &FdoSelectionManager::init);
@@ -39,7 +39,7 @@ FdoSelectionManager::FdoSelectionManager()
 
 FdoSelectionManager::~FdoSelectionManager()
 {
-    qCDebug(SNIPROXY) << "closing";
+    sonicDebug() << "closing";
     m_selectionOwner->release();
 }
 
@@ -54,7 +54,7 @@ void FdoSelectionManager::init()
         xcb_damage_query_version_unchecked(c, XCB_DAMAGE_MAJOR_VERSION, XCB_DAMAGE_MINOR_VERSION);
     } else {
         // no XDamage means
-        qCCritical(SNIPROXY) << "could not load damage extension. Quitting";
+        sonicCritical() << "could not load damage extension. Quitting";
         qApp->exit(-1);
     }
 
@@ -68,7 +68,7 @@ void FdoSelectionManager::init()
 
 bool FdoSelectionManager::addDamageWatch(xcb_window_t client)
 {
-    qCDebug(SNIPROXY) << "adding damage watch for " << client;
+    sonicDebug() << "adding damage watch for " << client;
 
     xcb_connection_t *c = m_x11Interface->connection();
     const auto attribsCookie = xcb_get_window_attributes_unchecked(c, client);
@@ -153,7 +153,7 @@ bool FdoSelectionManager::nativeEventFilter(const QByteArray &eventType, void *m
 
 void FdoSelectionManager::dock(xcb_window_t winId)
 {
-    qCDebug(SNIPROXY) << "trying to dock window " << winId;
+    sonicDebug() << "trying to dock window " << winId;
 
     if (m_proxies.contains(winId)) {
         return;
@@ -166,7 +166,7 @@ void FdoSelectionManager::dock(xcb_window_t winId)
 
 void FdoSelectionManager::undock(xcb_window_t winId)
 {
-    qCDebug(SNIPROXY) << "trying to undock window " << winId;
+    sonicDebug() << "trying to undock window " << winId;
 
     if (!m_proxies.contains(winId)) {
         return;
@@ -177,20 +177,20 @@ void FdoSelectionManager::undock(xcb_window_t winId)
 
 void FdoSelectionManager::onClaimedOwnership()
 {
-    qCDebug(SNIPROXY) << "Manager selection claimed";
+    sonicDebug() << "Manager selection claimed";
 
     setSystemTrayVisual();
 }
 
 void FdoSelectionManager::onFailedToClaimOwnership()
 {
-    qCWarning(SNIPROXY) << "failed to claim ownership of Systray Manager";
+    sonicWarning() << "failed to claim ownership of Systray Manager";
     qApp->exit(-1);
 }
 
 void FdoSelectionManager::onLostOwnership()
 {
-    qCWarning(SNIPROXY) << "lost ownership of Systray Manager";
+    sonicWarning() << "lost ownership of Systray Manager";
     qApp->exit(-1);
 }
 

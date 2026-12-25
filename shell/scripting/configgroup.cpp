@@ -6,9 +6,8 @@
 */
 
 #include "configgroup.h"
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
-#include <QDebug>
 #include <QTimer>
 #include <chrono>
 #include <kconfig.h>
@@ -54,7 +53,7 @@ ConfigGroup::ConfigGroup(QObject *parent)
 ConfigGroup::~ConfigGroup()
 {
     if (d->synchTimer->isActive()) {
-        // qDebug() << "SYNC......";
+        // sonicDebug() << "SYNC......";
         d->synchTimer->stop();
         sync();
     }
@@ -158,7 +157,7 @@ bool ConfigGroup::readConfigFile()
     } else {
         if (!d->config) {
             if (d->file.isEmpty()) {
-                qCWarning(PLASMASHELL) << "Could not find KConfig Parent: specify a file or parent to another ConfigGroup";
+                sonicWarning() << "Could not find KConfig Parent: specify a file or parent to another ConfigGroup";
                 return false;
             }
 
@@ -189,7 +188,7 @@ QVariant ConfigGroup::readEntry(const QString &key)
         return {};
     }
     const QVariant value = d->configGroup->readEntry(key, QVariant(QString()));
-    // qDebug() << " reading setting: " << key << value;
+    // sonicDebug() << " reading setting: " << key << value;
     return value;
 }
 
@@ -203,7 +202,7 @@ void ConfigGroup::deleteEntry(const QString &key)
 void ConfigGroup::sync()
 {
     if (d->configGroup) {
-        // qDebug() << "syncing config...";
+        // sonicDebug() << "syncing config...";
         d->configGroup->sync();
     }
 }

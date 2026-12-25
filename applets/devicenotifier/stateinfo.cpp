@@ -6,7 +6,7 @@
 
 #include "stateinfo.h"
 
-#include "devicenotifier_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QTimer>
 
@@ -58,12 +58,12 @@ StateInfo::StateInfo(const std::shared_ptr<StorageInfo> &storageInfo, QObject *p
                 connect(access, &Solid::StorageAccess::repairRequested, this, &StateInfo::setRepairingState);
                 connect(access, &Solid::StorageAccess::repairDone, this, &StateInfo::setIdleState);
             }
-            qCDebug(APPLETS::DEVICENOTIFIER) << "State Info " << device.udi() << " : is mounted : " << access->isAccessible();
+            sonicDebug() << "State Info " << device.udi() << " : is mounted : " << access->isAccessible();
             m_isMounted = access->isAccessible();
         }
     }
 
-    qCDebug(APPLETS::DEVICENOTIFIER) << "State Info " << device.udi() << " : created";
+    sonicDebug() << "State Info " << device.udi() << " : created";
 }
 
 StateInfo::~StateInfo()
@@ -81,7 +81,7 @@ StateInfo::~StateInfo()
             disconnect(drive, nullptr, this, nullptr);
         }
     }
-    qCDebug(APPLETS::DEVICENOTIFIER) << "State Info " << device.udi() << " : destroyed";
+    sonicDebug() << "State Info " << device.udi() << " : destroyed";
 }
 
 bool StateInfo::isBusy() const
@@ -146,7 +146,7 @@ QVariant StateInfo::getOperationInfo() const
 
 void StateInfo::setMountingState(const QString &udi)
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "State Info " << udi << " : state changed to Mounting";
+    sonicDebug() << "State Info " << udi << " : state changed to Mounting";
 
     m_isBusy = true;
     m_state = Mounting;
@@ -156,7 +156,7 @@ void StateInfo::setMountingState(const QString &udi)
 
 void StateInfo::setUnmountingState(const QString &udi)
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "State Info " << udi << " : state changed to Unmounting";
+    sonicDebug() << "State Info " << udi << " : state changed to Unmounting";
 
     m_isBusy = true;
     m_state = Unmounting;
@@ -166,7 +166,7 @@ void StateInfo::setUnmountingState(const QString &udi)
 
 void StateInfo::setCheckingState(const QString &udi)
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "State Info " << udi << " : state changed to Checking";
+    sonicDebug() << "State Info " << udi << " : state changed to Checking";
 
     m_isBusy = true;
     m_state = Checking;
@@ -176,7 +176,7 @@ void StateInfo::setCheckingState(const QString &udi)
 
 void StateInfo::setRepairingState(const QString &udi)
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "State Info " << udi << " : state changed to Repairing";
+    sonicDebug() << "State Info " << udi << " : state changed to Repairing";
 
     m_isBusy = true;
     m_state = Repairing;
@@ -187,7 +187,7 @@ void StateInfo::setRepairingState(const QString &udi)
 void StateInfo::setAccessibilityState(bool isAccessible, const QString &udi)
 {
     if (m_isMounted != isAccessible) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "State Info " << udi << " : accessibility state changed to " << isAccessible;
+        sonicDebug() << "State Info " << udi << " : accessibility state changed to " << isAccessible;
         m_isMounted = isAccessible;
         Q_EMIT stateChanged(udi);
     }
@@ -199,7 +199,7 @@ void StateInfo::setNotPresentState(const QString &udi)
     // Solid::StorageAccess::teardownDone rather than by external removal.
     // So there is no need to update it if the state is UnmountDone.
     if (m_state != UnmountDone && m_storageInfo->device().udi() == udi) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "State Info " << udi << " : state changed to NotPresent";
+        sonicDebug() << "State Info " << udi << " : state changed to NotPresent";
         m_isBusy = false;
         m_isMounted = false;
         m_state = NotPresent;
@@ -214,31 +214,31 @@ void StateInfo::setIdleState(Solid::ErrorType operationResult, QVariant operatio
     m_isBusy = false;
     m_operationResult = operationResult;
     m_operationInfo = operationInfo;
-    qCDebug(APPLETS::DEVICENOTIFIER) << "State Info " << udi << " : Operation result is: " << operationResult << " operation info: " << operationInfo;
+    sonicDebug() << "State Info " << udi << " : Operation result is: " << operationResult << " operation info: " << operationInfo;
     if (m_state == Checking) {
         auto access = m_storageInfo->device().as<Solid::StorageAccess>();
         m_isChecked = true;
         m_needRepair = (operationResult == Solid::NoError) ? !operationInfo.toBool() && access && access->canRepair() : false;
-        qCDebug(APPLETS::DEVICENOTIFIER) << "State Info " << udi << " : check done, need repair : " << m_needRepair;
+        sonicDebug() << "State Info " << udi << " : check done, need repair : " << m_needRepair;
         m_state = CheckDone;
     } else if (m_state == Repairing) {
         m_needRepair = (operationResult != Solid::NoError);
-        qCDebug(APPLETS::DEVICENOTIFIER) << "State Info " << udi << " : repair done, need repair : " << m_needRepair;
+        sonicDebug() << "State Info " << udi << " : repair done, need repair : " << m_needRepair;
         m_state = RepairDone;
     } else if (m_state == Mounting) {
         auto access = m_storageInfo->device().as<Solid::StorageAccess>();
         m_isMounted = access && access->isAccessible();
-        qCDebug(APPLETS::DEVICENOTIFIER) << "State Info " << udi << " : Mount signal arrived. State changed : " << m_isMounted;
+        sonicDebug() << "State Info " << udi << " : Mount signal arrived. State changed : " << m_isMounted;
         m_state = MountDone;
     } else if (m_state == Unmounting) {
         auto access = m_storageInfo->device().as<Solid::StorageAccess>();
         m_isMounted = access && access->isAccessible();
-        qCDebug(APPLETS::DEVICENOTIFIER) << "State Info " << udi << " : Unmount signal arrived. State changed : " << m_isMounted;
+        sonicDebug() << "State Info " << udi << " : Unmount signal arrived. State changed : " << m_isMounted;
         m_state = UnmountDone;
     } else {
         m_state = Idle;
     }
-    qCDebug(APPLETS::DEVICENOTIFIER) << "State Info " << udi << " : state changed: " << m_operationResult << "; Is mounted: " << m_isMounted;
+    sonicDebug() << "State Info " << udi << " : state changed: " << m_operationResult << "; Is mounted: " << m_isMounted;
 
     Q_EMIT stateChanged(udi);
 }

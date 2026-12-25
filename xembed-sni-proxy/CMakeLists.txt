@@ -37,14 +37,6 @@ qt_add_dbus_adaptor(XEMBED_SNI_PROXY_SOURCES org.kde.StatusNotifierItem.xml
 set(statusnotifierwatcher_xml org.kde.StatusNotifierWatcher.xml)
 qt_add_dbus_interface(XEMBED_SNI_PROXY_SOURCES ${statusnotifierwatcher_xml} statusnotifierwatcher_interface)
 
-ecm_qt_declare_logging_category(XEMBED_SNI_PROXY_SOURCES HEADER debug.h
-                                               IDENTIFIER SNIPROXY
-                                               CATEGORY_NAME kde.xembedsniproxy
-                                               DEFAULT_SEVERITY Info
-                                               DESCRIPTION "xembed sni proxy"
-                                               EXPORT PLASMAWORKSPACE
-                                           )
-
 add_executable(xembedsniproxy ${XEMBED_SNI_PROXY_SOURCES})
 
 
@@ -61,6 +53,7 @@ target_link_libraries(xembedsniproxy
     KF6::Crash
     ${XCB_LIBS}
     X11::Xtst
+    Sonic::Logging
 )
 
 install(TARGETS xembedsniproxy ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})

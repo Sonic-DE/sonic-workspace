@@ -12,6 +12,12 @@
 
 #include <KPluginFactory>
 
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.kcm.autostart")
+SONIC_LOGGING_AUTO_INSTALL()
+
 K_PLUGIN_CLASS_WITH_JSON(Autostart, "kcm_autostart.json")
 
 Autostart::Autostart(QObject *parent, const KPluginMetaData &data)

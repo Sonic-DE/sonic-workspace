@@ -7,8 +7,8 @@
 
 #include "alignedtimer.h"
 
-#include <QDebug>
 #include <QTimer>
+#include <Sonic/Logging/Log>
 
 #include <algorithm>
 #include <climits>
@@ -62,7 +62,7 @@ void AlignedTimer::initTimer()
 {
     struct timespec now;
     if (clock_gettime(CLOCK_REALTIME, &now) != 0) {
-        qCritical() << "AlignedTimer: clock_gettime failed.";
+        sonicCritical() << "AlignedTimer: clock_gettime failed.";
         return;
     }
 

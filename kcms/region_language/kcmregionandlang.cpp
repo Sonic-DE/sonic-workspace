@@ -32,6 +32,12 @@
 #include "optionsmodel.h"
 #include "regionandlangsettings.h"
 
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.kcm.regionandlang")
+SONIC_LOGGING_AUTO_INSTALL()
+
 using namespace Qt::StringLiterals;
 using namespace KCM_RegionAndLang;
 

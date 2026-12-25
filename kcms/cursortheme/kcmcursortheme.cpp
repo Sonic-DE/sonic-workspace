@@ -33,12 +33,18 @@
 #include <QTemporaryFile>
 #include <private/qtx11extras_p.h>
 
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
 #include <X11/Xcursor/Xcursor.h>
 #include <X11/Xlib.h>
 
 #ifdef HAVE_XFIXES
 #include <X11/extensions/Xfixes.h>
 #endif
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.kcm.cursortheme")
+SONIC_LOGGING_AUTO_INSTALL()
 
 using namespace Qt::StringLiterals;
 
@@ -410,7 +416,7 @@ void CursorThemeConfig::installThemeFile(const QString &path)
 {
     KTar archive(path);
     if (!archive.open(QIODevice::ReadOnly)) {
-        qWarning() << "Failed to open archive file:" << archive.errorString();
+        sonicWarning() << "Failed to open archive file:" << archive.errorString();
     }
 
     const KArchiveDirectory *archiveDir = archive.directory();

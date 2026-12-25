@@ -6,13 +6,12 @@
 */
 
 #include "fetchsqlite.h"
-#include "bookmarks_debug.h"
 #include "bookmarksrunner_defs.h"
-#include <QDebug>
 #include <QFile>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QSqlRecord>
+#include <Sonic/Logging/Log>
 #include <sstream>
 #include <thread>
 
@@ -34,7 +33,7 @@ void FetchSqlite::teardown()
     const auto connections = QSqlDatabase::connectionNames();
     for (const auto &c : connections) {
         if (c.startsWith(connectionPrefix)) {
-            qCDebug(RUNNER_BOOKMARKS) << "Closing connection" << c;
+            sonicDebug() << "Closing connection" << c;
             QSqlDatabase::removeDatabase(c);
         }
     }
@@ -52,7 +51,7 @@ static QSqlDatabase openDbConnection(const QString &databaseFile)
     // Try to reuse the previous connection
     auto db = QSqlDatabase::database(connection);
     if (db.isValid()) {
-        qCDebug(RUNNER_BOOKMARKS) << "Reusing connection" << connection;
+        sonicDebug() << "Reusing connection" << connection;
         return db;
     }
 
@@ -61,7 +60,7 @@ static QSqlDatabase openDbConnection(const QString &databaseFile)
     db.setHostName(QStringLiteral("localhost"));
     db.setDatabaseName(databaseFile);
     db.open();
-    qCDebug(RUNNER_BOOKMARKS) << "Opened connection" << connection;
+    sonicDebug() << "Opened connection" << connection;
 
     return db;
 }
@@ -73,18 +72,18 @@ QList<QVariantMap> FetchSqlite::query(const QString &sql, QMap<QString, QVariant
         return {};
     }
 
-    // qDebug() << "query: " << sql;
+    // sonicDebug() << "query: " << sql;
     QSqlQuery query(db);
     query.prepare(sql);
     for (auto entry = bindObjects.constKeyValueBegin(); entry != bindObjects.constKeyValueEnd(); ++entry) {
         query.bindValue((*entry).first, (*entry).second);
-        // qDebug() << "* Bound " << variableName << " to " << query.boundValue(variableName);
+        // sonicDebug() << "* Bound " << variableName << " to " << query.boundValue(variableName);
     }
 
     if (!query.exec()) {
         QSqlError error = db.lastError();
-        // qDebug() << "query failed: " << error.text() << " (" << error.type() << ", " << error.number() << ")";
-        // qDebug() << query.lastQuery();
+        // sonicDebug() << "query failed: " << error.text() << " (" << error.type() << ", " << error.number() << ")";
+        // sonicDebug() << query.lastQuery();
     }
 
     QList<QVariantMap> result;

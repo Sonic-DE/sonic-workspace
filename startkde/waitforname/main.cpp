@@ -5,7 +5,10 @@
 */
 
 #include "waiter.h"
+#include <Sonic/Logging/Logging>
 #include <signal.h>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.waitforname")
 
 void sigtermHandler(int signalNumber)
 {
@@ -16,6 +19,7 @@ void sigtermHandler(int signalNumber)
 }
 int main(int argc, char **argv)
 {
+    Sonic::Logging::install();
     Waiter app(argc, argv);
     signal(SIGTERM, sigtermHandler);
 

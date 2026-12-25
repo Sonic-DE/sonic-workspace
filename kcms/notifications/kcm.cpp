@@ -21,7 +21,6 @@
 
 #include <algorithm>
 
-#include "kcm_notifications_debug.h"
 #include "notificationsdata.h"
 #include "soundthemeconfig.h"
 
@@ -32,6 +31,12 @@
 #include <libnotificationmanager/notificationsettings.h>
 
 #include <canberra.h>
+
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.kcm.notifications")
+SONIC_LOGGING_AUTO_INSTALL()
 
 K_PLUGIN_FACTORY_WITH_JSON(KCMNotificationsFactory, "kcm_notifications.json", registerPlugin<KCMNotifications>(); registerPlugin<NotificationsData>();)
 
@@ -311,7 +316,7 @@ void KCMNotifications::playSound(const QString &soundName)
     if (!m_canberraContext) {
         int ret = ca_context_create(&m_canberraContext);
         if (ret != CA_SUCCESS) {
-            qCWarning(KCM_NOTIFICATIONS) << "Failed to initialize canberra context for audio notification:" << ca_strerror(ret);
+            sonicWarning() << "Failed to initialize canberra context for audio notification:" << ca_strerror(ret);
             m_canberraContext = nullptr;
             return;
         }
@@ -324,7 +329,7 @@ void KCMNotifications::playSound(const QString &soundName)
                                       nullptr);
         // clang-format on
         if (ret != CA_SUCCESS) {
-            qCWarning(KCM_NOTIFICATIONS) << "Failed to set application properties on canberra context for audio notification:" << ca_strerror(ret);
+            sonicWarning() << "Failed to set application properties on canberra context for audio notification:" << ca_strerror(ret);
         }
     }
 
@@ -346,7 +351,7 @@ void KCMNotifications::playSound(const QString &soundName)
     ca_proplist_destroy(props);
 
     if (ret != CA_SUCCESS) {
-        qCWarning(KCM_NOTIFICATIONS) << "Failed to play sound" << soundName << "with canberra:" << ca_strerror(ret);
+        sonicWarning() << "Failed to play sound" << soundName << "with canberra:" << ca_strerror(ret);
         return;
     }
 }

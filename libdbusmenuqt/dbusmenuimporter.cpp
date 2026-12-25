@@ -6,7 +6,7 @@
 */
 #include "dbusmenuimporter.h"
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
 // Qt
 #include <QActionGroup>
@@ -15,7 +15,6 @@
 #include <QDBusInterface>
 #include <QDBusReply>
 #include <QDBusVariant>
-#include <QDebug>
 #include <QFont>
 #include <QMenu>
 #include <QPointer>
@@ -40,7 +39,7 @@ static QTime sChrono;
 
 #define DMRETURN_IF_FAIL(cond)                                                                                                                                 \
     if (!(cond)) {                                                                                                                                             \
-        qCWarning(DBUSMENUQT) << "Condition failed: " #cond;                                                                                                   \
+        sonicWarning() << "Condition failed: " #cond;                                                                                                          \
         return;                                                                                                                                                \
     }
 
@@ -170,7 +169,7 @@ public:
         } else if (key == QLatin1String("shortcut")) {
             updateActionShortcut(action, value);
         } else {
-            qDebug(DBUSMENUQT) << "Unhandled property update" << key;
+            sonicDebug() << "Unhandled property update" << key;
         }
     }
 
@@ -218,7 +217,7 @@ public:
         action->setProperty(DBUSMENU_PROPERTY_ICON_DATA_HASH, dataHash);
         QPixmap pix;
         if (!pix.loadFromData(data)) {
-            qDebug(DBUSMENUQT) << "Failed to decode icon-data property for action" << action->text();
+            sonicDebug() << "Failed to decode icon-data property for action" << action->text();
             action->setIcon(QIcon());
             return;
         }
@@ -374,7 +373,7 @@ void DBusMenuImporter::slotGetLayoutFinished(QDBusPendingCallWatcher *watcher)
 
     QDBusPendingReply<uint, DBusMenuLayoutItem> reply = *watcher;
     if (!reply.isValid()) {
-        qDebug(DBUSMENUQT) << reply.error().message();
+        sonicDebug() << reply.error().message();
         if (menu) {
             Q_EMIT menuUpdated(menu);
         }
@@ -387,7 +386,7 @@ void DBusMenuImporter::slotGetLayoutFinished(QDBusPendingCallWatcher *watcher)
     DBusMenuLayoutItem rootItem = reply.argumentAt<1>();
 
     if (!menu) {
-        qDebug(DBUSMENUQT) << "No menu for id" << parentId;
+        sonicDebug() << "No menu for id" << parentId;
         return;
     }
 
@@ -495,7 +494,7 @@ void DBusMenuImporter::slotAboutToShowDBusCallFinished(QDBusPendingCallWatcher *
 
     QDBusPendingReply<bool> reply = *watcher;
     if (reply.isError()) {
-        qDebug(DBUSMENUQT) << "Call to AboutToShow() failed:" << reply.error().message();
+        sonicDebug() << "Call to AboutToShow() failed:" << reply.error().message();
         Q_EMIT menuUpdated(menu);
         return;
     }

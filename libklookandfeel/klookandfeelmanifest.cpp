@@ -7,7 +7,6 @@
 
 #include "klookandfeelmanifest.h"
 
-#include <QDebug>
 #include <QDir>
 #include <QFile>
 #include <QImageReader>
@@ -18,6 +17,8 @@
 
 #include <QDBusConnection>
 #include <QDBusMessage>
+
+#include <Sonic/Logging/Log>
 
 #include <KConfig>
 #include <KConfigGroup>
@@ -265,7 +266,7 @@ void KLookAndFeelManifest::writeMetaData(const QDir &packageDirectory)
 {
     QFile file(packageDirectory.absoluteFilePath(QStringLiteral("metadata.json")));
     if (!file.open(QFile::WriteOnly)) {
-        qWarning("Failed to open %s for writing: %s", qPrintable(file.fileName()), qPrintable(file.errorString()));
+        sonicWarning().noquote() << QString::asprintf("Failed to open %s for writing: %s", qPrintable(file.fileName()), qPrintable(file.errorString()));
         return;
     }
 
@@ -341,7 +342,7 @@ void KLookAndFeelManifest::writeLayout(const QDir &contentsDirectory)
 
     QFile file(layoutsDirectory.absoluteFilePath(QStringLiteral("org.sonicde.desktop-layout.js")));
     if (!file.open(QIODevice::WriteOnly)) {
-        qWarning("Failed to open %s for writing: %s", qPrintable(file.fileName()), qPrintable(file.errorString()));
+        sonicWarning().noquote() << QString::asprintf("Failed to open %s for writing: %s", qPrintable(file.fileName()), qPrintable(file.errorString()));
         return;
     }
 
@@ -357,7 +358,7 @@ void KLookAndFeelManifest::writePreview(const QDir &contentsDirectory)
     QImageReader reader(preview());
     const QImage fullPreview = reader.read();
     if (fullPreview.isNull()) {
-        qWarning("Failed to open previw image %s: %s", qPrintable(preview()), qPrintable(reader.errorString()));
+        sonicWarning().noquote() << QString::asprintf("Failed to open previw image %s: %s", qPrintable(preview()), qPrintable(reader.errorString()));
         return;
     }
 

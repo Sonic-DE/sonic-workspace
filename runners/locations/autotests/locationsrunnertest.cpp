@@ -11,6 +11,10 @@
 #include <QMimeData>
 #include <QTest>
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.runner.locations.tests")
+
 using namespace Qt::StringLiterals;
 
 class LocationsRunnerTest : public KRunner::AbstractRunnerTest
@@ -48,11 +52,11 @@ void LocationsRunnerTest::initTestCase()
     executableHomeFile = KShell::tildeExpand(QStringLiteral("~/.krunner_locationsrunner_testexecutablefile"));
     QFile normalFile(normalHomeFile);
     if (!normalFile.open(QIODevice::WriteOnly)) {
-        qWarning() << "Failed to open normalFile:" << normalFile.errorString();
+        sonicWarning() << "Failed to open normalFile:" << normalFile.errorString();
     }
     QFile executableFile(executableHomeFile);
     if (!executableFile.open(QIODevice::WriteOnly)) {
-        qWarning() << "Failed to open executableFile:" << executableFile.errorString();
+        sonicWarning() << "Failed to open executableFile:" << executableFile.errorString();
     }
     executableFile.setPermissions(executableFile.permissions() | QFile::ExeOwner);
     QVERIFY(!normalHomeFile.isEmpty());

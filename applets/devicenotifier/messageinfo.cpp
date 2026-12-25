@@ -10,7 +10,7 @@
 #include <QRegularExpression>
 #include <QStringView>
 
-#include "devicenotifier_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <Solid/OpticalDisc>
 #include <Solid/OpticalDrive>
@@ -75,10 +75,10 @@ void MessageInfo::clearPreviousMessage()
 
 void MessageInfo::onStateChanged()
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Message Info " << m_storageInfo->device().udi() << " : State change signal arrived";
+    sonicDebug() << "Message Info " << m_storageInfo->device().udi() << " : State change signal arrived";
 
     if (m_stateInfo->isBusy()) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Message Info " << m_storageInfo->device().udi() << " : The device in work. Reset the errors";
+        sonicDebug() << "Message Info " << m_storageInfo->device().udi() << " : The device in work. Reset the errors";
         notify(QString());
         return;
     }
@@ -89,7 +89,7 @@ void MessageInfo::onStateChanged()
     // If the state is NotPresent, clear the old message to prevent it from being shown.
     if (operationResult == Solid::ErrorType::NoError && (state == StateInfo::MountDone || state == StateInfo::NotPresent)) {
         notify(QString());
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Message Info " << m_storageInfo->device().udi() << " : No message for device";
+        sonicDebug() << "Message Info " << m_storageInfo->device().udi() << " : No message for device";
         return;
     }
 
@@ -178,12 +178,11 @@ void MessageInfo::onStateChanged()
                                     blockApps.join(i18nc("separator in list of apps blocking device unmount", ", ")));
                 }
                 notify(message);
-                qCDebug(APPLETS::DEVICENOTIFIER) << "Message Info " << m_storageInfo->device().udi() << " : operation result: " << operationResult
-                                                 << "message:" << message;
+                sonicDebug() << "Message Info " << m_storageInfo->device().udi() << " : operation result: " << operationResult << "message:" << message;
                 disconnect(*c);
                 delete c;
             });
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Message Info " << m_storageInfo->device().udi() << " : Querying for blocking apps";
+            sonicDebug() << "Message Info " << m_storageInfo->device().udi() << " : Querying for blocking apps";
             queryBlockingApps(access->filePath());
             return DeferredError{};
         }
@@ -214,14 +213,13 @@ void MessageInfo::onStateChanged()
     }();
 
     if (std::holds_alternative<DeferredError>(errorVariant)) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "Message Info " << m_storageInfo->device().udi() << " : Deferred error for device";
+        sonicDebug() << "Message Info " << m_storageInfo->device().udi() << " : Deferred error for device";
         return; // don't notify, we will do it later
     }
 
     const auto &message = std::get<std::optional<QString>>(errorVariant);
 
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Message Info " << m_storageInfo->device().udi() << " : operation result: " << operationResult
-                                     << " message:" << message;
+    sonicDebug() << "Message Info " << m_storageInfo->device().udi() << " : operation result: " << operationResult << " message:" << message;
     notify(message);
 }
 

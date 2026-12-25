@@ -9,7 +9,7 @@
 #include "plasmawindowedview.h"
 #include <QAction>
 #include <QCommandLineParser>
-#include <QDebug>
+#include <Sonic/Logging/Log>
 
 #include <KActionCollection>
 #include <KLocalizedString>
@@ -57,7 +57,7 @@ void PlasmaWindowedCorona::loadApplet(const QString &applet, const QVariantList 
         if (plugin == applet) {
             Plasma::Applet *a = Plasma::PluginLoader::self()->loadApplet(applet, group.toInt(), arguments);
             if (!a) {
-                qWarning() << "Unable to load applet" << applet << "with arguments" << arguments;
+                sonicWarning() << "Unable to load applet" << applet << "with arguments" << arguments;
                 delete std::exchange(m_view, nullptr);
                 return;
             }
@@ -79,7 +79,7 @@ void PlasmaWindowedCorona::loadApplet(const QString &applet, const QVariantList 
 
     Plasma::Applet *a = Plasma::PluginLoader::self()->loadApplet(applet, 0, arguments);
     if (!a) {
-        qWarning() << "Unable to load applet" << applet << "with arguments" << arguments;
+        sonicWarning() << "Unable to load applet" << applet << "with arguments" << arguments;
         delete std::exchange(m_view, nullptr);
         return;
     }
@@ -153,7 +153,7 @@ void PlasmaWindowedCorona::load()
     }
 
     if (!found) {
-        qDebug() << "Loading default layout";
+        sonicDebug() << "Loading default layout";
         createContainment(QStringLiteral("empty"));
         saveLayout(QStringLiteral("plasmawindowed-appletsrc"));
     }

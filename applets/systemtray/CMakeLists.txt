@@ -11,6 +11,7 @@ set(systemtray_SRCS
     systemtraytypes.cpp
     systemtraymodel.cpp
     sortedsystemtraymodel.cpp sortedsystemtraymodel.h
+    sonic_logging_component.cpp
 )
 
 qt_add_dbus_interface(systemtray_SRCS ${KSTATUSNOTIFIERITEM_DBUS_INTERFACES_DIR}/kf6_org.kde.StatusNotifierWatcher.xml statusnotifierwatcher_interface)
@@ -24,13 +25,6 @@ set_source_files_properties(${statusnotifieritem_xml} PROPERTIES
 )
 qt_add_dbus_interface(systemtray_SRCS ${statusnotifieritem_xml} statusnotifieritem_interface)
 
-ecm_qt_declare_logging_category(systemtray_SRCS HEADER debug.h
-                                            IDENTIFIER SYSTEM_TRAY
-                                            CATEGORY_NAME kde.systemtray
-                                            DEFAULT_SEVERITY Info
-                                            DESCRIPTION "plasma applet systemtray"
-                                            EXPORT PLASMAWORKSPACE
-                                        )
 add_library(systemtray_static STATIC ${systemtray_SRCS})
 target_link_libraries(systemtray_static
     PUBLIC
@@ -47,6 +41,7 @@ target_link_libraries(systemtray_static
         Plasma::Plasma
         Plasma::PlasmaQuick
         dbusmenuqt
+        Sonic::Logging
 )
 
 set_property(TARGET systemtray_static PROPERTY POSITION_INDEPENDENT_CODE ON)

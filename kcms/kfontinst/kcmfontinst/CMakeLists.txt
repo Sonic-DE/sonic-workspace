@@ -18,6 +18,7 @@ target_link_libraries(kcm_fontinst
     kfontinstui
     kfontinst
     X11::X11
+    Sonic::Logging
 )
 
 install( FILES kfontinst.knsrc DESTINATION  ${KDE_INSTALL_KNSRCDIR} )

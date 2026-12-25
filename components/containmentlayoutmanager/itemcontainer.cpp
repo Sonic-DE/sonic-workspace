@@ -6,7 +6,7 @@
 
 #include "itemcontainer.h"
 #include "configoverlay.h"
-#include "containmentlayoutmanager_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QGuiApplication>
 #include <QQmlContext>
@@ -415,7 +415,7 @@ void ItemContainer::geometryChange(const QRectF &newGeometry, const QRectF &oldG
 void ItemContainer::componentComplete()
 {
     if (!m_contentItem) {
-        // qWarning()<<"Creating default contentItem";
+        // sonicWarning()<<"Creating default contentItem";
         m_contentItem = new QQuickItem(this);
         syncChildItemsGeometry(size());
     }

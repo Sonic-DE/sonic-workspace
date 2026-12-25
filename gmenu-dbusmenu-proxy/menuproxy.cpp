@@ -8,7 +8,7 @@
 
 #include <config-X11.h>
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QCoreApplication>
 #include <QDBusConnection>
@@ -68,21 +68,21 @@ MenuProxy::MenuProxy()
 
     connect(m_serviceWatcher, &QDBusServiceWatcher::serviceRegistered, this, [this](const QString &service) {
         Q_UNUSED(service);
-        qCDebug(DBUSMENUPROXY) << "Global menu service became available, starting";
+        sonicDebug() << "Global menu service became available, starting";
         init();
     });
     connect(m_serviceWatcher, &QDBusServiceWatcher::serviceUnregistered, this, [this](const QString &service) {
         Q_UNUSED(service);
-        qCDebug(DBUSMENUPROXY) << "Global menu service disappeared, cleaning up";
+        sonicDebug() << "Global menu service disappeared, cleaning up";
         teardown();
     });
 
     // It's fine to do a blocking call here as we're a separate binary with no UI
     if (QDBusConnection::sessionBus().interface()->isServiceRegistered(s_dbusMenuRegistrar)) {
-        qCDebug(DBUSMENUPROXY) << "Global menu service is running, starting right away";
+        sonicDebug() << "Global menu service is running, starting right away";
         init();
     } else {
-        qCDebug(DBUSMENUPROXY) << "No global menu service available, waiting for it to start before doing anything";
+        sonicDebug() << "No global menu service available, waiting for it to start before doing anything";
 
         // be sure when started to restore gtk menus when there's no dbus menu around in case we crashed
         enableGtkSettings(false);
@@ -112,7 +112,7 @@ MenuProxy::~MenuProxy()
 bool MenuProxy::init()
 {
     if (!QDBusConnection::sessionBus().registerService(s_ourServiceName)) {
-        qCWarning(DBUSMENUPROXY) << "Failed to register DBus service" << s_ourServiceName;
+        sonicWarning() << "Failed to register DBus service" << s_ourServiceName;
         return false;
     }
 
@@ -127,7 +127,7 @@ bool MenuProxy::init()
     }
 
     if (m_windows.isEmpty()) {
-        qCDebug(DBUSMENUPROXY) << "Up and running but no windows with menus in sight";
+        sonicDebug() << "Up and running but no windows with menus in sight";
     }
 
     return true;
@@ -175,7 +175,7 @@ void MenuProxy::writeGtk2Settings()
         return;
     }
 
-    qCDebug(DBUSMENUPROXY) << "Writing gtkrc-2.0 to" << (m_enabled ? "enable" : "disable") << "global menu support";
+    sonicDebug() << "Writing gtkrc-2.0 to" << (m_enabled ? "enable" : "disable") << "global menu support";
 
     if (!rcFile.open(QIODevice::ReadWrite | QIODevice::Text)) {
         return;
@@ -212,7 +212,7 @@ void MenuProxy::writeGtk2Settings()
         content += QStringLiteral("%1=%2").arg(s_gtkModules, gtkModules.join(QLatin1Char(':'))).toUtf8();
     }
 
-    qCDebug(DBUSMENUPROXY) << "  gtk-modules:" << gtkModules;
+    sonicDebug() << "  gtk-modules:" << gtkModules;
 
     m_gtk2RcWatch->stopScan();
 
@@ -226,7 +226,7 @@ void MenuProxy::writeGtk2Settings()
 
 void MenuProxy::writeGtk3Settings()
 {
-    qCDebug(DBUSMENUPROXY) << "Writing gtk-3.0/settings.ini" << (m_enabled ? "enable" : "disable") << "global menu support";
+    sonicDebug() << "Writing gtk-3.0/settings.ini" << (m_enabled ? "enable" : "disable") << "global menu support";
 
     // mostly taken from kde-gtk-config
     auto cfg = KSharedConfig::openConfig(gtk3SettingsIniPath(), KConfig::NoGlobals);
@@ -241,7 +241,7 @@ void MenuProxy::writeGtk3Settings()
         group.deleteEntry("gtk-modules");
     }
 
-    qCDebug(DBUSMENUPROXY) << "  gtk-modules:" << gtkModules;
+    sonicDebug() << "  gtk-modules:" << gtkModules;
 
     if (m_enabled) {
         group.writeEntry("gtk-shell-shows-menubar", 1);
@@ -249,7 +249,7 @@ void MenuProxy::writeGtk3Settings()
         group.deleteEntry("gtk-shell-shows-menubar");
     }
 
-    qCDebug(DBUSMENUPROXY) << "  gtk-shell-shows-menubar:" << (m_enabled ? 1 : 0);
+    sonicDebug() << "  gtk-shell-shows-menubar:" << (m_enabled ? 1 : 0);
 
     group.sync();
 }
@@ -277,7 +277,7 @@ void MenuProxy::onWindowAdded(WId id)
 
         // Only top level windows typically have a menu bar, dialogs, such as settings don't
         if (wType != NET::Normal) {
-            qCDebug(DBUSMENUPROXY) << "Ignoring window" << id << "of type" << wType;
+            sonicDebug() << "Ignoring window" << id << "of type" << wType;
             return;
         }
     }
@@ -344,7 +344,7 @@ QByteArray MenuProxy::getWindowPropertyString(WId id, const QByteArray &name)
     auto propertyCookie = xcb_get_property(m_xConnection, false, id, atom, utf8StringAtom, 0, MAX_PROP_SIZE);
     UniqueCPointer<xcb_get_property_reply_t> propertyReply(xcb_get_property_reply(m_xConnection, propertyCookie, nullptr));
     if (!propertyReply) {
-        qCWarning(DBUSMENUPROXY) << "XCB property reply for atom" << name << "on" << id << "was null";
+        sonicWarning() << "XCB property reply for atom" << name << "on" << id << "was null";
         return value;
     }
 

@@ -6,10 +6,9 @@
 
 #include "job_p.h"
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QDBusConnection>
-#include <QDebug>
 
 #include <KFilePlacesModel>
 #include <KLocalizedString>
@@ -244,13 +243,13 @@ QString JobPrivate::text() const
         }
     }
 
-    qCInfo(NOTIFICATIONMANAGER) << "Failed to generate job text for job with following properties:";
-    qCInfo(NOTIFICATIONMANAGER).nospace() << "  processedFiles = " << m_processedFiles << ", totalFiles = " << m_totalFiles;
-    qCInfo(NOTIFICATIONMANAGER).nospace() << "  processedItems = " << m_processedItems << ", totalItems = " << m_totalItems;
-    qCInfo(NOTIFICATIONMANAGER).nospace() << "  current file name = " << descriptionUrl().fileName();
-    qCInfo(NOTIFICATIONMANAGER).nospace() << "  destination url = " << destUrl;
-    qCInfo(NOTIFICATIONMANAGER).nospace() << "  label1 = " << m_descriptionLabel1 << ", value1 = " << m_descriptionValue1;
-    qCInfo(NOTIFICATIONMANAGER).nospace() << "  label2 = " << m_descriptionLabel2 << ", value2 = " << m_descriptionValue2;
+    sonicInfo() << "Failed to generate job text for job with following properties:";
+    sonicInfo().nospace() << "  processedFiles = " << m_processedFiles << ", totalFiles = " << m_totalFiles;
+    sonicInfo().nospace() << "  processedItems = " << m_processedItems << ", totalItems = " << m_totalItems;
+    sonicInfo().nospace() << "  current file name = " << descriptionUrl().fileName();
+    sonicInfo().nospace() << "  destination url = " << destUrl;
+    sonicInfo().nospace() << "  label1 = " << m_descriptionLabel1 << ", value1 = " << m_descriptionValue1;
+    sonicInfo().nospace() << "  label2 = " << m_descriptionLabel2 << ", value2 = " << m_descriptionValue2;
 
     return {};
 }
@@ -273,7 +272,7 @@ void JobPrivate::kill()
         m_killTimer = new QTimer(this);
         m_killTimer->setSingleShot(true);
         connect(m_killTimer, &QTimer::timeout, this, [this] {
-            qCWarning(NOTIFICATIONMANAGER) << "Application" << m_applicationName << "failed to respond to a cancel request in time";
+            sonicWarning() << "Application" << m_applicationName << "failed to respond to a cancel request in time";
             Job *job = static_cast<Job *>(parent());
             job->setError(KIO::ERR_USER_CANCELED);
             job->setState(Notifications::JobStateStopped);
@@ -419,8 +418,7 @@ void JobPrivate::setDestUrl(const QDBusVariant &urlVariant)
 {
     QUrl destUrl = QUrl(urlVariant.variant().toUrl().adjusted(QUrl::StripTrailingSlash)); // urgh
     if (destUrl.scheme().isEmpty()) {
-        qCInfo(NOTIFICATIONMANAGER) << "Job from" << m_applicationName << "set a destUrl" << destUrl
-                                    << "without a scheme (assuming 'file'). This is a bug in the application!";
+        sonicInfo() << "Job from" << m_applicationName << "set a destUrl" << destUrl << "without a scheme (assuming 'file'). This is a bug in the application!";
         destUrl.setScheme(QStringLiteral("file"));
     }
 

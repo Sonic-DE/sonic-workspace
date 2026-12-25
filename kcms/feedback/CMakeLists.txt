@@ -15,14 +15,7 @@ target_link_libraries(kcm_feedback PRIVATE
     KF6::KCMUtils
     KF6::KCMUtilsQuick
     KF6::UserFeedbackCore
-)
-
-ecm_qt_declare_logging_category(kcm_feedback
-    HEADER kcm_feedback_debug.h
-    IDENTIFIER KCM_FEEDBACK_DEBUG
-    CATEGORY_NAME org.kde.plasma.kcm_feedback
-    DESCRIPTION "kcm feedback"
-    EXPORT PLASMAWORKSPACE
+    Sonic::Logging
 )
 
 install(FILES feedbacksettings.kcfg DESTINATION ${KDE_INSTALL_KCFGDIR})

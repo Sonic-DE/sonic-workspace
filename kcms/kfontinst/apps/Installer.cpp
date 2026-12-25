@@ -19,6 +19,10 @@
 #include <QFile>
 #include <QTemporaryDir>
 
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.kfontinst")
+
 using namespace Qt::StringLiterals;
 
 namespace KFI
@@ -106,6 +110,7 @@ CInstaller::~CInstaller()
 
 int main(int argc, char **argv)
 {
+    Sonic::Logging::install();
     QApplication app(argc, argv);
 
     KLocalizedString::setApplicationDomain(KFI_CATALOGUE);

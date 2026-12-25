@@ -9,7 +9,7 @@
 #include "portal_p.h"
 #include "server.h"
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
 
 using namespace Qt::StringLiterals;
 
@@ -67,7 +67,7 @@ void PortalNotificationsModel::invokeDefaultAction(uint notificationId, Notifica
 
     const Notification &notification = notifications().at(row);
     if (!notification.hasDefaultAction()) {
-        qCWarning(NOTIFICATIONMANAGER) << "Trying to invoke default action on notification" << notificationId << "which doesn't have one";
+        sonicWarning() << "Trying to invoke default action on notification" << notificationId << "which doesn't have one";
         return;
     }
 
@@ -86,7 +86,7 @@ void PortalNotificationsModel::invokeAction(uint notificationId, const QString &
     const Notification &notification = notifications().at(row);
     const int actionIndex = notification.actionNames().indexOf(actionName);
     if (actionIndex == -1) {
-        qCWarning(NOTIFICATIONMANAGER) << "Trying to invoke action" << actionName << "on notification" << notificationId << "which it doesn't have";
+        sonicWarning() << "Trying to invoke action" << actionName << "on notification" << notificationId << "which it doesn't have";
         return;
     }
 
@@ -107,7 +107,7 @@ void PortalNotificationsModel::reply(uint notificationId, const QString &text, N
 
     const Notification &notification = notifications().at(row);
     if (!notification.hasReplyAction()) {
-        qCWarning(NOTIFICATIONMANAGER) << "Trying to reply to a notification which doesn't have a reply action";
+        sonicWarning() << "Trying to reply to a notification which doesn't have a reply action";
         return;
     }
 
@@ -130,7 +130,7 @@ void PortalNotificationsModel::configure(uint notificationId)
         return;
     }
 
-    qCWarning(NOTIFICATIONMANAGER) << "Trying to configure notification" << notificationId << "which isn't configurable";
+    sonicWarning() << "Trying to configure notification" << notificationId << "which isn't configurable";
 }
 
 } // namespace NotificationManager

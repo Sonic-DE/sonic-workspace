@@ -4,6 +4,7 @@ target_sources(plasmashellprivateplugin PRIVATE
     kcategorizeditemsviewmodels.cpp
     plasmaappletitemmodel.cpp
     widgetexplorer.cpp widgetexplorer.h
+    sonic_logging_component.cpp
 )
 
 target_link_libraries(plasmashellprivateplugin PRIVATE
@@ -23,6 +24,7 @@ target_link_libraries(plasmashellprivateplugin PRIVATE
         Plasma::Activities
         KF6::TextWidgets
         KF6::Package
+        Sonic::Logging
 )
 
 ecm_finalize_qml_module(plasmashellprivateplugin)

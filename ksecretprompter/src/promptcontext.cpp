@@ -10,8 +10,8 @@
 #include <QDBusPendingCall>
 #include <QPointer>
 
-#include "ksecretprompter_debug.h"
 #include "memory.h"
+#include <Sonic/Logging/Log>
 
 using namespace std::chrono_literals;
 using namespace Qt::StringLiterals;
@@ -22,7 +22,7 @@ PromptContext::PromptContext(const QString &callerAddress, const QDBusObjectPath
     , m_path(path)
     , m_watcher(new QDBusServiceWatcher(callerAddress, QDBusConnection::sessionBus(), QDBusServiceWatcher::WatchForUnregistration, this))
 {
-    qCDebug(KSecretPrompterDaemon) << "Creating PromptContext for caller:" << callerAddress << "path:" << path.path();
+    sonicDebug() << "Creating PromptContext for caller:" << callerAddress << "path:" << path.path();
 
     connect(m_watcher, &QDBusServiceWatcher::serviceUnregistered, this, [this](const QString &serviceName) {
         Q_UNUSED(serviceName)
@@ -38,7 +38,7 @@ PromptContext::PromptContext(const QString &callerAddress, const QDBusObjectPath
 
 PromptContext::~PromptContext()
 {
-    qCDebug(KSecretPrompterDaemon) << "Destroying PromptContext for caller:" << m_id.first << "path:" << m_path;
+    sonicDebug() << "Destroying PromptContext for caller:" << m_id.first << "path:" << m_path;
 
     QDBusConnection::sessionBus()
         .disconnect(callerAddress(), m_path.path(), u"org.kde.secretprompter.request"_s, u"Retry"_s, parent(), SLOT(onRetryRequest(QString)));

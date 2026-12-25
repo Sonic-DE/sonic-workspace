@@ -5,6 +5,10 @@
 
 #include "virtualkeyboardcontroller.h"
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.loginlockscreen.tests.backend")
+
 #include <QDir>
 #include <QGuiApplication>
 #include <QInputMethod>

@@ -6,15 +6,8 @@ utils.cpp
 dbusmenuimporter.h
 dbusmenushortcut_p.h
 dbusmenutypes_p.h
+sonic_logging_component.cpp
 )
-
-ecm_qt_declare_logging_category(libdbusmenu_SRCS HEADER debug.h
-                                            IDENTIFIER DBUSMENUQT
-                                            CATEGORY_NAME org.kde.libdbusmenuqt
-                                            DEFAULT_SEVERITY Info
-                                            DESCRIPTION "libdbusmenu debug"
-                                            EXPORT PLASMAWORKSPACE
-                                        )
 
 set_source_files_properties(com.canonical.dbusmenu.xml PROPERTIES
    NO_NAMESPACE true
@@ -28,6 +21,7 @@ add_library(dbusmenuqt STATIC ${libdbusmenu_SRCS})
 target_link_libraries(dbusmenuqt
     Qt::DBus
     Qt::Widgets
+    Sonic::Logging
 )
 
 set_property(TARGET dbusmenuqt PROPERTY POSITION_INDEPENDENT_CODE ON)

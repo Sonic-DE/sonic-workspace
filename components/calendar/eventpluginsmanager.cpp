@@ -5,17 +5,18 @@
 */
 
 #include "eventpluginsmanager.h"
-#include "debug_p.h"
 
 #include <QAbstractListModel>
 #include <QCoreApplication>
-#include <QDebug>
 #include <QDir>
 #include <QJsonObject>
-#include <QLoggingCategory>
 #include <QPluginLoader>
 
 #include <KPluginMetaData>
+
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.calendar")
 
 using namespace Qt::StringLiterals;
 
@@ -236,13 +237,13 @@ void EventPluginsManager::loadPlugin(const QString &pluginId)
     }
     auto *loader = new QPluginLoader(QString(u"plasmacalendarplugins/" + QDir::cleanPath(pluginId)));
     if (!loader->load()) {
-        qCWarning(COMPONENTS::CALENDAR) << "Could not load Plasma Calendar Plugin: " << pluginId;
-        qCWarning(COMPONENTS::CALENDAR) << loader->errorString();
+        sonicWarning() << "Could not load Plasma Calendar Plugin: " << pluginId;
+        sonicWarning() << loader->errorString();
         delete loader;
         return;
     }
     if (auto eventsPlugin = qobject_cast<CalendarEvents::CalendarEventsPlugin *>(loader->instance())) {
-        qCDebug(COMPONENTS::CALENDAR) << "Loading Calendar plugin" << eventsPlugin;
+        sonicDebug() << "Loading Calendar plugin" << eventsPlugin;
         d->plugins.insert(pluginId, loader);
 
         // Connect the relay signals
@@ -252,8 +253,8 @@ void EventPluginsManager::loadPlugin(const QString &pluginId)
         connect(eventsPlugin, &CalendarEvents::CalendarEventsPlugin::alternateCalendarDateReady, this, &EventPluginsManager::alternateCalendarDateReady);
         connect(eventsPlugin, &CalendarEvents::CalendarEventsPlugin::subLabelReady, this, &EventPluginsManager::subLabelReady);
     } else {
-        qCWarning(COMPONENTS::CALENDAR) << "Could not create Plasma Calendar Plugin: " << pluginId;
-        qCWarning(COMPONENTS::CALENDAR) << loader->errorString();
+        sonicWarning() << "Could not create Plasma Calendar Plugin: " << pluginId;
+        sonicWarning() << loader->errorString();
         loader->unload();
         delete loader;
     }

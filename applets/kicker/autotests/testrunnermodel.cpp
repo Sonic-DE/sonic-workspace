@@ -7,7 +7,11 @@
 #include "../runnermatchesmodel.h"
 #include "../runnermodel.h"
 
+#include <Sonic/Logging/Log>
+
 #include <memory>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.kicker.tests")
 
 #include <QAbstractItemModelTester>
 #include <QSignalSpy>
@@ -112,7 +116,7 @@ void TestRunnerModel::testMergeResults()
     // A basic query should return some results.
     model->setQuery(s_keyword);
     QCOMPARE(model->count(), 1);
-    qWarning() << model->modelForRow(0)->runnerManager()->runners();
+    sonicWarning() << model->modelForRow(0)->runnerManager()->runners();
     QVERIFY(queryFinished.wait());
 
     model->setQuery(QString{});

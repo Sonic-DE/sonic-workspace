@@ -7,7 +7,6 @@
 
 #include "kcm_soundtheme.h"
 
-#include "kcm_soundtheme_debug.h"
 #include "soundthemedata.h"
 
 #include <KIO/FileCopyJob>
@@ -30,6 +29,12 @@
 #include <KPluginFactory>
 #include <KTar>
 #include <KZip>
+
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.kcm.soundtheme")
+SONIC_LOGGING_AUTO_INSTALL()
 
 using namespace Qt::StringLiterals;
 
@@ -181,7 +186,7 @@ ca_context *KCMSoundTheme::canberraContext()
     if (!m_canberraContext) {
         int ret = ca_context_create(&m_canberraContext);
         if (ret != CA_SUCCESS) {
-            qCWarning(KCM_SOUNDTHEME) << "Failed to initialize canberra context for audio notification:" << ca_strerror(ret);
+            sonicWarning() << "Failed to initialize canberra context for audio notification:" << ca_strerror(ret);
             m_canberraContext = nullptr;
             return nullptr;
         }
@@ -194,7 +199,7 @@ ca_context *KCMSoundTheme::canberraContext()
                                       nullptr);
         // clang-format on
         if (ret != CA_SUCCESS) {
-            qCWarning(KCM_SOUNDTHEME) << "Failed to set application properties on canberra context for audio notification:" << ca_strerror(ret);
+            sonicWarning() << "Failed to set application properties on canberra context for audio notification:" << ca_strerror(ret);
         }
     }
 
@@ -216,7 +221,7 @@ int KCMSoundTheme::playSound(const QString &themeId, const QStringList &soundLis
         ca_proplist_sets(props, CA_PROP_EVENT_ID, soundName.toLatin1().constData());
         ca_proplist_sets(props, CA_PROP_MEDIA_ROLE, "test");
         result = ca_context_play_full(canberraContext(), 0, props, &ca_finish_callback, this);
-        qCDebug(KCM_SOUNDTHEME) << "Try playing sound" << soundName << "for theme" << themeId << ":" << ca_strerror(result);
+        sonicDebug() << "Try playing sound" << soundName << "for theme" << themeId << ":" << ca_strerror(result);
         if (result == CA_SUCCESS) {
             m_playingTheme = themeId;
             m_playingSound = soundName;

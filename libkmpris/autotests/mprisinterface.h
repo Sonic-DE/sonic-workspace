@@ -9,6 +9,8 @@
 #include <QProcess>
 #include <QSignalSpy>
 
+#include <Sonic/Logging/Log>
+
 namespace MprisInterface
 {
 QProcess *startPlayer(QObject *parent)
@@ -34,8 +36,8 @@ QProcess *startPlayer(QObject *parent)
         readyReadSpy.wait();
     }
 
-    qDebug() << process->state();
-    qDebug() << process->readAllStandardError();
+    sonicDebug() << process->state();
+    sonicDebug() << process->readAllStandardError();
     Q_ASSERT(registered);
 
     return process;

@@ -6,7 +6,6 @@
 
 #include "sessionmanagementbackend.h"
 
-#include <QDebug>
 #include <QMutex>
 #include <QMutexLocker>
 
@@ -18,6 +17,8 @@
 #include <iostream>
 
 #include "login1_manager_interface.h"
+
+#include <Sonic/Logging/Log>
 
 static SessionBackend *s_backend = nullptr;
 
@@ -58,12 +59,12 @@ bool SessionBackend::canSwitchUser() const
 
 DummySessionBackend::DummySessionBackend()
 {
-    qCritical() << "Could not load a session backend. Session management operations such as shutdown will not be operational. This is a setup issue.";
+    sonicCritical() << "Could not load a session backend. Session management operations such as shutdown will not be operational. This is a setup issue.";
 }
 
 TestSessionBackend::TestSessionBackend()
 {
-    qWarning() << "This backend is intended for gui autotesting only, it will not be operational";
+    sonicWarning() << "This backend is intended for gui autotesting only, it will not be operational";
 }
 
 void TestSessionBackend::shutdown()

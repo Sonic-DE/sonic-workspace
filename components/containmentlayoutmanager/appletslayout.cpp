@@ -6,8 +6,8 @@
 
 #include "appletslayout.h"
 #include "appletcontainer.h"
-#include "containmentlayoutmanager_debug.h"
 #include "gridlayoutmanager.h"
+#include <Sonic/Logging/Log>
 
 #include <QGuiApplication>
 #include <QQmlContext>
@@ -118,7 +118,7 @@ void AppletsLayout::setContainment(Plasma::Containment *containment)
 {
     // Forbid changing containment at runtime
     if (m_containment || !containment->isContainment()) {
-        qCWarning(CONTAINMENTLAYOUTMANAGER_DEBUG) << "Error: cannot change the containment to AppletsLayout";
+        sonicWarning() << "Error: cannot change the containment to AppletsLayout";
         return;
     }
 
@@ -746,7 +746,7 @@ AppletContainer *AppletsLayout::createContainerForApplet(PlasmaQuick::AppletQuic
             container->setParent(this);
             container->setParentItem(this);
         } else {
-            qCWarning(CONTAINMENTLAYOUTMANAGER_DEBUG) << "Error: provided component not an AppletContainer instance";
+            sonicWarning() << "Error: provided component not an AppletContainer instance";
             if (instance) {
                 instance->deleteLater();
             }

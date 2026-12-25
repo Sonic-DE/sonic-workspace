@@ -8,7 +8,6 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-#include "debug.h"
 #include "legacyshellmigration.h"
 #include "shellcorona.h"
 #include "softwarerendernotifier.h"
@@ -19,9 +18,7 @@
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
 #include <QDBusMessage>
-#include <QDebug>
 #include <QDir>
-#include <QLoggingCategory>
 #include <QMessageBox>
 #include <QProcess>
 #include <QQmlDebuggingEnabler>
@@ -34,7 +31,12 @@
 #include <KLocalizedString>
 #include <KSignalHandler>
 
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
 #include <csignal>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.sonicshell")
 
 #if __has_include(<malloc.h>)
 #include <malloc.h>
@@ -60,6 +62,7 @@ static void setupMalloc()
 
 int main(int argc, char *argv[])
 {
+    Sonic::Logging::install();
     // Import before QApplication/platform plugins or any shell constructor can
     // open the new configuration. Help/version probes must not migrate a profile.
     QString migrationShell;
@@ -75,7 +78,7 @@ int main(int argc, char *argv[])
             informationOnly = true;
         } else if (argument == QStringLiteral("--shell-plugin") || argument == QStringLiteral("-p")) {
             if (++i == argc) {
-                qCritical("Missing shell package argument");
+                sonicCritical().noquote() << QString::asprintf("Missing shell package argument");
                 return 2;
             }
             migrationShell = QString::fromLocal8Bit(argv[i]);
@@ -89,7 +92,7 @@ int main(int argc, char *argv[])
     if (!informationOnly) {
         QString error;
         if (!SonicShellMigration::importSettings(SonicShellMigration::userPaths(), migrationShell, &error)) {
-            qCritical().noquote() << "Sonic Shell settings import failed:" << error;
+            sonicCritical().noquote() << "Sonic Shell settings import failed:" << error;
             return 1;
         }
     }
@@ -176,13 +179,13 @@ int main(int argc, char *argv[])
     // local configuration. Import that layout before constructing Corona.
     QString layoutImportError;
     if (!SonicShellMigration::importSettings(SonicShellMigration::userPaths(), cliOptions.value(shellPluginOption), &layoutImportError)) {
-        qCritical().noquote() << "Sonic Shell layout import failed:" << layoutImportError;
+        sonicCritical().noquote() << "Sonic Shell layout import failed:" << layoutImportError;
         return 1;
     }
     ShellCorona corona;
     corona.setShell(cliOptions.value(shellPluginOption));
     if (!corona.kPackage().isValid()) {
-        qCritical() << "starting invalid corona" << corona.shell();
+        sonicCritical() << "starting invalid corona" << corona.shell();
         return 1;
     }
 
@@ -202,7 +205,7 @@ int main(int argc, char *argv[])
         }
         s_multipleInvokations = true;
 
-        qCritical("Open GL context could not be created");
+        sonicCritical().noquote() << QString::asprintf("Open GL context could not be created");
         auto configGroup = KSharedConfig::openConfig()->group(QStringLiteral("QtQuickRendererSettings"));
         if (configGroup.readEntry("SceneGraphBackend") != QLatin1String("software")) {
             configGroup.writeEntry("SceneGraphBackend", "software", KConfigBase::Global | KConfigBase::Persistent);

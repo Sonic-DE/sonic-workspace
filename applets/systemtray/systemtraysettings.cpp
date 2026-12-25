@@ -6,7 +6,6 @@
 
 #include "systemtraysettings.h"
 
-#include "debug.h"
 
 #include <KConfigLoader>
 

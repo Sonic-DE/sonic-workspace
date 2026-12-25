@@ -7,27 +7,27 @@
 */
 
 #include "localegeneratorglibc.h"
-#include "kcm_regionandlang_debug.h"
+#include <Sonic/Logging/Log>
 
 LocaleGeneratorGlibc::LocaleGeneratorGlibc(QObject *parent)
     : LocaleGeneratorBase(parent)
     , m_interface(new LocaleGenHelper(QStringLiteral("org.kde.localegenhelper"), QStringLiteral("/LocaleGenHelper"), QDBusConnection::systemBus(), this))
 {
-    qCDebug(KCM_REGIONANDLANG) << "connect: " << m_interface->isValid();
+    sonicDebug() << "connect: " << m_interface->isValid();
     connect(m_interface, &LocaleGenHelper::success, this, &LocaleGeneratorGlibc::needsFont);
     connect(m_interface, &LocaleGenHelper::error, this, &LocaleGeneratorGlibc::userHasToGenerateManually);
 }
 
 void LocaleGeneratorGlibc::localesGenerate(const QStringList &list)
 {
-    qCDebug(KCM_REGIONANDLANG) << "enable locales: " << list;
+    sonicDebug() << "enable locales: " << list;
     if (!QFile::exists(QStringLiteral("/etc/locale.gen"))) {
         // When locale.gen is not present we assume that to mean that no generation is necessary, meaning we are done.
         // e.g. fedora, centos and derivates
         Q_EMIT needsFont();
         return;
     }
-    qCDebug(KCM_REGIONANDLANG) << "send polkit request";
+    sonicDebug() << "send polkit request";
     auto reply = m_interface->enableLocales(list);
     if (reply.isError()) {
         Q_EMIT userHasToGenerateManually(defaultManuallyGenerateMessage());

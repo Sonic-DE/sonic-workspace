@@ -48,6 +48,12 @@
 #include <QTemporaryFile>
 #include <QTextStream>
 
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.kcm.fontinst")
+SONIC_LOGGING_AUTO_INSTALL()
+
 #define CFG_GROUP "Main Settings"
 #define CFG_PREVIEW_SPLITTER_SIZES "PreviewSplitterSizes"
 #define CFG_GROUP_SPLITTER_SIZES "GroupSplitterSizes"

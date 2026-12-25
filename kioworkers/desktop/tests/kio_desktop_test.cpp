@@ -21,6 +21,10 @@
 #include <kio/copyjob.h>
 #include <kio/job.h>
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.kio-desktop.tests")
+
 using namespace Qt::StringLiterals;
 using namespace std::chrono_literals;
 
@@ -51,12 +55,12 @@ private Q_SLOTS:
         // Warning: even with test mode enabled, this is the real user's Desktop directory
         m_desktopPath = QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
         m_testFileName = QLatin1String("kio_desktop_test_file");
-        qWarning() << "We will write in the desktop folder" << m_desktopPath;
+        sonicWarning() << "We will write in the desktop folder" << m_desktopPath;
         // NOTE: we must shut down kded if we started it in the CI! Do not detach!
         m_kded.setProgram(u"kded6"_s);
         m_kded.start();
         const auto started = m_kded.waitForStarted((1000ms).count());
-        qWarning() << "Starting kded" << started;
+        sonicWarning() << "Starting kded" << started;
         cleanupTestCase();
     }
     void cleanupTestCase()

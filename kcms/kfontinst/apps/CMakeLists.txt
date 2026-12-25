@@ -22,6 +22,7 @@ target_link_libraries(kfontinst_bin
     X11::X11
     kfontinst
     Qt::GuiPrivate
+    Sonic::Logging
 )
 target_link_libraries(kfontprint_bin
     Qt::PrintSupport
@@ -29,15 +30,7 @@ target_link_libraries(kfontprint_bin
     kfontinstui
     kfontinst
 )
-target_link_libraries(kfontview_bin KF6::Parts KF6::XmlGui KF6::DBusAddons kfontinstui kfontinst)
-
-ecm_qt_declare_logging_category(kfontview_bin
-    HEADER kfontview_debug.h
-    IDENTIFIER KFONTVIEW_DEBUG
-    CATEGORY_NAME org.kde.plasma.kfontview
-    DESCRIPTION "kcm kfontview"
-    EXPORT PLASMAWORKSPACE
-)
+target_link_libraries(kfontview_bin KF6::Parts KF6::XmlGui KF6::DBusAddons kfontinstui kfontinst Sonic::Logging)
 
 install(TARGETS kfontinst_bin ${KDE_INSTALL_TARGETS_DEFAULT_ARGS} )
 install(TARGETS kfontprint_bin DESTINATION ${KDE_INSTALL_LIBEXECDIR} )

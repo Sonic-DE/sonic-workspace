@@ -11,7 +11,7 @@
 #include "mpris2sourcemodel.h"
 #include "playercontainer.h"
 
-#include "libkmpris_debug.h"
+#include <Sonic/Logging/Log>
 
 std::shared_ptr<Multiplexer> Multiplexer::self()
 {
@@ -122,17 +122,17 @@ void Multiplexer::updateIndex()
     const auto sourceModel = static_cast<Mpris2SourceModel *>(m_filterModel->sourceModel());
     const auto beginIt = sourceModel->m_containers.cbegin();
     const auto endIt = sourceModel->m_containers.cend();
-    qCWarning(MPRIS2) << "Current active player:" << m_activePlayer->identity();
-    qCWarning(MPRIS2) << "Available players:" << std::accumulate(beginIt, endIt, QString(), [](QString left, PlayerContainer *right) -> QString {
+    sonicWarning() << "Current active player:" << m_activePlayer->identity();
+    sonicWarning() << "Available players:" << std::accumulate(beginIt, endIt, QString(), [](QString left, PlayerContainer *right) -> QString {
         return std::move(left) + QLatin1Char(',') + right->identity();
     });
-    qCWarning(MPRIS2) << "Pending players:"
-                      << std::accumulate(sourceModel->m_pendingContainers.cbegin(),
-                                         sourceModel->m_pendingContainers.cend(),
-                                         QString(),
-                                         [](QString left, auto &right) {
-                                             return std::move(left) + QLatin1Char(',') + right.first /* sourceName */;
-                                         });
+    sonicWarning() << "Pending players:"
+                   << std::accumulate(sourceModel->m_pendingContainers.cbegin(),
+                                      sourceModel->m_pendingContainers.cend(),
+                                      QString(),
+                                      [](QString left, auto &right) {
+                                          return std::move(left) + QLatin1Char(',') + right.first /* sourceName */;
+                                      });
     Q_ASSERT_X(false, Q_FUNC_INFO, "Model index is invalid");
     m_activePlayerIndex = -1;
 }

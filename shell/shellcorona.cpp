@@ -49,7 +49,6 @@
 
 #include "alternativeshelper.h"
 #include "containmentconfigview.h"
-#include "debug.h"
 #include "desktopview.h"
 #include "futureutil.h"
 #include "kconfigloader.h"
@@ -61,6 +60,7 @@
 #include "shellcontainmentconfig.h"
 #include "sonicshelladaptor.h"
 #include "strutmanager.h"
+#include <Sonic/Logging/Log>
 
 #if USE_SCRIPTING
 #include "scripting/scriptengine.h"
@@ -803,8 +803,8 @@ void ShellCorona::load()
     auto activityStatus = m_activityController->serviceStatus();
     if (activityStatus != KActivities::Controller::Running && !qApp->property("org.kde.KActivities.core.disableAutostart").toBool()) {
         if (activityStatus == KActivities::Controller::NotRunning) {
-            qCWarning(PLASMASHELL) << "Aborting shell load: The activity manager daemon (kactivitymanagerd) is not running.";
-            qCWarning(PLASMASHELL)
+            sonicWarning() << "Aborting shell load: The activity manager daemon (kactivitymanagerd) is not running.";
+            sonicWarning()
                 << "If this Plasma has been installed into a custom prefix, verify that its D-Bus services dir is known to the system for the daemon to be "
                    "activatable.";
         }
@@ -935,7 +935,7 @@ void ShellCorona::screenInvariants() const
     }
 
     if (m_desktopViewForScreen.isEmpty()) {
-        qCWarning(PLASMASHELL) << "no screens!!";
+        sonicWarning() << "no screens!!";
     }
 }
 #endif
@@ -967,7 +967,7 @@ void ShellCorona::showAlternativesForApplet(Plasma::Applet *applet)
 
     auto dialog = qobject_cast<QQuickWindow *>(qmlObj->rootObject());
     if (!dialog) {
-        qCWarning(PLASMASHELL) << "Alternatives UI does not inherit from Dialog";
+        sonicWarning() << "Alternatives UI does not inherit from Dialog";
         delete qmlObj;
         return;
     }
@@ -1107,18 +1107,18 @@ void ShellCorona::loadDefaultLayout()
         QFile file(script);
         if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
             QString code = QString::fromLocal8Bit(file.readAll());
-            qCDebug(PLASMASHELL) << "evaluating pre-startup script:" << script;
+            sonicDebug() << "evaluating pre-startup script:" << script;
 
             WorkspaceScripting::ScriptEngine scriptEngine(this);
 
             connect(&scriptEngine, &WorkspaceScripting::ScriptEngine::printError, this, [](const QString &msg) {
-                qCWarning(PLASMASHELL) << msg;
+                sonicWarning() << msg;
             });
             connect(&scriptEngine, &WorkspaceScripting::ScriptEngine::print, this, [](const QString &msg) {
-                qCDebug(PLASMASHELL) << msg;
+                sonicDebug() << msg;
             });
             if (!scriptEngine.evaluateScript(code, script)) {
-                qCWarning(PLASMASHELL) << "failed to initialize layout properly:" << script;
+                sonicWarning() << "failed to initialize layout properly:" << script;
             }
         }
     }
@@ -1143,7 +1143,7 @@ void ShellCorona::loadDefaultLayout()
     QFile file(script);
     if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         QString code = QString::fromLocal8Bit(file.readAll());
-        qCDebug(PLASMASHELL) << "evaluating startup script:" << script;
+        sonicDebug() << "evaluating startup script:" << script;
 
         // We need to know which activities are here in order for
         // the scripting engine to work. activityAdded does not mind
@@ -1156,13 +1156,13 @@ void ShellCorona::loadDefaultLayout()
         WorkspaceScripting::ScriptEngine scriptEngine(this);
 
         connect(&scriptEngine, &WorkspaceScripting::ScriptEngine::printError, this, [](const QString &msg) {
-            qCWarning(PLASMASHELL) << msg;
+            sonicWarning() << msg;
         });
         connect(&scriptEngine, &WorkspaceScripting::ScriptEngine::print, this, [](const QString &msg) {
-            qCDebug(PLASMASHELL) << msg;
+            sonicDebug() << msg;
         });
         if (!scriptEngine.evaluateScript(code, script)) {
-            qCWarning(PLASMASHELL) << "failed to initialize layout properly:" << script;
+            sonicWarning() << "failed to initialize layout properly:" << script;
         }
     }
 #endif
@@ -1180,10 +1180,10 @@ void ShellCorona::processUpdateScripts()
     WorkspaceScripting::ScriptEngine scriptEngine(this);
 
     connect(&scriptEngine, &WorkspaceScripting::ScriptEngine::printError, this, [](const QString &msg) {
-        qCWarning(PLASMASHELL) << msg;
+        sonicWarning() << msg;
     });
     connect(&scriptEngine, &WorkspaceScripting::ScriptEngine::print, this, [](const QString &msg) {
-        qCDebug(PLASMASHELL) << msg;
+        sonicDebug() << msg;
     });
 
     for (const QString &script : scripts) {
@@ -1192,7 +1192,7 @@ void ShellCorona::processUpdateScripts()
             QString code = QString::fromLocal8Bit(file.readAll());
             scriptEngine.evaluateScript(code);
         } else {
-            qCWarning(PLASMASHELL) << "Unable to open the script file" << script << "for reading";
+            sonicWarning() << "Unable to open the script file" << script << "for reading";
         }
     }
 #endif
@@ -1207,7 +1207,7 @@ QRect ShellCorona::screenGeometry(int id) const
 {
     QScreen *screen = m_screenPool->screenForId(id);
     if (!screen) {
-        qCWarning(PLASMASHELL) << "requesting unexisting screen geometry" << id;
+        sonicWarning() << "requesting unexisting screen geometry" << id;
         screen = m_screenPool->primaryScreen();
         return screen ? screen->geometry() : QRect();
     }
@@ -1224,7 +1224,7 @@ QRegion ShellCorona::_availableScreenRegion(int id) const
     QScreen *screen = m_screenPool->screenForId(id);
     if (!screen) {
         // each screen should have a view
-        qCWarning(PLASMASHELL) << "requesting unexisting screen region" << id;
+        sonicWarning() << "requesting unexisting screen region" << id;
         screen = m_screenPool->primaryScreen();
         return screen ? screen->availableGeometry() : QRegion();
     }
@@ -1276,7 +1276,7 @@ QRect ShellCorona::_availableScreenRect(int id) const
     QScreen *screen = m_screenPool->screenForId(id);
     if (!screen) {
         // each screen should have a view
-        qCWarning(PLASMASHELL) << "requesting unexisting screen available rect" << id;
+        sonicWarning() << "requesting unexisting screen available rect" << id;
         screen = m_screenPool->primaryScreen();
         return screen ? screen->availableGeometry() : QRect();
     }
@@ -1537,7 +1537,7 @@ void ShellCorona::checkAllDesktopsUiReady()
         return;
     }
 
-    qCDebug(PLASMASHELL) << "Plasma Shell startup completed";
+    sonicDebug() << "Plasma Shell startup completed";
     QDBusMessage ksplashProgressMessage = QDBusMessage::createMethodCall(QStringLiteral("org.kde.KSplash"),
                                                                          QStringLiteral("/KSplash"),
                                                                          QStringLiteral("org.kde.KSplash"),
@@ -1744,21 +1744,21 @@ void ShellCorona::executeSetupPlasmoidScript(Plasma::Containment *containment, P
     WorkspaceScripting::ScriptEngine scriptEngine(this);
 
     connect(&scriptEngine, &WorkspaceScripting::ScriptEngine::printError, this, [](const QString &msg) {
-        qCWarning(PLASMASHELL) << msg;
+        sonicWarning() << msg;
     });
     connect(&scriptEngine, &WorkspaceScripting::ScriptEngine::print, this, [](const QString &msg) {
-        qCDebug(PLASMASHELL) << msg;
+        sonicDebug() << msg;
     });
 
     QFile file(scriptFile);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        qCWarning(PLASMASHELL) << "Unable to load script file:" << scriptFile;
+        sonicWarning() << "Unable to load script file:" << scriptFile;
         return;
     }
 
     QString script = QString::fromLocal8Bit(file.readAll());
     if (script.isEmpty()) {
-        // qCDebug(PLASMASHELL) << "script is empty";
+        // sonicDebug() << "script is empty";
         return;
     }
 
@@ -1895,7 +1895,7 @@ QRgb ShellCorona::color() const
 QVariantMap ShellCorona::wallpaper(uint screenNum)
 {
     if (!m_desktopViewForScreen.contains(screenNum)) {
-        qCWarning(PLASMASHELL) << "wallpaper: unknown screen" << screenNum;
+        sonicWarning() << "wallpaper: unknown screen" << screenNum;
         return {};
     }
 
@@ -1904,7 +1904,7 @@ QVariantMap ShellCorona::wallpaper(uint screenNum)
 
     Plasma::Containment *containment = containmentForScreen(screenNum, currentActivity, QString());
     if (!containment) {
-        qCWarning(PLASMASHELL) << "wallpaper: containment not found for screen" << screenNum << currentActivity;
+        sonicWarning() << "wallpaper: containment not found for screen" << screenNum << currentActivity;
         return {};
     }
 
@@ -1928,7 +1928,7 @@ QVariantMap ShellCorona::wallpaper(uint screenNum)
 void ShellCorona::setWallpaper(const QString &wallpaperPlugin, const QVariantMap &parameters, uint screenNum)
 {
     if (wallpaperPlugin.isEmpty()) {
-        qCWarning(PLASMASHELL) << "setWallpaper: Missing wallpaperPlugin parameter";
+        sonicWarning() << "setWallpaper: Missing wallpaperPlugin parameter";
         return;
     }
 
@@ -1937,7 +1937,7 @@ void ShellCorona::setWallpaper(const QString &wallpaperPlugin, const QVariantMap
 
     Plasma::Containment *containment = containmentForScreen(screenNum, currentActivity, QString());
     if (!containment) {
-        qCWarning(PLASMASHELL) << "setWallpaper: containment not found for screen" << screenNum << currentActivity;
+        sonicWarning() << "setWallpaper: containment not found for screen" << screenNum << currentActivity;
         return;
     }
 
@@ -1965,7 +1965,7 @@ void ShellCorona::setWallpaper(const QString &wallpaperPlugin, const QVariantMap
             auto it = parameters.find(itemName);
             if (it != parameters.end()) {
                 // for some reason QColor is not properly unmarshalled despite my efforts
-                qCDebug(PLASMASHELL) << "setWallpaper: setting" << itemName << it.value() << screenNum;
+                sonicDebug() << "setWallpaper: setting" << itemName << it.value() << screenNum;
                 if (it.value().metaType() == QMetaType::fromType<QDBusArgument>()) {
                     const auto &dbusArg = get<QDBusArgument>(it.value());
                     if (dbusArg.currentSignature() == QLatin1String("(u)")) {
@@ -2004,11 +2004,11 @@ QString ShellCorona::evaluateScript(const QString &script)
     QTextStream bufferStream(&buffer, QIODevice::WriteOnly | QIODevice::Text);
 
     connect(&scriptEngine, &WorkspaceScripting::ScriptEngine::printError, this, [&bufferStream](const QString &msg) {
-        qCWarning(PLASMASHELL) << msg;
+        sonicWarning() << msg;
         bufferStream << msg;
     });
     connect(&scriptEngine, &WorkspaceScripting::ScriptEngine::print, this, [&bufferStream](const QString &msg) {
-        qCDebug(PLASMASHELL) << msg;
+        sonicDebug() << msg;
         bufferStream << msg;
     });
 
@@ -2048,7 +2048,7 @@ void ShellCorona::cleanupOldPanelConfig()
             });
 
             if (!exists) {
-                qCDebug(PLASMASHELL) << "Cleaning up config for no longer exisiting panel" << id;
+                sonicDebug() << "Cleaning up config for no longer exisiting panel" << id;
                 applicationConfig()->group(u"PlasmaViews"_s).deleteGroup(groupName);
             }
         }
@@ -2058,10 +2058,10 @@ void ShellCorona::cleanupOldPanelConfig()
 void ShellCorona::checkActivities()
 {
     KActivities::Controller::ServiceStatus status = m_activityController->serviceStatus();
-    // qCDebug(PLASMASHELL) << "$%$%$#%$%$%Status:" << status;
+    // sonicDebug() << "$%$%$#%$%$%Status:" << status;
     if (status != KActivities::Controller::Running) {
         // panic and give up - better than causing a mess
-        qCDebug(PLASMASHELL) << "ShellCorona::checkActivities is called whilst activity daemon is still connecting";
+        sonicDebug() << "ShellCorona::checkActivities is called whilst activity daemon is still connecting";
         return;
     }
 
@@ -2086,7 +2086,7 @@ void ShellCorona::checkActivities()
 
 void ShellCorona::currentActivityChanged(const QString &newActivity)
 {
-    //     qCDebug(PLASMASHELL) << "Activity changed:" << newActivity;
+    //     sonicDebug() << "Activity changed:" << newActivity;
 
     for (auto it = m_desktopViewForScreen.constBegin(); it != m_desktopViewForScreen.constEnd(); ++it) {
         const int screen = it.key();
@@ -2108,7 +2108,7 @@ void ShellCorona::activityAdded(const QString &id)
 {
     // TODO more sanity checks
     if (m_activityContainmentPlugins.contains(id)) {
-        qCWarning(PLASMASHELL) << "Activity added twice" << id;
+        sonicWarning() << "Activity added twice" << id;
         return;
     }
 
@@ -2139,7 +2139,7 @@ void ShellCorona::insertActivity(const QString &id, const QString &plugin)
     awaitFuture(currentActivity);
 
     if (!currentActivity.result()) {
-        qCDebug(PLASMASHELL) << "Failed to create and switch to the activity";
+        sonicDebug() << "Failed to create and switch to the activity";
         return;
     }
 
@@ -2444,10 +2444,10 @@ void ShellCorona::addPanel(QAction *action)
         WorkspaceScripting::ScriptEngine scriptEngine(this);
 
         connect(&scriptEngine, &WorkspaceScripting::ScriptEngine::printError, this, [](const QString &msg) {
-            qCWarning(PLASMASHELL) << msg;
+            sonicWarning() << msg;
         });
         connect(&scriptEngine, &WorkspaceScripting::ScriptEngine::print, this, [](const QString &msg) {
-            qCDebug(PLASMASHELL) << msg;
+            sonicDebug() << msg;
         });
         const QString templateName = plugin.right(plugin.length() - qstrlen("plasma-desktop-template:"));
 
@@ -2622,7 +2622,7 @@ Plasma::Containment *ShellCorona::addPanel(const QString &plugin)
         }
     }
     if (!wantedScreen) {
-        qCWarning(PLASMASHELL) << "Did not find a valid screen to place a new panel." << reply.error();
+        sonicWarning() << "Did not find a valid screen to place a new panel." << reply.error();
         wantedScreen = qGuiApp->focusWindow() ? qGuiApp->focusWindow()->screen() : m_screenPool->primaryScreen();
     }
 
@@ -3148,7 +3148,7 @@ bool ShellCorona::grabContainmentImage(const QString &name, int width, int heigh
 
     auto screenId = m_screenPool->idForName(name);
     if (screenId < 0) {
-        qCWarning(PLASMASHELL) << "grabContainmentImage: unknown screen name" << name;
+        sonicWarning() << "grabContainmentImage: unknown screen name" << name;
         sendErrorReply(QDBusError::InvalidArgs, QStringLiteral("Unknown screen name"));
         return false;
     }
@@ -3158,14 +3158,14 @@ bool ShellCorona::grabContainmentImage(const QString &name, int width, int heigh
 
     auto containment = containmentForScreen(screenId, currentActivity, QString());
     if (!containment) {
-        qCWarning(PLASMASHELL) << "grabContainmentImage: containment not found for screen" << name << currentActivity;
+        sonicWarning() << "grabContainmentImage: containment not found for screen" << name << currentActivity;
         sendErrorReply(QDBusError::InvalidArgs, QStringLiteral("Containment not found for screen"));
         return false;
     }
 
     auto item = PlasmaQuick::AppletQuickItem::itemForApplet(containment);
     if (!item) {
-        qCWarning(PLASMASHELL) << "grabContainmentImage: could not find quick item for containment on screen" << name << currentActivity;
+        sonicWarning() << "grabContainmentImage: could not find quick item for containment on screen" << name << currentActivity;
         sendErrorReply(QDBusError::InternalError, QStringLiteral("Could not find quick item for containment"));
         return false;
     }
@@ -3179,7 +3179,7 @@ bool ShellCorona::grabContainmentImage(const QString &name, int width, int heigh
         this,
         [callerContext = message(), result, targetPath]() {
             if (!result->saveToFile(targetPath)) {
-                qCWarning(PLASMASHELL) << "grabContainmentImage: failed to save grab result to file";
+                sonicWarning() << "grabContainmentImage: failed to save grab result to file";
                 auto reply = callerContext.createErrorReply(QDBusError::InternalError, QStringLiteral("Failed to save grab result to file"));
                 QDBusConnection::sessionBus().send(reply);
                 return;

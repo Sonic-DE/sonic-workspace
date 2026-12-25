@@ -8,11 +8,11 @@
 #include "chromefindprofile.h"
 #include "bookmarksrunner_defs.h"
 #include "faviconfromblob.h"
-#include <QDebug>
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QVariantMap>
+#include <Sonic/Logging/Log>
 
 FindChromeProfile::FindChromeProfile(const QString &applicationName, const QString &homeDirectory)
     : m_applicationName(applicationName)
@@ -35,7 +35,7 @@ QList<Profile> FindChromeProfile::find()
     QJsonDocument jdoc = QJsonDocument::fromJson(localStateFile.readAll());
 
     if (jdoc.isNull()) {
-        qDebug() << "error opening " << QFileInfo(localStateFile).absoluteFilePath();
+        sonicDebug() << "error opening " << QFileInfo(localStateFile).absoluteFilePath();
         return profiles;
     }
 

@@ -23,11 +23,5 @@ target_link_libraries(kcm_autostart PRIVATE
     KF6::KIOWidgets
     KF6::KCMUtilsQuick
     PW::KWorkspace
-    ${JOURNALD_LIBRARIES})
-ecm_qt_declare_logging_category(kcm_autostart
-    HEADER kcm_autostart_debug.h
-    IDENTIFIER KCM_AUTOSTART_DEBUG
-    CATEGORY_NAME org.kde.plasma.kcm_autostart
-    DESCRIPTION "kcm autostart"
-    EXPORT PLASMAWORKSPACE
-)
+    ${JOURNALD_LIBRARIES}
+    Sonic::Logging)

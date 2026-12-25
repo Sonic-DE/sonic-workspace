@@ -27,7 +27,6 @@ include(WriteBasicConfigVersionFile)
 include(CheckIncludeFiles)
 include(FeatureSummary)
 include(ECMOptionalAddSubdirectory)
-include(ECMQtDeclareLoggingCategory)
 include(ECMQueryQt)
 include(ECMInstallIcons)
 include(KDEClangFormat)
@@ -419,12 +418,6 @@ endif()
 ki18n_install(po)
 
 install(FILES completions/sonicshell.zsh RENAME _sonicshell DESTINATION ${KDE_INSTALL_ZSHAUTOCOMPLETEDIR})
-
-ecm_qt_install_logging_categories(
-    EXPORT PLASMAWORKSPACE
-    FILE plasma-workspace.categories
-    DESTINATION ${KDE_INSTALL_LOGGINGCATEGORIESDIR}
-)
 
 
 feature_summary(WHAT ALL FATAL_ON_MISSING_REQUIRED_PACKAGES)

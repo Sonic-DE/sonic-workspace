@@ -11,7 +11,6 @@
 #include "notification.h"
 #include "notification_p.h"
 
-#include "debug.h"
 
 #include <KStartupInfo>
 #include <KWindowSystem>

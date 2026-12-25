@@ -9,7 +9,6 @@
 #include "appmenu.h"
 #include "../c_ptr.h"
 #include "appmenu_dbus.h"
-#include "appmenu_debug.h"
 #include "appmenuadaptor.h"
 #include "kdbusimporter.h"
 #include "menuimporteradaptor.h"
@@ -21,6 +20,12 @@
 #include <QPainter>
 #include <QRasterWindow>
 #include <kpluginfactory.h>
+
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.appmenu")
+SONIC_LOGGING_AUTO_INSTALL()
 
 K_PLUGIN_FACTORY_WITH_JSON(AppMenuFactory, "appmenu.json", registerPlugin<AppMenuModule>();)
 
@@ -123,7 +128,7 @@ void AppMenuModule::slotWindowRegistered(WId id, const QString &serviceName, con
 
             auto cookie = xcb_change_property_checked(c, XCB_PROP_MODE_REPLACE, id, atom, XCB_ATOM_STRING, 8, value.length(), value.constData());
             if (xcb_generic_error_t *error = xcb_request_check(c, cookie)) {
-                qCWarning(APPMENU_DEBUG) << "Error changing property" << name << "on window" << id << "error code:" << error->error_code;
+                sonicWarning() << "Error changing property" << name << "on window" << id << "error code:" << error->error_code;
                 free(error);
                 return;
             }

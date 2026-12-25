@@ -25,6 +25,10 @@
 #include <KConfigGroup>
 #include <KSharedConfig>
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.wallpaperfileitemaction")
+
 using namespace Qt::StringLiterals;
 
 K_PLUGIN_CLASS_WITH_JSON(WallpaperFileItemAction, "wallpaperfileitemaction.json")
@@ -94,7 +98,7 @@ void WallpaperFileItemAction::setAsDesktopBackground(const QString &file)
                                         "@info %1 is the dbus error message",
                                         "An error occurred while attempting to set the Plasma wallpaper:<nl/>%1")
                                     .arg(reply.error().message());
-            qWarning() << errorMessage;
+            sonicWarning() << errorMessage;
             error(errorMessage);
         }
     });
@@ -106,7 +110,7 @@ void WallpaperFileItemAction::setAsLockscreenBackground(const QString &file)
     KConfigGroup cfgGroup = screenLockerConfig->group(QString()).group(u"Greeter"_s).group(u"Wallpaper"_s).group(u"org.kde.image"_s).group(u"General"_s);
     if (screenLockerConfig->accessMode() != KConfig::ReadWrite) {
         auto errorMessage = i18nd("plasma_wallpaper_org.kde.image", "An error occurred while attempting to open kscreenlockerrc config file.");
-        qWarning() << errorMessage;
+        sonicWarning() << errorMessage;
         error(errorMessage);
         return;
     }

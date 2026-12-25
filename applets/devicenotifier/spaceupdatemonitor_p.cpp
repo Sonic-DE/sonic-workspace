@@ -6,7 +6,7 @@
 
 #include "spaceupdatemonitor_p.h"
 
-#include "devicenotifier_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QTimer>
 
@@ -34,14 +34,14 @@ SpaceUpdateMonitor::SpaceUpdateMonitor(QObject *parent)
     m_spaceWatcher->setInterval(UPDATE_INTERVAL);
     connect(m_spaceWatcher, &QTimer::timeout, this, &SpaceUpdateMonitor::updateSpace);
 
-    qCDebug(APPLETS::DEVICENOTIFIER) << "SpaceUpdateMonitor: created";
+    sonicDebug() << "SpaceUpdateMonitor: created";
 }
 
 SpaceUpdateMonitor::~SpaceUpdateMonitor()
 {
     m_spaceWatcher->stop();
 
-    qCDebug(APPLETS::DEVICENOTIFIER) << "SpaceUpdateMonitor: removed";
+    sonicDebug() << "SpaceUpdateMonitor: removed";
 }
 
 void SpaceUpdateMonitor::setIsVisible(bool visible)
@@ -52,17 +52,17 @@ void SpaceUpdateMonitor::setIsVisible(bool visible)
         --m_usageCount;
     }
 
-    qCDebug(APPLETS::DEVICENOTIFIER) << "SpaceUpdateMonitor: usage counter updated. Usage count: " << m_usageCount;
+    sonicDebug() << "SpaceUpdateMonitor: usage counter updated. Usage count: " << m_usageCount;
 
     if (m_usageCount == 0) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "SpaceUpdateMonitor: Stop timer";
+        sonicDebug() << "SpaceUpdateMonitor: Stop timer";
         m_spaceWatcher->setSingleShot(true);
         return;
     }
 
     m_spaceWatcher->setSingleShot(false);
     if (!m_spaceWatcher->isActive()) {
-        qCDebug(APPLETS::DEVICENOTIFIER) << "SpaceUpdateMonitor: Start timer";
+        sonicDebug() << "SpaceUpdateMonitor: Start timer";
         m_spaceWatcher->start();
     }
 }

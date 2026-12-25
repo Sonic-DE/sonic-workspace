@@ -6,7 +6,7 @@
 
 #include "screenpool.h"
 #include "outputorderwatcher.h"
-#include "screenpool-debug.h"
+#include <Sonic/Logging/Log>
 
 #include <config-X11.h>
 
@@ -209,7 +209,7 @@ void ScreenPool::handleScreenGeometryChanged(QScreen *screen)
 
 void ScreenPool::handleScreenAdded(QScreen *screen)
 {
-    qCDebug(SCREENPOOL) << "handleScreenAdded" << screen << screen->geometry();
+    sonicDebug() << "handleScreenAdded" << screen << screen->geometry();
     // handleScreenAdded can be called twice from handleOutputOrderChanged and QGuiApplication::screenAdded when a new screen is added,
     // so there is a chance the screen is already added to m_availableScreens.
     Q_ASSERT_X(m_availableScreens.contains(screen) || m_fakeScreens.contains(screen) || m_redundantScreens.contains(screen)
@@ -227,7 +227,7 @@ void ScreenPool::handleScreenAdded(QScreen *screen)
         m_fakeScreens.insert(screen);
         return;
     } else if (auto it = m_fakeScreens.constFind(screen); it != m_fakeScreens.cend()) {
-        qCDebug(SCREENPOOL) << "not fake anymore" << screen;
+        sonicDebug() << "not fake anymore" << screen;
         m_fakeScreens.erase(it);
     }
 
@@ -240,7 +240,7 @@ void ScreenPool::handleScreenAdded(QScreen *screen)
 
 void ScreenPool::handleScreenRemoved(QScreen *screen)
 {
-    qCDebug(SCREENPOOL) << "handleScreenRemoved" << screen;
+    sonicDebug() << "handleScreenRemoved" << screen;
 
     m_sizeSortedScreens.removeAll(screen);
     if (m_redundantScreens.contains(screen)) {
@@ -273,7 +273,7 @@ void ScreenPool::handleScreenRemoved(QScreen *screen)
 
 void ScreenPool::handleOutputOrderChanged(const QStringList &newOrder)
 {
-    qCDebug(SCREENPOOL) << "handleOutputOrderChanged" << newOrder;
+    sonicDebug() << "handleOutputOrderChanged" << newOrder;
 
     QStringList qtScreenNames;
     for (auto s : qGuiApp->screens()) {
@@ -281,7 +281,7 @@ void ScreenPool::handleOutputOrderChanged(const QStringList &newOrder)
     }
 
     if (QSet<QString>(newOrder.begin(), newOrder.end()) != QSet<QString>(qtScreenNames.begin(), qtScreenNames.end())) {
-        qCDebug(SCREENPOOL) << "Inconsistent screen sets, ignoring screen order change:" << newOrder << qtScreenNames;
+        sonicDebug() << "Inconsistent screen sets, ignoring screen order change:" << newOrder << qtScreenNames;
         return;
     }
 
@@ -330,7 +330,7 @@ void ScreenPool::handleOutputOrderChanged(const QStringList &newOrder)
     }
 
     if (m_orderChangedPendingSignal || newAvailableScreens != m_availableScreens) {
-        qCDebug(SCREENPOOL) << "screenOrderChanged, old order:" << m_availableScreens << "new order:" << newAvailableScreens;
+        sonicDebug() << "screenOrderChanged, old order:" << m_availableScreens << "new order:" << newAvailableScreens;
         m_availableScreens = newAvailableScreens;
         Q_EMIT screenOrderChanged(m_availableScreens);
     }

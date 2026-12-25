@@ -6,7 +6,7 @@
 */
 
 #include "previewitem.h"
-#include "kcm_style_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <chrono>
 #include <cmath>
@@ -118,7 +118,7 @@ void PreviewItem::reload()
 
     m_style.reset(QStyleFactory::create(m_styleName));
     if (!m_style) {
-        qCWarning(KCM_STYLE_DEBUG) << "Failed to load style" << m_styleName;
+        sonicWarning() << "Failed to load style" << m_styleName;
         if (oldValid != isValid()) {
             Q_EMIT validChanged();
         }

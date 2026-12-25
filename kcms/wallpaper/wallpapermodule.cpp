@@ -2,7 +2,6 @@
 
 #include "config-workspace.h"
 #include "defaultwallpaper.h"
-#include "kcm_wallpaper_debug.h"
 #include <QDBusInterface>
 #include <QDBusReply>
 #include <defaultwallpaper.h>
@@ -30,6 +29,12 @@
 #include <QQuickWindow>
 #include <QScreen>
 #include <QWindow>
+
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.kcm.wallpaper")
+SONIC_LOGGING_AUTO_INSTALL()
 
 K_PLUGIN_CLASS_WITH_JSON(WallpaperModule, "kcm_wallpaper.json")
 
@@ -127,7 +132,7 @@ void WallpaperModule::connectToPlasmaShell()
                                                                  this,
                                                                  SLOT(onWallpaperChanged(uint)));
     if (!connected) {
-        qCFatal(KCM_WALLPAPER_DEBUG) << "Could not connect to dbus service org.sonicde.sonicshell";
+        sonicFatal() << "Could not connect to dbus service org.sonicde.sonicshell";
     }
 }
 
@@ -330,7 +335,7 @@ void WallpaperModule::save()
     KQuickConfigModule::save();
     auto iface = new QDBusInterface(u"org.sonicde.sonicshell"_s, u"/SonicShell"_s, u"org.sonicde.SonicShell"_s, QDBusConnection::sessionBus(), this);
     if (!iface->isValid()) {
-        qCWarning(KCM_WALLPAPER_DEBUG) << qPrintable(QDBusConnection::sessionBus().lastError().message());
+        sonicWarning() << qPrintable(QDBusConnection::sessionBus().lastError().message());
         return;
     }
 
@@ -344,7 +349,7 @@ void WallpaperModule::save()
     } else {
         int screenId = screenIdFromName(m_selectedScreen->name());
         if (screenId == -1) {
-            qCWarning(KCM_WALLPAPER_DEBUG) << "Screen not found";
+            sonicWarning() << "Screen not found";
             return;
         }
         screenIds.append(uint(screenId));
@@ -365,7 +370,7 @@ void WallpaperModule::save()
     for (const uint screenId : screenIds) {
         const QDBusReply<void> response = iface->call(QStringLiteral("setWallpaper"), m_currentWallpaperPlugin, params, screenId);
         if (!response.isValid()) {
-            qCWarning(KCM_WALLPAPER_DEBUG) << "failed to set wallpaper:" << response.error();
+            sonicWarning() << "failed to set wallpaper:" << response.error();
         }
     }
 

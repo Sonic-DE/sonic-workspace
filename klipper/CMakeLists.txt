@@ -16,9 +16,8 @@ set(libklipper_common_SRCS
     updateclipboardjob.cpp
     utils.cpp
     systemclipboard.cpp
+    sonic_logging_component.cpp
 )
-
-ecm_qt_declare_logging_category(libklipper_common_SRCS HEADER klipper_debug.h IDENTIFIER KLIPPER_LOG CATEGORY_NAME org.kde.klipper DESCRIPTION "klipper" EXPORT KLIPPER)
 
 configure_file(config-klipper.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-klipper.h )
 
@@ -49,7 +48,7 @@ target_link_libraries(klipper
     ZLIB::ZLIB
 )
 
-target_link_libraries(klipper XCB::XCB XCB::AUX)
+target_link_libraries(klipper XCB::XCB XCB::AUX Sonic::Logging)
 
 set_target_properties(klipper PROPERTIES
                       VERSION ${PROJECT_VERSION}
@@ -63,7 +62,5 @@ install(FILES org.kde.klipper.desktop DESTINATION ${KDE_INSTALL_APPDIR})
 if(BUILD_TESTING)
    add_subdirectory(autotests)
 endif()
-
-ecm_qt_install_logging_categories(EXPORT KLIPPER FILE klipper.categories DESTINATION ${KDE_INSTALL_LOGGINGCATEGORIESDIR})
 
 add_subdirectory(kconf_update)

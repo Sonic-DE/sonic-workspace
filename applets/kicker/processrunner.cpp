@@ -6,6 +6,8 @@
 
 #include "processrunner.h"
 
+#include <Sonic/Logging/Log>
+
 #include <KIO/CommandLauncherJob>
 #include <KNotificationJobUiDelegate>
 #include <KService>
@@ -22,7 +24,7 @@ void ProcessRunner::runMenuEditor(QString arg)
     const auto service = KService::serviceByDesktopName(QStringLiteral("org.kde.kmenuedit"));
 
     if (!service) {
-        qWarning() << "Could not find kmenuedit";
+        sonicWarning() << "Could not find kmenuedit";
         return;
     }
 

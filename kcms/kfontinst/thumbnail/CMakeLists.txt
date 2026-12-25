@@ -1,19 +1,11 @@
 kcoreaddons_add_plugin(fontthumbnail SOURCES FontThumbnail.cpp INSTALL_NAMESPACE "kf6/thumbcreator")
 
-ecm_qt_declare_logging_category(fontthumbnail
-    HEADER debug.h
-    IDENTIFIER KCM_KFONTINST_THUMBNAIL
-    CATEGORY_NAME org.kde.kcm_kfontinst.thumbnail
-    DESCRIPTION "kcm kfontinst thumbnail"
-    EXPORT PLASMAWORKSPACE
-)
-
-target_link_libraries(fontthumbnail KF6::Archive KF6::KIOCore KF6::KIOWidgets kfontinstui kfontinst )
+target_link_libraries(fontthumbnail KF6::Archive KF6::KIOCore KF6::KIOWidgets kfontinstui kfontinst Sonic::Logging)
 
 if(BUILD_TESTING)
     find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS Test)
     add_executable(fontthumbnailtest fontthumbnailtest.cpp)
-    target_link_libraries(fontthumbnailtest PRIVATE Qt::Widgets Qt::Test KF6::CoreAddons KF6::KIOGui Fontconfig::Fontconfig)
+    target_link_libraries(fontthumbnailtest PRIVATE Qt::Widgets Qt::Test KF6::CoreAddons KF6::KIOGui Fontconfig::Fontconfig Sonic::Logging)
     target_compile_definitions(fontthumbnailtest PRIVATE
         FONT_THUMBNAIL_PLUGIN="$<TARGET_FILE:fontthumbnail>"
         FONT_THUMBNAIL_LIB_DIR="$<TARGET_FILE_DIR:kfontinstui>")

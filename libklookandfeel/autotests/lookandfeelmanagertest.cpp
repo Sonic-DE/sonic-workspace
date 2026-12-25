@@ -17,6 +17,10 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.klookandfeel.tests")
+
 using namespace Qt::StringLiterals;
 
 class LookAndFeelManagerTest : public QObject
@@ -65,7 +69,7 @@ void LookAndFeelManagerTest::initTestCase()
     QVERIFY(m_dataDir.mkpath(QStringLiteral("color-schemes")));
     QFile f(m_dataDir.path() + QStringLiteral("/color-schemes/TestValue.colors"));
     if (!f.open(QIODevice::WriteOnly)) {
-        qWarning() << "Failed to open file:" << f.errorString();
+        sonicWarning() << "Failed to open file:" << f.errorString();
     }
     f.close();
 
@@ -256,20 +260,20 @@ static KPackage::Package writeTestTheme(const QTemporaryDir &dir, const QByteArr
     if (!layoutDefaults.isEmpty()) {
         QFile layout(dir.filePath(u"contents/layouts/defaults"_s));
         if (!layout.open(QIODevice::WriteOnly)) {
-            qFatal("cannot write %s", qPrintable(layout.fileName()));
+            sonicFatal().noquote() << QString::asprintf("cannot write %s", qPrintable(layout.fileName()));
         }
         layout.write(layoutDefaults);
         layout.close();
     }
     QFile metadata(dir.filePath(u"metadata.json"_s));
     if (!metadata.open(QIODevice::WriteOnly)) {
-        qFatal("cannot write %s", qPrintable(metadata.fileName()));
+        sonicFatal().noquote() << QString::asprintf("cannot write %s", qPrintable(metadata.fileName()));
     }
     metadata.write(R"({"KPackageStructure": "Plasma/LookAndFeel", "KPlugin": {"Id": "org.kde.test.transparency", "Name": "Test"}})");
     metadata.close();
     QFile file(dir.filePath(u"contents/defaults"_s));
     if (!file.open(QIODevice::WriteOnly)) {
-        qFatal("cannot write %s", qPrintable(file.fileName()));
+        sonicFatal().noquote() << QString::asprintf("cannot write %s", qPrintable(file.fileName()));
     }
     file.write(defaults);
     file.close();

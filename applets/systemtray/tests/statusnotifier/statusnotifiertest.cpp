@@ -7,7 +7,7 @@
 #include "statusnotifiertest.h"
 #include "pumpjob.h"
 
-#include <QDebug>
+#include <Sonic/Logging/Log>
 #include <kservice.h>
 
 #include <QCommandLineParser>
@@ -89,7 +89,7 @@ StatusNotifierTest::~StatusNotifierTest()
 
 void StatusNotifierTest::log(const QString &msg)
 {
-    qDebug() << "msg: " << msg;
+    sonicDebug() << "msg: " << msg;
     d->loglines.prepend(msg);
 
     logEdit->setText(d->loglines.join(u'\n'));
@@ -170,13 +170,13 @@ void StatusNotifierTest::timeout()
 
     if (d->systemNotifier->status() == KStatusNotifierItem::Passive) {
         d->systemNotifier->setStatus(KStatusNotifierItem::Active);
-        qDebug() << " Now Active";
+        sonicDebug() << " Now Active";
     } else if (d->systemNotifier->status() == KStatusNotifierItem::Active) {
         d->systemNotifier->setStatus(KStatusNotifierItem::NeedsAttention);
-        qDebug() << " Now NeedsAttention";
+        sonicDebug() << " Now NeedsAttention";
     } else if (d->systemNotifier->status() == KStatusNotifierItem::NeedsAttention) {
         d->systemNotifier->setStatus(KStatusNotifierItem::Passive);
-        qDebug() << " Now passive";
+        sonicDebug() << " Now passive";
     }
     updateUi();
 }
@@ -206,7 +206,7 @@ void StatusNotifierTest::scrollRequested(int delta, Qt::Orientation orientation)
 
 void StatusNotifierTest::enableJob(bool enable)
 {
-    qDebug() << "Job enabled." << enable;
+    sonicDebug() << "Job enabled." << enable;
     if (enable) {
         d->job = new PumpJob(speedSlider->value());
         QObject::connect(d->job, SIGNAL(percent(KJob *, unsigned long)), this, SLOT(setJobProgress(KJob *, unsigned long)));
@@ -229,9 +229,9 @@ void StatusNotifierTest::setJobProgress(KJob *j, unsigned long v)
 void StatusNotifierTest::result(KJob *job)
 {
     if (job->error()) {
-        qDebug() << "Job Error:" << job->errorText() << job->errorString();
+        sonicDebug() << "Job Error:" << job->errorText() << job->errorString();
     } else {
-        qDebug() << "Job finished successfully.";
+        sonicDebug() << "Job finished successfully.";
     }
     jobEnabledCheck->setCheckState(Qt::Unchecked);
 }

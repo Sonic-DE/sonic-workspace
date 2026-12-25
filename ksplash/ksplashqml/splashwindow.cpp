@@ -5,8 +5,8 @@
 */
 
 #include "splashwindow.h"
-#include "debug.h"
 #include "splashapp.h"
+#include <Sonic/Logging/Log>
 
 #include <KConfigGroup>
 #include <KSharedConfig>
@@ -100,14 +100,14 @@ void SplashWindow::setGeometry(const QRect &rect)
         }
 
         const auto url = QUrl::fromLocalFile(package.filePath("splashmainscript"));
-        qCDebug(KSPLASHQML_DEBUG) << "Loading" << url << "from" << package.path();
+        sonicDebug() << "Loading" << url << "from" << package.path();
         if (!package.isValid() || !url.isValid() || url.isEmpty()) {
-            qCCritical(KSPLASHQML_DEBUG) << "Failed to resolve package url" << url //
-                                         << "package.valid" << package.isValid() //
-                                         << "package.path" << package.path() //
-                                         << "originalPackagePath" << originalPackagePath //
-                                         << "packageName" << packageName //
-                                         << "theme" << m_theme;
+            sonicCritical() << "Failed to resolve package url" << url //
+                            << "package.valid" << package.isValid() //
+                            << "package.path" << package.path() //
+                            << "originalPackagePath" << originalPackagePath //
+                            << "packageName" << packageName //
+                            << "theme" << m_theme;
             Q_ASSERT(package.isValid());
             Q_ASSERT(url.isValid());
             Q_ASSERT(!url.isEmpty());
@@ -115,15 +115,15 @@ void SplashWindow::setGeometry(const QRect &rect)
         }
         setSource(url);
         if (status() == QQmlComponent::Error) {
-            qCWarning(KSPLASHQML_DEBUG) << "Failed loading" << source();
-            qCWarning(KSPLASHQML_DEBUG) << errors();
+            sonicWarning() << "Failed loading" << source();
+            sonicWarning() << errors();
             if (!m_testing) {
                 const auto fallbackUrl = package.fallbackPackage().fileUrl("splashmainscript");
                 if (!fallbackUrl.isEmpty() && source() != fallbackUrl) {
-                    qCWarning(KSPLASHQML_DEBUG) << "Loading default theme" << fallbackUrl;
+                    sonicWarning() << "Loading default theme" << fallbackUrl;
                     setSource(fallbackUrl);
                     if (status() == QQmlComponent::Error) {
-                        qCCritical(KSPLASHQML_DEBUG) << "Failed loading default theme";
+                        sonicCritical() << "Failed loading default theme";
                         exit(1);
                     }
                 }

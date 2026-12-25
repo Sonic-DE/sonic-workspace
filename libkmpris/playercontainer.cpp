@@ -15,9 +15,9 @@
 #include <KDesktopFile>
 
 #include "dbusproperties.h"
-#include "libkmpris_debug.h"
 #include "mprisplayer.h"
 #include "mprisroot.h"
+#include <Sonic/Logging/Log>
 
 AbstractPlayerContainer::AbstractPlayerContainer(QObject *parent)
     : QObject(parent)
@@ -421,8 +421,8 @@ void PlayerContainer::updatePosition()
         QDBusPendingReply<QVariant> propsReply = *watcher;
         watcher->deleteLater();
         if (!propsReply.isValid() && propsReply.error().type() != QDBusError::NotSupported) {
-            qCDebug(MPRIS2) << m_dbusAddress << "does not implement" << OrgFreedesktopDBusPropertiesInterface::staticInterfaceName()
-                            << "correctly. Error message was" << propsReply.error().name() << propsReply.error().message();
+            sonicDebug() << m_dbusAddress << "does not implement" << OrgFreedesktopDBusPropertiesInterface::staticInterfaceName()
+                         << "correctly. Error message was" << propsReply.error().name() << propsReply.error().message();
             return;
         }
 
@@ -545,7 +545,7 @@ void PlayerContainer::updateFromMap(const QVariantMap &map)
 {
     auto updateSingleProperty = [this]<typename T>(T &property, const QVariant &value, QMetaType::Type expectedType, void (PlayerContainer::*signal)()) {
         if (value.metaType().id() != expectedType) {
-            qCWarning(MPRIS2) << m_dbusAddress << "exports" << value.metaType() << "but it should be" << QMetaType(expectedType);
+            sonicWarning() << m_dbusAddress << "exports" << value.metaType() << "but it should be" << QMetaType(expectedType);
         }
         if (T newProperty = value.value<T>(); property != newProperty) {
             property = newProperty;
@@ -618,9 +618,9 @@ void PlayerContainer::updateFromMap(const QVariantMap &map)
                     m_trackId = get<QDBusObjectPath>(*metaDataIt).path();
                 } else {
                     // BUG 482603: work around nonstandard players like Spotify
-                    qCDebug(MPRIS2) << "mpris:trackid from" << m_identity
-                                    << "does not conform to the MPRIS2 standard. Please report the "
-                                       "issue to the developer.";
+                    sonicDebug() << "mpris:trackid from" << m_identity
+                                 << "does not conform to the MPRIS2 standard. Please report the "
+                                    "issue to the developer.";
                     m_trackId = metaDataIt->toString();
                 }
             } else {
@@ -681,8 +681,8 @@ void PlayerContainer::onGetPropsFinished(QDBusPendingCallWatcher *watcher)
     }
 
     if (propsReply.isError()) {
-        qCDebug(MPRIS2) << m_dbusAddress << "does not implement" << OrgFreedesktopDBusPropertiesInterface::staticInterfaceName() << "correctly"
-                        << "Error message was" << propsReply.error().name() << propsReply.error().message();
+        sonicDebug() << m_dbusAddress << "does not implement" << OrgFreedesktopDBusPropertiesInterface::staticInterfaceName() << "correctly"
+                     << "Error message was" << propsReply.error().name() << propsReply.error().message();
         m_fetchesPending = 0;
         Q_EMIT initialFetchFailed(this);
         return;
@@ -693,7 +693,7 @@ void PlayerContainer::onGetPropsFinished(QDBusPendingCallWatcher *watcher)
     if (--m_fetchesPending == 0) {
         // Check if the player follows the specification dutifully.
         if (m_identity.isEmpty()) {
-            qCDebug(MPRIS2) << "MPRIS2 service" << objectName() << "isn't standard-compliant, ignoring";
+            sonicDebug() << "MPRIS2 service" << objectName() << "isn't standard-compliant, ignoring";
             Q_EMIT initialFetchFailed(this);
             return;
         }

@@ -6,6 +6,7 @@
 
 #include "widget.h"
 #include "scriptengine.h"
+#include <Sonic/Logging/Log>
 
 #include <QAction>
 #include <QMetaEnum>
@@ -146,7 +147,7 @@ void Widget::setIndex(int index)
     bool success = QMetaObject::invokeMethod(containmentItem, "reorderApplets", Q_ARG(QVariant, QVariant::fromValue(order)));
 
     if (!success) {
-        qWarning() << "Impossible to invoke reorderApplets() on the panel";
+        sonicWarning() << "Impossible to invoke reorderApplets() on the panel";
     }
 }
 

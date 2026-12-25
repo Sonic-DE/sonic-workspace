@@ -6,7 +6,7 @@
 
 #include "mountaction.h"
 
-#include <devicenotifier_debug.h>
+#include <Sonic/Logging/Log>
 
 #include <Solid/Camera>
 #include <Solid/OpticalDisc>
@@ -44,7 +44,7 @@ MountAction::MountAction(const std::shared_ptr<StorageInfo> &storageInfo, const 
     if (device.is<Solid::StorageAccess>()) {
         auto *access = device.as<Solid::StorageAccess>();
         if (access) {
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Mount action: have storage access";
+            sonicDebug() << "Mount action: have storage access";
             m_hasStorageAccess = true;
         }
     }
@@ -61,7 +61,7 @@ QString MountAction::name() const
 
 void MountAction::triggered()
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "MountAction: Triggered! Begin mounting";
+    sonicDebug() << "MountAction: Triggered! Begin mounting";
 
     Solid::Device device = m_storageInfo->device();
 

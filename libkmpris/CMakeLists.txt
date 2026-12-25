@@ -10,12 +10,8 @@ set(libkmpris_SRCS
     multiplexer.cpp multiplexer.h
     multiplexermodel.cpp multiplexermodel.h
     playercontainer.cpp playercontainer.h
+    sonic_logging_component.cpp
 )
-
-ecm_qt_declare_logging_category(libkmpris_SRCS HEADER libkmpris_debug.h
-    IDENTIFIER MPRIS2
-    CATEGORY_NAME kde.dataengine.mpris
-    DEFAULT_SEVERITY Info)
 
 set_source_files_properties(
    dbus/org.freedesktop.DBus.Properties.xml
@@ -38,6 +34,7 @@ target_link_libraries(kmpris
         Qt::DBus
         KF6::ConfigCore
         KF6::I18n
+        Sonic::Logging
 )
 set_target_properties(kmpris PROPERTIES
                       VERSION ${PROJECT_VERSION}

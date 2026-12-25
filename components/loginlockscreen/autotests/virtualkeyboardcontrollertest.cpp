@@ -6,6 +6,10 @@
 
 #include <QtTest>
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.loginlockscreen.tests.controller")
+
 class FakeKeyboardBackend : public VirtualKeyboardBackend {
 public:
     bool available = true;

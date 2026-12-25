@@ -21,6 +21,8 @@
 
 #include "iconssettings.h"
 
+#include <Sonic/Logging/Log>
+
 static const QStringList themesToIgnore = {
     // These GNOME icon themes don't implement the FDO icon naming spec, so using
     // them outside of GNOME will break apps; see
@@ -122,13 +124,13 @@ void IconsModel::load()
     for (const QString &themeName : themes) {
         KIconTheme theme(themeName);
         if (!theme.isValid()) {
-            // qCWarning(KCM_ICONS) << "Not a valid theme" << themeName;
+            // sonicWarning() << "Not a valid theme" << themeName;
         }
         if (theme.isHidden()) {
             continue;
         }
         if (themesToIgnore.contains(themeName)) {
-            qDebug() << "Filtering out" << themeName << "because it's in the ignore list.";
+            sonicDebug() << "Filtering out" << themeName << "because it's in the ignore list.";
             continue;
         }
 

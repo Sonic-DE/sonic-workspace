@@ -36,6 +36,7 @@ target_link_libraries(digitalclockplugin
         KF6::Service
         ICU::i18n
         ICU::uc
+        Sonic::Logging
 )
 
 ecm_finalize_qml_module(digitalclockplugin)

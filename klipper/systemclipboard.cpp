@@ -30,8 +30,8 @@
 #include "../c_ptr.h"
 #include "config-X11.h"
 #include "historyitem.h"
-#include "klipper_debug.h"
 #include "updateclipboardjob.h"
+#include <Sonic/Logging/Log>
 
 #include <X11/Xlib.h>
 #include <xcb/xcb.h>
@@ -215,7 +215,7 @@ void SystemClipboard::checkClipData(QClipboard::Mode mode, const QMimeData *data
         return;
     }
 
-    qCDebug(KLIPPER_LOG) << "Checking clip data";
+    sonicDebug() << "Checking clip data";
 
     if (!data) {
         data = m_clip->mimeData(mode);
@@ -229,7 +229,7 @@ void SystemClipboard::checkClipData(QClipboard::Mode mode, const QMimeData *data
         x11RoundTrip();
         data = m_clip->mimeData(mode);
         if (!data || data->formats().isEmpty()) {
-            qCDebug(KLIPPER_LOG) << "was empty. Retried, now still empty";
+            sonicDebug() << "was empty. Retried, now still empty";
             Q_EMIT receivedEmptyClipboard(mode);
             return;
         }
@@ -323,7 +323,7 @@ void SystemClipboard::slotClearOverflow()
     m_overflowClearTimer.stop();
 
     if (m_overflowCounter > MAX_CLIPBOARD_CHANGES) {
-        qCDebug(KLIPPER_LOG) << "App owning the clipboard/selection is lame";
+        sonicDebug() << "App owning the clipboard/selection is lame";
         // update to the latest data - this unfortunately may trigger the problem again
         if (!m_selectionLocklevel && blockFetchingNewData()) {
             checkClipData(QClipboard::Selection); // Always selection
@@ -391,7 +391,7 @@ void SystemClipboard::setMimeDataInternal(QMimeData *selectionMimeData, QMimeDat
         if (updateReason == ClipboardUpdateReason::PreventEmptyClipboard) {
             selectionMimeData->setData(QStringLiteral("application/x-kde-onlyReplaceEmpty"), "1");
         }
-        qCDebug(KLIPPER_LOG) << "Setting selection to <" << (selectionMimeData->hasImage() ? u"image"_s : selectionMimeData->text()) << ">";
+        sonicDebug() << "Setting selection to <" << (selectionMimeData->hasImage() ? u"image"_s : selectionMimeData->text()) << ">";
         m_clip->setMimeData(selectionMimeData, QClipboard::Selection);
     }
     if (clipboardMimeData) {
@@ -405,7 +405,7 @@ void SystemClipboard::setMimeDataInternal(QMimeData *selectionMimeData, QMimeDat
             this,
             [this, clipboardMimeData]() {
                 Ignore lock(m_clipboardLocklevel);
-                qCDebug(KLIPPER_LOG) << "Setting clipboard to <" << (clipboardMimeData->hasImage() ? u"image"_s : clipboardMimeData->text()) << ">";
+                sonicDebug() << "Setting clipboard to <" << (clipboardMimeData->hasImage() ? u"image"_s : clipboardMimeData->text()) << ">";
                 m_clip->setMimeData(clipboardMimeData, QClipboard::Clipboard);
             },
             updateReason == ClipboardUpdateReason::SyncSelection ? Qt::QueuedConnection : Qt::DirectConnection);

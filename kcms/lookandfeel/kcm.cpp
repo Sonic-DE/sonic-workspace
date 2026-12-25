@@ -26,10 +26,15 @@
 #include <QDBusMessage>
 #include <QDBusPendingCall>
 #include <QDBusPendingReply>
-#include <QDebug>
 #include <QFileInfo>
 #include <QStandardPaths>
 #include <algorithm>
+
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.kcm.lookandfeel")
+SONIC_LOGGING_AUTO_INSTALL()
 
 using namespace Qt::StringLiterals;
 
@@ -312,7 +317,7 @@ KCMLookandFeel::KCMLookandFeel(QObject *parent, const KPluginMetaData &data)
         QDBusPendingReply<bool> reply = *call;
 
         if (reply.isError()) {
-            qWarning() << "Error:" << reply.error().message();
+            sonicWarning() << "Error:" << reply.error().message();
         } else {
             const bool locked = reply.value();
             if (locked != m_plasmaLocked) {

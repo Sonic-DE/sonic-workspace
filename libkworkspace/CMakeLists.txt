@@ -62,19 +62,11 @@ target_include_directories(kworkspace PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_
 
 configure_file(config-libkworkspace.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-libkworkspace.h)
 
-target_link_libraries(kworkspace PRIVATE X11::Xau XCB::XCB XCB::RANDR)
+target_link_libraries(kworkspace PRIVATE X11::Xau XCB::XCB XCB::RANDR Sonic::Logging)
 
 write_basic_config_version_file(${CMAKE_CURRENT_BINARY_DIR}/LibKWorkspaceConfigVersion.cmake VERSION
                                      "${PROJECT_VERSION}" COMPATIBILITY AnyNewerVersion)
 
-
-ecm_qt_declare_logging_category(kworkspace
-    HEADER libkworkspace_debug.h
-    IDENTIFIER LIBKWORKSPACE_DEBUG
-    CATEGORY_NAME org.kde.plasma.libkworkspace
-    DESCRIPTION "lib kworkspace debug"
-    EXPORT PLASMAWORKSPACE
-)
 
 if (Qt6_VERSION VERSION_GREATER_EQUAL "6.8.0")
     set(private_code_option  "PRIVATE_CODE")

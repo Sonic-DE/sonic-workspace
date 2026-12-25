@@ -13,6 +13,8 @@
 #include "mpris2model.h"
 #include "mprisinterface.h"
 
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.libkmpris.tests")
+
 class FetchInitialPlayerTest : public QObject
 {
     Q_OBJECT

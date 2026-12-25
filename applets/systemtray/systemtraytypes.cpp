@@ -16,7 +16,6 @@ const QDBusArgument &operator<<(QDBusArgument &argument, const KDbusImageStruct 
     argument.endStructure();
     return argument;
 }
-#include <QDebug>
 
 // Retrieve the ImageStruct data from the D-BUS argument
 const QDBusArgument &operator>>(const QDBusArgument &argument, KDbusImageStruct &icon)
@@ -27,13 +26,13 @@ const QDBusArgument &operator>>(const QDBusArgument &argument, KDbusImageStruct 
 
     if (argument.currentType() == QDBusArgument::StructureType) {
         argument.beginStructure();
-        // qCDebug(DATAENGINE_SNI)() << "begun structure";
+        // sonicDebug() << "begun structure";
         argument >> width;
-        // qCDebug(DATAENGINE_SNI)() << width;
+        // sonicDebug() << width;
         argument >> height;
-        // qCDebug(DATAENGINE_SNI)() << height;
+        // sonicDebug() << height;
         argument >> data;
-        // qCDebug(DATAENGINE_SNI)() << data.size();
+        // sonicDebug() << data.size();
         argument.endStructure();
     }
 

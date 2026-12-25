@@ -8,7 +8,8 @@
 
 #include "main.h"
 
-#include "debug.h"
+#include <Sonic/Logging/Log>
+#include <Sonic/Logging/Logging>
 
 #include <unistd.h>
 
@@ -26,6 +27,8 @@
 #include <KConfig>
 #include <KConfigGroup>
 #include <KLocalizedString>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.kcminit")
 
 static int ready[2];
 static bool startup = false;
@@ -55,12 +58,12 @@ bool KCMInit::runModule(const KPluginMetaData &data)
     // get the kcminit_ function
     QFunctionPointer init = QLibrary::resolve(path, "kcminit");
     if (!init) {
-        qCWarning(KCMINIT) << "Module" << data.fileName() << "does not actually have a kcminit function";
+        sonicWarning() << "Module" << data.fileName() << "does not actually have a kcminit function";
         return false;
     }
 
     // initialize the module
-    qCDebug(KCMINIT) << "Initializing " << data.fileName();
+    sonicDebug() << "Initializing " << data.fileName();
     init();
     return true;
 }
@@ -107,7 +110,7 @@ KCMInit::KCMInit(const QCommandLineParser &args)
             if (data.isValid()) {
                 m_list << data.fileName();
             } else {
-                qCWarning(KCMINIT) << "Could not find" << arg;
+                sonicWarning() << "Could not find" << arg;
             }
         }
     } else {
@@ -148,6 +151,7 @@ void KCMInit::runPhase1()
 
 int main(int argc, char *argv[])
 {
+    Sonic::Logging::install();
     // plasma-session startup waits for kcminit to finish running phase 0 kcms
     // (theoretically that is only important kcms that need to be started very
     // early in the login process), the rest is delayed, so fork and make parent

@@ -14,6 +14,7 @@ target_link_libraries(clockplugin
         Qt::Core
         Qt::Qml
         Qt::DBus
+        Sonic::Logging
 )
 
 ecm_finalize_qml_module(clockplugin)

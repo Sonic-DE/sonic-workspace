@@ -21,7 +21,9 @@
 #include "screenlocker_interface.h"
 #include "shutdown_interface.h"
 
-#include "libkworkspace_debug.h"
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.workspace.libkworkspace")
 
 using namespace Qt::StringLiterals;
 
@@ -277,7 +279,7 @@ void SessionManagement::switchUser()
     }
 
     if (!qEnvironmentVariableIsSet("XDG_SEAT_PATH")) {
-        qCWarning(LIBKWORKSPACE_DEBUG) << "Cannot switch user: XDG_SEAT_PATH not set";
+        sonicWarning() << "Cannot switch user: XDG_SEAT_PATH not set";
         return;
     }
 
@@ -292,7 +294,7 @@ void SessionManagement::switchUser()
     connect(watcher, &QDBusPendingCallWatcher::finished, watcher, &QObject::deleteLater);
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [](QDBusPendingCallWatcher *watcher) {
         if (watcher->isError()) {
-            qCWarning(LIBKWORKSPACE_DEBUG) << "Failed to lock screen before switching user:" << watcher->error().message();
+            sonicWarning() << "Failed to lock screen before switching user:" << watcher->error().message();
             return;
         }
         QDBusMessage switchToGreeterMessage = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.DisplayManager"),

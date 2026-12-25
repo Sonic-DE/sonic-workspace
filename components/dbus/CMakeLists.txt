@@ -16,18 +16,12 @@ target_sources(dbusplugin
         dbusservicewatcher.cpp dbusservicewatcher.h
         dbustype.h
 )
-ecm_qt_declare_logging_category(dbusplugin
-    HEADER dbusplugin_debug.h
-    IDENTIFIER DBUSPLUGIN_DEBUG
-    CATEGORY_NAME org.kde.plasma.workspace.dbus
-    DESCRIPTION "dbusplugin"
-    EXPORT PLASMAWORKSPACE
-)
 target_link_libraries(dbusplugin
     PRIVATE
         Qt::DBus
         Qt::Qml
         PkgConfig::DBus
+        Sonic::Logging
 )
 ecm_finalize_qml_module(dbusplugin)
 

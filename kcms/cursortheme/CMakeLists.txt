@@ -40,6 +40,7 @@ target_link_libraries(kcm_cursortheme PRIVATE
     KF6::NewStuffCore
     KF6::KCMUtilsQuick
     krdb
+    Sonic::Logging
 )
 
 target_link_libraries(kcm_cursortheme PRIVATE X11::Xcursor X11::Xfixes Qt::GuiPrivate)
@@ -65,6 +66,7 @@ target_link_libraries(plasma-apply-cursortheme
     KF6::I18n
     KF6::KCMUtils
     KF6::WindowSystem
+    Sonic::Logging
 )
 
 target_link_libraries(plasma-apply-cursortheme X11::X11 X11::Xcursor X11::Xfixes XCB::XCB XCB::CURSOR Qt::GuiPrivate KF6::ColorScheme)

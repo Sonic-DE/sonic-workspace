@@ -6,7 +6,7 @@
 
 #include "checkaction.h"
 
-#include "devicenotifier_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <KLocalizedString>
 
@@ -21,7 +21,7 @@ CheckAction::CheckAction(const std::shared_ptr<StorageInfo> &storageInfo, const 
     if (device.is<Solid::StorageAccess>()) {
         auto *access = device.as<Solid::StorageAccess>();
         if (access) {
-            qCDebug(APPLETS::DEVICENOTIFIER) << "Check action: have storage access";
+            sonicDebug() << "Check action: have storage access";
             connect(m_stateInfo.get(), &StateInfo::stateChanged, this, &CheckAction::updateIsValid);
         }
     }
@@ -31,7 +31,7 @@ CheckAction::~CheckAction() = default;
 
 void CheckAction::triggered()
 {
-    qCDebug(APPLETS::DEVICENOTIFIER) << "Check Action: Triggered! Begin checking";
+    sonicDebug() << "Check Action: Triggered! Begin checking";
 
     Solid::Device device = m_storageInfo->device();
 
