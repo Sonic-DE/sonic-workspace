@@ -45,6 +45,7 @@ private Q_SLOTS:
     void testWindowSwitcher();
     void testSave();
     void testThemeTransparency();
+    void testPackageContents();
 
 private:
     QDir m_configDir;
@@ -334,6 +335,19 @@ void LookAndFeelManagerTest::testThemeTransparency()
     QVERIFY(!KConfig(defaultsDir + u"kwinrc"_s, KConfig::SimpleConfig).group(u"org.kde.kdecoration2"_s).hasKey("ApplicationMenuStyle"));
     user->reparseConfiguration();
     QCOMPARE(user->group(u"Menus"_s).readEntry("Opacity", 0), 40);
+}
+
+void LookAndFeelManagerTest::testPackageContents()
+{
+    KPackage::Package package = KPackage::PackageLoader::self()->loadPackage(QStringLiteral("Plasma/LookAndFeel"));
+    package.setPath(QFINDTESTDATA("lookandfeel"));
+    QVERIFY(package.isValid());
+
+    const KLookAndFeelManager::Contents contents = m_lookAndFeel->packageContents(package);
+    QVERIFY(contents.testFlag(KLookAndFeelManager::Colors));
+    QVERIFY(contents.testFlag(KLookAndFeelManager::Icons));
+    // Fonts are read from [kdeglobals][General]
+    QVERIFY(contents.testFlag(KLookAndFeelManager::Fonts));
 }
 
 QTEST_MAIN(LookAndFeelManagerTest)

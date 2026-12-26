@@ -49,7 +49,7 @@ DelegateChooser {
         roleValue: "Polygon"
         delegate: MapPolygon {
             id: mapPolygon
-            readonly property string tzid: modelData?.properties?.tzid || parent.tzid || ""
+            readonly property string tzid: modelData?.properties?.tzid || parent?.tzid || ""
             readonly property string region: tzid ? tzid.split('/')[0] : ""
             readonly property string area: tzid ? tzid.split('/')[1] : ""
 
