@@ -8,7 +8,8 @@ qt6_add_shaders(wallpaperfadertest WallpaperFaderTestShaders
     FILES ../components/WallpaperFader.frag OUTPUTS WallpaperFader.frag.qsb)
 find_program(XVFB_RUN_EXECUTABLE xvfb-run)
 if(XVFB_RUN_EXECUTABLE)
-    add_test(NAME wallpaperfadertest COMMAND ${XVFB_RUN_EXECUTABLE} -a -s "-screen 0 1280x900x24"
+    # Xvfb 25.1 doesn't start with a screen smaller than 1280x1024
+    add_test(NAME wallpaperfadertest COMMAND ${XVFB_RUN_EXECUTABLE} -a -s "-screen 0 1280x1024x24"
         ${CMAKE_COMMAND} -E env QT_QPA_PLATFORM=xcb QSG_RHI_BACKEND=opengl
         LIBGL_ALWAYS_SOFTWARE=1 SONIC_WALLPAPER_TEST_ISOLATED=1 $<TARGET_FILE:wallpaperfadertest>)
 else()

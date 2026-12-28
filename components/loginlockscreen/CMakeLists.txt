@@ -31,7 +31,8 @@ if(BUILD_TESTING)
     target_link_libraries(virtualkeyboardbackendtest PRIVATE Qt::Test Qt::Quick Qt::GuiPrivate Sonic::Logging)
     find_program(XVFB_RUN_EXECUTABLE xvfb-run)
     if(XVFB_RUN_EXECUTABLE)
-        add_test(NAME virtualkeyboardbackendtest COMMAND ${XVFB_RUN_EXECUTABLE} -a -s "-screen 0 1280x900x24"
+        # Xvfb 25.1 doesn't start with a screen smaller than 1280x1024
+        add_test(NAME virtualkeyboardbackendtest COMMAND ${XVFB_RUN_EXECUTABLE} -a -s "-screen 0 1280x1024x24"
             ${CMAKE_COMMAND} -E env QT_QPA_PLATFORM=xcb SONIC_KEYBOARD_TEST_ISOLATED=1
             $<TARGET_FILE:virtualkeyboardbackendtest>)
     else()

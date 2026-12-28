@@ -50,11 +50,12 @@ void TestRunnerModel::initTestCase()
     KSycoca::self()->ensureCacheValid();
     databaseChangedSpy.wait(2500);
 
-    // Disable all DBus runners, those might cause a slowdown/timeout on CI
+    // Disable all runners in programs of their own, those might cause a slowdown/timeout on CI
     KConfigGroup pluginsConfig = KSharedConfig::openConfig(QStringLiteral("krunnerrc"))->group(QStringLiteral("Plugins"));
     const auto runners = KRunner::RunnerManager::runnerMetaDataList();
     for (const KPluginMetaData &runner : runners) {
-        if (runner.value(u"X-Plasma-API").startsWith(QLatin1String("DBus"))) {
+        const QString api = runner.value(u"X-Plasma-API");
+        if (api.startsWith(QLatin1String("DBus")) || api == QLatin1String("SonicIpc")) {
             pluginsConfig.writeEntry(runner.pluginId() + QLatin1String("Enabled"), false);
         }
     }
