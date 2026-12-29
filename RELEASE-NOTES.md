@@ -2,7 +2,7 @@
 
 Sonic Workspace is the heart of the SonicDE desktop: it provides the desktop shell, panels, widgets, notifications, clipboard, login and lock screen look, and many of the system settings pages.
 
-## Unreleased
+## 6.8.4 (2026-12-29)
 
 - On systems without systemd, such as Void Linux, the SonicDE session now starts a session bus when the login manager doesn't provide one, so the system tray, Flatpak apps and other desktop services work.
 - Clicking the system tray icon of a Java application, such as JDownloader, now works: left clicks reach the application and a right click shows its menu.
@@ -14,7 +14,7 @@ Sonic Workspace is the heart of the SonicDE desktop: it provides the desktop she
 - Wallpaper tools, docks and scripts made for KDE Plasma can control the SonicDE desktop again. They stopped working in 6.8.2, when the desktop shell got its new name; it now answers to both names.
 - Changes to anti-aliasing, hinting and sub-pixel rendering on the Fonts page are saved as soon as you apply them, and GTK and Java apps you open afterwards use them without logging in again.
 - Upgrading SonicDE no longer adds its desktop shell's keyboard shortcuts to KDE Plasma's shortcut settings.
-- If you used the plain "Silver" global theme, which has been removed, you're quietly moved to Silver Light - Bottom Panel (or Silver Dark - Bottom Panel with a dark colour scheme) when you log in, along with its splash screen and window switcher.
+- If you used the plain "Silver" global theme, which has been removed, you're quietly moved to Silver Light - Bottom Panel (or Silver Dark - Bottom Panel with a dark colour scheme) when you log in, along with its splash screen and window switcher. Plasma Bigscreen and SonicDE Mobile Silver users are moved to the new Silver TV and Silver Mobile global themes the same way.
 - Global themes can now bring their own transparency settings, Silver titlebar button icons and application menu style in the titlebar. Switching to a theme without them removes the earlier theme's values but keeps the ones you set yourself.
 - The desktop shell, the session start-up and shutdown programs, the clipboard, the settings pages and the desktop's helper programs now keep their messages in SonicDE's usual log files, each under its own name.
 - Behind the scenes: a widget or panel layout can be left out of Add Widgets and Add Panel, and out of cloned panels, while a widget it can't share the desktop with is placed. The theme repair now recognises SonicWin's own window switchers. All of the workspace's messages go through Sonic Logging, and the Colors settings page no longer prints a stray build warning. Applying a theme's cursor no longer crashes a program that has no X11 connection, and the build runs without CMake, fingerprint interface and outdated remote-storage check warnings.
